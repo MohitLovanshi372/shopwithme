@@ -18,22 +18,22 @@
     </header>
 
     <section id="login" class="login-panel">
-      <div class="login-card">
-        <p class="eyebrow">Welcome to ShopWithMe</p>
-        <h1>Discover your next favorite find.</h1>
-        <p class="muted">Explore the buyer and seller demo. No account is created and no real orders or payments are processed.</p>
-        <form id="loginForm">
-          <label for="username">Display name</label>
-          <input id="username" name="username" maxlength="60" autocomplete="nickname" required placeholder="Enter your name">
-          <label for="role">Demo mode</label>
-          <select id="role" name="role">
-            <option value="buyer">Buyer</option>
-            <option value="seller">Seller</option>
-          </select>
-          <button type="submit" class="btn-primary">Enter shop</button>
-        </form>
-      </div>
-    </section>
+  <div class="login-card">
+    <p class="eyebrow">ShopWithMe</p>
+    <h1>Welcome to your shopping account.</h1>
+    <p class="muted">Sign in or create a buyer account. Your cart is stored with your account in MongoDB.</p>
+    <form id="authForm">
+      <label for="authMode">Choose an action</label>
+      <select id="authMode"><option value="login">Sign in</option><option value="register">Create account</option></select>
+      <div id="registerNameRow" hidden><label for="username">Display name</label><input id="username" maxlength="60" autocomplete="name"></div>
+      <label for="email">Email</label><input id="email" type="email" autocomplete="email" maxlength="254" required>
+      <label for="password">Password</label><input id="password" type="password" minlength="12" autocomplete="current-password" required>
+      <p class="helper">For registration, choose at least 12 characters. Never reuse an important password in a demo project.</p>
+      <p id="authError" class="error-text" role="alert"></p>
+      <button class="btn-primary" type="submit" id="authSubmit">Sign in</button>
+    </form>
+  </div>
+</section>
 
     <div id="workspace" class="workspace" hidden>
       <nav id="navBar" class="nav" aria-label="Shop navigation">
@@ -43,6 +43,7 @@
         <button class="nav-button" data-tab="orders" type="button">📦 <span>Orders</span></button>
         <button class="nav-button" data-tab="chat" type="button">💬 <span>Support</span></button>
         <button class="nav-button" data-tab="profile" type="button">👤 <span>Profile</span></button>
+        <button class="nav-button" data-tab="admin" type="button" id="adminNav" hidden>⚙️ <span>Admin</span></button>
       </nav>
       <main class="pages">
         <section id="home" class="tab active" aria-label="Shop">
@@ -55,22 +56,12 @@
           <input id="searchBox" type="search" placeholder="Search by product, brand or category">
           <p id="searchEmpty" class="empty-state" hidden>No matching products found. Try a different search.</p>
           <div id="productGrid" class="product-grid"></div>
-          <section id="sellerPanel" class="panel" hidden>
-            <h2>Add a demo product</h2>
-            <p class="muted">Seller preview only. Products added here are not saved to a database.</p>
-            <form id="sellerForm" class="seller-fields">
-              <div><label for="newProductName">Product name</label><input id="newProductName" maxlength="70" required placeholder="Product name"></div>
-              <div><label for="newProductCategory">Category</label><select id="newProductCategory"><option value="accessories">Accessories</option><option value="watch">Watches</option><option value="fashion">Fashion</option><option value="electronics">Electronics</option><option value="other">Other</option></select></div>
-              <div><label for="newProductPrice">Price (₹)</label><input id="newProductPrice" type="number" min="1" max="10000000" step="1" required placeholder="999"></div>
-              <div><label for="newProductMrp">MRP (₹)</label><input id="newProductMrp" type="number" min="1" max="10000000" step="1" required placeholder="1299"></div>
-              <button class="btn-primary" type="submit">Add product</button>
-            </form>
-          </section>
+          
         </section>
 
         <section id="wishlist" class="tab" aria-label="Wishlist">
           <div class="section-heading"><h2>My wishlist</h2></div>
-          <p class="muted">Save favorites and move them to your cart.</p>
+          <p class="muted">Save favorites and move them to your cart. Wishlist is stored locally on this device per account.</p>
           <div id="wishlistItems" class="stack"></div>
         </section>
 
@@ -84,17 +75,9 @@
               <label for="voucher">Coupon</label>
               <input id="voucher" maxlength="20" placeholder="Try SHOP50">
               <p id="voucherHelp" class="helper">SHOP50 gives ₹50 off your demo cart.</p>
-              <h3>Delivery details</h3>
+              <h3>Demo checkout</h3>
+              <p class="helper">Real payment, shipping and inventory reservation are not implemented. This saves a demo-only order.</p>
               <form id="checkoutForm">
-                <label for="custName">Full name</label>
-                <input id="custName" autocomplete="name" maxlength="80" required>
-                <label for="custPhone">Mobile number</label>
-                <input id="custPhone" type="tel" inputmode="numeric" autocomplete="tel" pattern="[0-9]{10}" maxlength="10" required placeholder="10-digit number">
-                <label for="custAddress">Delivery address</label>
-                <textarea id="custAddress" rows="3" maxlength="300" autocomplete="street-address" required></textarea>
-                <label for="payment">Demo payment method</label>
-                <select id="payment"><option value="Cash on Delivery (demo)">Cash on Delivery (demo)</option></select>
-                <p class="helper">Demo checkout only — no payment is collected and no real shipment is created.</p>
                 <button type="submit" class="btn-primary">Place demo order</button>
               </form>
             </div>
@@ -129,10 +112,33 @@
           <div class="panel">
             <p id="profileName">Name: -</p>
             <p id="profileRole">Role: -</p>
-            <p class="muted">This is not an authenticated account. All shopping activity is a local demo.</p>
-            <button id="logoutButton" type="button">End demo session</button>
+            <p class="muted">Account authentication and persistent cart are active. Checkout is still demo-only.</p>
+            <button id="logoutButton" type="button">Sign out</button>
           </div>
           <div class="panel"><h3>Developer team</h3><p>Mohit Lovanshi · Mayank Soni</p></div>
+        </section>
+      
+        <section id="admin" class="tab" aria-label="Admin dashboard">
+          <div class="section-heading"><h2>Admin dashboard</h2></div>
+          <p class="muted">Only administrator accounts can manage products. Changes are saved in MongoDB.</p>
+          <div id="adminStats" class="stats-grid"></div>
+          <div class="panel">
+            <h3 id="productFormTitle">Create product</h3>
+            <form id="adminProductForm" class="seller-fields">
+              <input id="adminProductId" type="hidden">
+              <div><label for="newProductName">Product name</label><input id="newProductName" maxlength="80" minlength="2" required></div>
+              <div><label for="newProductBrand">Brand</label><input id="newProductBrand" maxlength="60" required></div>
+              <div><label for="newProductCategory">Category</label><select id="newProductCategory"><option value="watch">Watch</option><option value="accessories">Accessories</option><option value="fashion">Fashion</option><option value="electronics">Electronics</option><option value="other">Other</option></select></div>
+              <div><label for="newProductImage">Image</label><select id="newProductImage"><option value="">No image</option><option value="Screenshot_2025_1128_194841.png">Watch</option><option value="Screenshot_2025_1128_195235.png">Earbuds</option><option value="19784636_1200_A.jpg">Fashion</option><option value="download.jpeg">Keyboard</option><option value="Screenshot_2025_1128_200458.png">Mobile cover</option><option value="Screenshot_2025_1128_201134.png">Laptop</option></select></div>
+              <div><label for="newProductPrice">Price ₹</label><input id="newProductPrice" type="number" min="1" max="10000000" step="1" required></div>
+              <div><label for="newProductMrp">MRP ₹</label><input id="newProductMrp" type="number" min="1" max="10000000" step="1" required></div>
+              <div><label for="newProductStock">Available stock</label><input id="newProductStock" type="number" min="0" max="100000" step="1" required></div>
+              <div><label for="newProductDescription">Description</label><textarea id="newProductDescription" maxlength="500" rows="2"></textarea></div>
+              <button class="btn-primary" type="submit">Save product</button>
+              <button id="cancelProductEdit" type="button">Cancel edit</button>
+            </form>
+          </div>
+          <div class="panel"><h3>Active inventory</h3><div id="adminProducts" class="stack"></div></div>
         </section>
       </main>
     </div>
