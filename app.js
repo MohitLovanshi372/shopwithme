@@ -44,6 +44,7 @@
     $('login').hidden = true;
     $('workspace').hidden = false;
     $('adminNav').hidden = state.user.role !== 'admin';
+    $('adminMoreNav').hidden = state.user.role !== 'admin';
     $('profileName').textContent = 'Name: ' + state.user.name;
     $('profileRole').textContent = 'Role: ' + state.user.role + ' · ' + state.user.email;
     loadWishlist();
@@ -53,6 +54,7 @@
   function signedOut() {
     state.user = null; state.products = []; state.cart = []; state.orders = []; state.wishlist.clear();
     $('workspace').hidden = true;
+    closeMobileMore();
     $('login').hidden = false;
     $('authError').textContent = '';
     $('password').value = '';
@@ -96,6 +98,15 @@
     renderWishlist();
     if (state.user.role === 'admin') await refreshAdmin();
   }
+  function closeMobileMore() {
+    $('mobileMoreMenu').hidden = true;
+    $('mobileMoreToggle').setAttribute('aria-expanded', 'false');
+  }
+  function toggleMobileMore() {
+    const willOpen = $('mobileMoreMenu').hidden;
+    $('mobileMoreMenu').hidden = !willOpen;
+    $('mobileMoreToggle').setAttribute('aria-expanded', String(willOpen));
+  }
   function openTab(id) {
     if (!state.user || !tabs.has(id) || (id === 'admin' && state.user.role !== 'admin')) return;
     document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab.id === id));
@@ -104,6 +115,8 @@
       link.classList.toggle('active', selected);
       if (selected) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
     });
+    closeMobileMore();
+    $('mobileMoreToggle').classList.toggle('active', ['chat', 'profile', 'admin'].includes(id));
     if (id === 'cart') renderCart();
     if (id === 'orders') renderOrders();
     if (id === 'wishlist') renderWishlist();
@@ -317,7 +330,14 @@
   $('cancelProductEdit').addEventListener('click', resetAdminForm);
   $('chatForm').addEventListener('submit', sendMessage);
   $('darkToggle').addEventListener('click', darkToggle);
-  document.querySelectorAll('.nav-button').forEach(n => n.addEventListener('click', () => openTab(n.dataset.tab)));
+  document.querySelectorAll('.nav-button[data-tab]').forEach(n => n.addEventListener('click', () => openTab(n.dataset.tab)));
+  $('mobileMoreToggle').addEventListener('click', toggleMobileMore);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeMobileMore();
+  });
+  document.addEventListener('click', event => {
+    if (!$('navBar').contains(event.target)) closeMobileMore();
+  });
   document.querySelectorAll('[data-rating]').forEach(n => n.addEventListener('click', () => {
     $('feedbackMsg').textContent = 'Thanks for the demo feedback!';
   }));
