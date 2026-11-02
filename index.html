@@ -1,147 +1,888 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#5b36da">
-  <meta name="description" content="ShopWithMe demo storefront with shopping cart, wishlist and seller preview.">
-  <title>ShopWithMe | Shopping Demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopWithMe — Modern E-Commerce Storefront</title>
+  <meta name="description" content="ShopWithMe is a responsive e-commerce shopping platform featuring electronics, fashion, accessories, wishlist, cart, order tracking, and seller inventory management.">
+  <meta property="og:title" content="ShopWithMe — Modern E-Commerce Storefront">
+  <meta property="og:description" content="Discover curated electronics, smart watches, audio gear, and fashion with instant SHOP50 savings.">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <script defer src="shop-utils.js"></script>
-  <script defer src="app.js"></script>
 </head>
 <body>
+  <a href="#mainContent" class="skip-link">Skip to main content</a>
+
   <div class="app-shell" id="mobile">
-    <header class="header">
-      <div class="brand"><span aria-hidden="true">🛍️</span> ShopWithMe <small>DEMO</small></div>
-      <button id="darkToggle" class="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">🌙</button>
+    <!-- TOP PROMO ANNOUNCEMENT BAR -->
+    <div class="promo-bar" role="region" aria-label="Promotional announcement">
+      <div class="container promo-bar-inner">
+        <p class="promo-text">
+          <span>Demo E-Commerce Showcase</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>Use code <strong>SHOP50</strong> for 50% off + ₹50 cashback at checkout</span>
+        </p>
+        <button type="button" class="promo-copy-btn" onclick="applyQuickVoucher('SHOP50')" aria-label="Copy voucher code SHOP50">
+          Apply SHOP50
+        </button>
+      </div>
+    </div>
+
+    <!-- HEADER / DESKTOP & MOBILE TOP BAR -->
+    <header class="site-header header">
+      <div class="container header-inner">
+        <!-- Zone 1: Brand Wordmark -->
+        <a href="#home" class="brand-wordmark" onclick="event.preventDefault(); openTab('home');">
+          ShopWithMe
+        </a>
+
+        <!-- Zone 2: Desktop Horizontal Navigation -->
+        <nav class="desktop-nav nav" id="navBar" aria-label="Primary navigation">
+          <button type="button" class="nav-link active" data-tab-target="home" onclick="openTab('home')">Shop</button>
+          <button type="button" class="nav-link" data-tab-target="wishlist" onclick="openTab('wishlist')">
+            Wishlist <span class="nav-count" id="desktopWishlistCount">0</span>
+          </button>
+          <button type="button" class="nav-link" data-tab-target="cart" onclick="openTab('cart')">
+            Cart <span class="nav-count" id="desktopCartCount">0</span>
+          </button>
+          <button type="button" class="nav-link" data-tab-target="orders" onclick="openTab('orders')">Orders</button>
+          <button type="button" class="nav-link" data-tab-target="chat" onclick="openTab('chat')">Support</button>
+          <button type="button" class="nav-link" data-tab-target="profile" onclick="openTab('profile')">Profile</button>
+          <button type="button" class="nav-link" data-tab-target="admin" id="desktopAdminNavBtn" onclick="openTab('admin')">Admin</button>
+        </nav>
+
+        <!-- Zone 3: Primary Header Actions -->
+        <div class="header-actions">
+          <button
+            type="button"
+            class="icon-btn dark-toggle"
+            id="themeToggleBtn"
+            onclick="toggleDark()"
+            aria-label="Toggle color theme"
+            title="Toggle Light/Dark mode"
+          >
+            <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+
+          <button type="button" class="btn btn-primary header-auth-btn" id="headerAuthBtn" onclick="openTab('login')">
+            Sign In
+          </button>
+        </div>
+      </div>
     </header>
 
-    <section id="login" class="login-panel">
-  <div class="login-card">
-    <p class="eyebrow">ShopWithMe</p>
-    <h1>Welcome to your shopping account.</h1>
-    <p class="muted">Sign in or create a buyer account. Your cart is stored with your account in MongoDB.</p>
-    <form id="authForm">
-      <label for="authMode">Choose an action</label>
-      <select id="authMode"><option value="login">Sign in</option><option value="register">Create account</option></select>
-      <div id="registerNameRow" hidden><label for="username">Display name</label><input id="username" maxlength="60" autocomplete="name"></div>
-      <label for="email">Email</label><input id="email" type="email" autocomplete="email" maxlength="254" required>
-      <label for="password">Password</label><input id="password" type="password" minlength="12" autocomplete="current-password" required>
-      <p class="helper">For registration, choose at least 12 characters. Never reuse an important password in a demo project.</p>
-      <p id="authError" class="error-text" role="alert"></p>
-      <button class="btn-primary" type="submit" id="authSubmit">Sign in</button>
-    </form>
-  </div>
-</section>
+    <!-- MAIN CONTENT CONTAINER -->
+    <main id="mainContent" class="main-container container">
 
-    <div id="workspace" class="workspace" hidden>
-      <nav id="navBar" class="nav" aria-label="Shop navigation">
-        <button class="nav-button active" data-tab="home" type="button">🏠 <span>Shop</span></button>
-        <button class="nav-button" data-tab="wishlist" type="button">♡ <span>Wishlist</span> <span class="count" id="wishCount">0</span></button>
-        <button class="nav-button" data-tab="cart" type="button">🛒 <span>Cart</span> <span class="count" id="cartCount">0</span></button>
-        <button class="nav-button" data-tab="orders" type="button">📦 <span>Orders</span></button>
-        <button class="nav-button" data-tab="chat" type="button">💬 <span>Support</span></button>
-        <button class="nav-button" data-tab="profile" type="button">👤 <span>Profile</span></button>
-        <button class="nav-button" data-tab="admin" type="button" id="adminNav" hidden>⚙️ <span>Admin</span></button>
-      </nav>
-      <main class="pages">
-        <section id="home" class="tab active" aria-label="Shop">
-          <div class="hero">
-            <img src="banner.jpg" alt="Shopping collection banner">
-            <div class="hero-content"><p>SHOP SMARTER</p><h1>Everyday favorites, all in one place.</h1><span>Explore our demo collection</span></div>
-          </div>
-          <div class="section-heading"><div><p class="eyebrow">HANDPICKED FOR YOU</p><h2>Trending products</h2></div></div>
-          <label for="searchBox" class="visually-hidden">Search products</label>
-          <input id="searchBox" type="search" placeholder="Search by product, brand or category">
-          <p id="searchEmpty" class="empty-state" hidden>No matching products found. Try a different search.</p>
-          <div id="productGrid" class="product-grid"></div>
-          
-        </section>
-
-        <section id="wishlist" class="tab" aria-label="Wishlist">
-          <div class="section-heading"><h2>My wishlist</h2></div>
-          <p class="muted">Save favorites and move them to your cart. Wishlist is stored locally on this device per account.</p>
-          <div id="wishlistItems" class="stack"></div>
-        </section>
-
-        <section id="cart" class="tab" aria-label="Shopping cart">
-          <div class="section-heading"><h2>Your cart</h2></div>
-          <div class="cart-layout">
-            <div id="cartList" class="stack"></div>
-            <div class="panel">
-              <h3>Price summary</h3>
-              <div id="cartSummary" aria-live="polite"></div>
-              <label for="voucher">Coupon</label>
-              <input id="voucher" maxlength="20" placeholder="Try SHOP50">
-              <p id="voucherHelp" class="helper">SHOP50 gives ₹50 off your demo cart.</p>
-              <h3>Demo checkout</h3>
-              <p class="helper">Real payment, shipping and inventory reservation are not implemented. This saves a demo-only order.</p>
-              <form id="checkoutForm">
-                <button type="submit" class="btn-primary">Place demo order</button>
-              </form>
+      <!-- ==========================================
+           TAB 1: HOME / SHOPPING STOREFRONT
+           ========================================== -->
+      <section id="home" class="tab active" aria-label="Storefront Catalog">
+        <!-- Hero Banner Showcase -->
+        <div class="hero-card">
+          <div class="hero-copy">
+            <p class="hero-kicker">Curated Everyday Tech &amp; Apparel</p>
+            <h1 class="hero-title">Upgrade Your Daily Setup With Verified Savings</h1>
+            <p class="hero-subtitle">
+              Explore smart wearables, wireless audio, gaming laptops, and streetwear essentials with instant 50% voucher discounts and ₹50 cashback.
+            </p>
+            <div class="hero-cta-group">
+              <a href="#catalogToolbar" class="btn btn-primary btn-lg" onclick="event.preventDefault(); document.getElementById('searchBox').focus();">
+                Explore Collection
+              </a>
+              <button type="button" class="btn btn-secondary btn-lg" onclick="openTab('login')">
+                Buyer &amp; Seller Portal
+              </button>
+            </div>
+            <div class="hero-trust-row">
+              <span>Free Demo Delivery</span>
+              <span aria-hidden="true">·</span>
+              <span>Cash on Delivery &amp; UPI</span>
+              <span aria-hidden="true">·</span>
+              <span>7-Day Easy Replacement</span>
             </div>
           </div>
-        </section>
+          <div class="hero-media">
+            <img
+              class="banner"
+              src="/img/banner.jpg"
+              alt="ShopWithMe featured seasonal collection banner"
+              referrerpolicy="no-referrer"
+              onerror="this.style.display='none'; this.parentElement.classList.add('img-fallback');"
+            >
+          </div>
+        </div>
 
-        <section id="orders" class="tab" aria-label="Demo orders">
-          <div class="section-heading"><h2>Demo orders</h2></div>
-          <div id="orderStatus" class="panel" aria-live="polite">No demo orders yet.</div>
-          <div id="feedbackBox" class="panel" hidden>
-            <h3>Rate this demo</h3>
-            <div class="stars" aria-label="Rate your demo experience">
-              <button type="button" data-rating="1">⭐</button><button type="button" data-rating="2">⭐</button><button type="button" data-rating="3">⭐</button><button type="button" data-rating="4">⭐</button><button type="button" data-rating="5">⭐</button>
+        <!-- Search, Category Filter & Sort Toolbar -->
+        <div id="catalogToolbar" class="catalog-toolbar">
+          <div class="search-field-wrap">
+            <label for="searchBox" class="sr-only">Search products by name, brand, or category</label>
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              id="searchBox"
+              type="search"
+              placeholder="Search smart watch, earbuds, t-shirt, keyboard, laptop..."
+              oninput="searchProducts()"
+              autocomplete="off"
+            >
+            <button type="button" id="clearSearchBtn" class="clear-search-btn hidden" onclick="clearSearch()" aria-label="Clear search query">
+              Clear
+            </button>
+          </div>
+
+          <div class="toolbar-controls">
+            <div class="category-tabs" role="tablist" aria-label="Product categories">
+              <button type="button" class="category-btn active" data-category="all" onclick="filterByCategory('all')">All Items</button>
+              <button type="button" class="category-btn" data-category="watch" onclick="filterByCategory('watch')">Watches</button>
+              <button type="button" class="category-btn" data-category="accessories" onclick="filterByCategory('accessories')">Audio</button>
+              <button type="button" class="category-btn" data-category="t-shirt" onclick="filterByCategory('t-shirt')">Apparel</button>
+              <button type="button" class="category-btn" data-category="toy" onclick="filterByCategory('toy')">Peripherals</button>
+              <button type="button" class="category-btn" data-category="mobile cover" onclick="filterByCategory('mobile cover')">Covers</button>
+              <button type="button" class="category-btn" data-category="laptop accessories" onclick="filterByCategory('laptop accessories')">Laptops</button>
             </div>
-            <p id="feedbackMsg" class="muted"></p>
-          </div>
-        </section>
 
-        <section id="chat" class="tab" aria-label="Support demo">
-          <div class="section-heading"><h2>Support chat demo</h2></div>
-          <p class="muted">Automated sample response only; no support agent is connected.</p>
-          <div id="chatBox" class="chat-box" aria-live="polite"></div>
-          <form id="chatForm" class="chat-form">
-            <label for="msg" class="visually-hidden">Your message</label>
-            <input id="msg" maxlength="500" placeholder="Type a message">
-            <button type="submit" class="btn-primary">Send</button>
-          </form>
-        </section>
-
-        <section id="profile" class="tab" aria-label="Profile">
-          <div class="section-heading"><h2>Your demo profile</h2></div>
-          <div class="panel">
-            <p id="profileName">Name: -</p>
-            <p id="profileRole">Role: -</p>
-            <p class="muted">Account authentication and persistent cart are active. Checkout is still demo-only.</p>
-            <button id="logoutButton" type="button">Sign out</button>
+            <div class="sort-wrap">
+              <label for="sortSelect" class="sr-only">Sort products</label>
+              <select id="sortSelect" onchange="searchProducts()" aria-label="Sort products">
+                <option value="featured">Sort: Featured</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="rating">Customer Rating</option>
+                <option value="discount">Highest Discount</option>
+              </select>
+            </div>
           </div>
-          <div class="panel"><h3>Developer team</h3><p>Mohit Lovanshi · Mayank Soni</p></div>
-        </section>
-      
-        <section id="admin" class="tab" aria-label="Admin dashboard">
-          <div class="section-heading"><h2>Admin dashboard</h2></div>
-          <p class="muted">Only administrator accounts can manage products. Changes are saved in MongoDB.</p>
-          <div id="adminStats" class="stats-grid"></div>
-          <div class="panel">
-            <h3 id="productFormTitle">Create product</h3>
-            <form id="adminProductForm" class="seller-fields">
-              <input id="adminProductId" type="hidden">
-              <div><label for="newProductName">Product name</label><input id="newProductName" maxlength="80" minlength="2" required></div>
-              <div><label for="newProductBrand">Brand</label><input id="newProductBrand" maxlength="60" required></div>
-              <div><label for="newProductCategory">Category</label><select id="newProductCategory"><option value="watch">Watch</option><option value="accessories">Accessories</option><option value="fashion">Fashion</option><option value="electronics">Electronics</option><option value="other">Other</option></select></div>
-              <div><label for="newProductImage">Image</label><select id="newProductImage"><option value="">No image</option><option value="Screenshot_2025_1128_194841.png">Watch</option><option value="Screenshot_2025_1128_195235.png">Earbuds</option><option value="19784636_1200_A.jpg">Fashion</option><option value="download.jpeg">Keyboard</option><option value="Screenshot_2025_1128_200458.png">Mobile cover</option><option value="Screenshot_2025_1128_201134.png">Laptop</option></select></div>
-              <div><label for="newProductPrice">Price ₹</label><input id="newProductPrice" type="number" min="1" max="10000000" step="1" required></div>
-              <div><label for="newProductMrp">MRP ₹</label><input id="newProductMrp" type="number" min="1" max="10000000" step="1" required></div>
-              <div><label for="newProductStock">Available stock</label><input id="newProductStock" type="number" min="0" max="100000" step="1" required></div>
-              <div><label for="newProductDescription">Description</label><textarea id="newProductDescription" maxlength="500" rows="2"></textarea></div>
-              <button class="btn-primary" type="submit">Save product</button>
-              <button id="cancelProductEdit" type="button">Cancel edit</button>
+        </div>
+
+        <!-- Section Header -->
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Trending Products</h2>
+            <p class="section-subtitle" id="productCountLabel">Showing 6 curated products</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openTab('admin')">
+            Manage Inventory
+          </button>
+        </div>
+
+        <!-- Product Catalog Grid -->
+        <div id="productGrid" class="product-grid">
+          <!-- Static initial cards for instant first-paint & backward compatibility; dynamically hydrated by app.js -->
+          <article class="product product-card" data-id="prod_watch_1" data-name="Smart Watch" data-category="watch">
+            <div class="product-media">
+              <img src="/img/Screenshot_2025_1128_194841.png" alt="Smart Watch" loading="lazy">
+              <button type="button" class="wishlist-icon-btn" onclick="addToWishlist('Smart Watch')" aria-label="Save Smart Watch to Wishlist">♡</button>
+            </div>
+            <div class="info product-body">
+              <p class="product-meta">Firebolt · Watch</p>
+              <h3 class="product-title">Smart Watch</h3>
+              <p class="product-rating">Rating: 4.2 / 5.0 (148 reviews)</p>
+              <p class="price">₹1,999 <span class="mrp">₹2,499</span> <span class="off">20% OFF</span></p>
+              <div class="product-actions">
+                <button type="button" class="btn btn-primary btn-block" onclick="addToCart('Smart Watch')">Add to Cart</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="product product-card" data-id="prod_earbuds_2" data-name="Wireless Earbuds" data-category="accessories">
+            <div class="product-media">
+              <img src="/img/Screenshot_2025_1128_195235.png" alt="Wireless Earbuds" loading="lazy">
+              <button type="button" class="wishlist-icon-btn" onclick="addToWishlist('Wireless Earbuds')" aria-label="Save Wireless Earbuds to Wishlist">♡</button>
+            </div>
+            <div class="info product-body">
+              <p class="product-meta">Boat · Audio</p>
+              <h3 class="product-title">Wireless Earbuds</h3>
+              <p class="product-rating">Rating: 4.4 / 5.0 (312 reviews)</p>
+              <p class="price">₹1,499 <span class="mrp">₹1,999</span> <span class="off">25% OFF</span></p>
+              <div class="product-actions">
+                <button type="button" class="btn btn-primary btn-block" onclick="addToCart('Wireless Earbuds')">Add to Cart</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="product product-card" data-id="prod_tshirt_3" data-name="Fashion T-Shirt" data-category="t-shirt">
+            <div class="product-media">
+              <img src="/img/19784636_1200_A.jpg" alt="Fashion T-Shirt" loading="lazy">
+              <button type="button" class="wishlist-icon-btn" onclick="addToWishlist('Fashion T-Shirt')" aria-label="Save Fashion T-Shirt to Wishlist">♡</button>
+            </div>
+            <div class="info product-body">
+              <p class="product-meta">Puma · Apparel</p>
+              <h3 class="product-title">Fashion T-Shirt</h3>
+              <p class="product-rating">Rating: 4.1 / 5.0 (89 reviews)</p>
+              <p class="price">₹699 <span class="mrp">₹999</span> <span class="off">30% OFF</span></p>
+              <div class="product-actions">
+                <button type="button" class="btn btn-primary btn-block" onclick="addToCart('Fashion T-Shirt')">Add to Cart</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="product product-card" data-id="prod_keyboard_4" data-name="Tactile USB Keyboard" data-category="toy">
+            <div class="product-media">
+              <img src="/img/download.jpeg" alt="Tactile USB Keyboard" loading="lazy">
+              <button type="button" class="wishlist-icon-btn" onclick="addToWishlist('Tactile USB Keyboard')" aria-label="Save Tactile USB Keyboard to Wishlist">♡</button>
+            </div>
+            <div class="info product-body">
+              <p class="product-meta">HP · Peripherals</p>
+              <h3 class="product-title">Tactile USB Keyboard</h3>
+              <p class="product-rating">Rating: 4.3 / 5.0 (64 reviews)</p>
+              <p class="price">₹499 <span class="mrp">₹799</span> <span class="off">38% OFF</span></p>
+              <div class="product-actions">
+                <button type="button" class="btn btn-primary btn-block" onclick="addToCart('Tactile USB Keyboard')">Add to Cart</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="product product-card" data-id="prod_cover_5" data-name="Shockproof Mobile Cover" data-category="mobile cover">
+            <div class="product-media">
+              <img src="/img/Screenshot_2025_1128_200458.png" alt="Shockproof Mobile Cover" loading="lazy">
+              <button type="button" class="wishlist-icon-btn" onclick="addToWishlist('Shockproof Mobile Cover')" aria-label="Save Shockproof Mobile Cover to Wishlist">♡</button>
+            </div>
+            <div class="info product-body">
+              <p class="product-meta">Spigen · Mobile Cover</p>
+              <h3 class="product-title">Shockproof Mobile Cover</h3>
+              <p class="product-rating">Rating: 4.0 / 5.0 (53 reviews)</p>
+              <p class="price">₹299 <span class="mrp">₹499</span> <span class="off">40% OFF</span></p>
+              <div class="product-actions">
+                <button type="button" class="btn btn-primary btn-block" onclick="addToCart('Shockproof Mobile Cover')">Add to Cart</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="product product-card" data-id="prod_laptop_6" data-name="ASUS Gaming V16 14th Gen i5 Laptop" data-category="laptop accessories">
+            <div class="product-media">
+              <img src="/img/Screenshot_2025_1128_201134.png" alt="ASUS Gaming V16 14th Gen i5 Laptop" loading="lazy">
+              <button type="button" class="wishlist-icon-btn" onclick="addToWishlist('ASUS Gaming V16 14th Gen i5 Laptop')" aria-label="Save ASUS Gaming V16 Laptop to Wishlist">♡</button>
+            </div>
+            <div class="info product-body">
+              <p class="product-meta">HP / ASUS · Laptops</p>
+              <h3 class="product-title">ASUS Gaming V16 14th Gen i5 Laptop</h3>
+              <p class="product-rating">Rating: 4.5 / 5.0 (41 reviews)</p>
+              <p class="price">₹77,999 <span class="mrp">₹86,499</span> <span class="off">10% OFF</span></p>
+              <div class="product-actions">
+                <button type="button" class="btn btn-primary btn-block" onclick="addToCart('ASUS Gaming V16 14th Gen i5 Laptop')">Add to Cart</button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Empty Search Results State -->
+        <div id="emptyCatalogState" class="empty-state hidden">
+          <h3>No matching products found</h3>
+          <p>Try clearing your search filter or switching to "All Items".</p>
+          <button type="button" class="btn btn-secondary" onclick="resetCatalogFilters()">Reset Filters</button>
+        </div>
+
+        <!-- Inline Seller Quick Upload Panel (Visible when logged in as Seller or Admin) -->
+        <div id="sellerPanel" class="seller-quick-panel hidden">
+          <div class="seller-panel-header">
+            <div>
+              <h3>Quick Seller Product Upload</h3>
+              <p class="small">Add a new item directly to the storefront catalog or open the full Admin Dashboard for stock management.</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openTab('admin')">Open Full Admin Console</button>
+          </div>
+          <div class="seller-quick-grid">
+            <div class="form-group">
+              <label for="newProductName">Product Name</label>
+              <input id="newProductName" type="text" placeholder="e.g., Noise Cancelling Headphones">
+            </div>
+            <div class="form-group">
+              <label for="newProductBrand">Brand</label>
+              <input id="newProductBrand" type="text" placeholder="e.g., Sony">
+            </div>
+            <div class="form-group">
+              <label for="newProductPrice">Selling Price (₹)</label>
+              <input id="newProductPrice" type="number" min="1" placeholder="1999">
+            </div>
+            <div class="form-group">
+              <label for="newProductCategory">Category</label>
+              <select id="newProductCategory">
+                <option value="watch">Watch</option>
+                <option value="accessories">Audio &amp; Accessories</option>
+                <option value="t-shirt">T-Shirt &amp; Apparel</option>
+                <option value="toy">Peripherals &amp; Toys</option>
+                <option value="mobile cover">Mobile Cover</option>
+                <option value="laptop accessories">Laptop Accessories</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="uploadProduct()">Upload Product</button>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           TAB 2: LOGIN & REGISTRATION
+           ========================================== -->
+      <section id="login" class="tab" aria-label="Account Authentication">
+        <div class="auth-layout">
+          <div class="auth-card">
+            <div class="auth-header">
+              <p class="hero-kicker">Account Access</p>
+              <h2>Welcome to ShopWithMe</h2>
+              <p class="small">Sign in or create an account as a Buyer, Seller, or Store Administrator.</p>
+            </div>
+
+            <!-- Auth Mode Switcher -->
+            <div class="segmented-control" role="tablist" aria-label="Authentication mode">
+              <button type="button" class="segment-btn active" id="authTabQuick" onclick="switchAuthMode('quick')">Quick Demo Login</button>
+              <button type="button" class="segment-btn" id="authTabSignIn" onclick="switchAuthMode('signin')">Email Sign In</button>
+              <button type="button" class="segment-btn" id="authTabRegister" onclick="switchAuthMode('register')">Create Account</button>
+            </div>
+
+            <!-- Mode 1: Quick Login (Preserves original #username & #role IDs and login() handler) -->
+            <form id="quickLoginForm" class="auth-form" onsubmit="event.preventDefault(); login();">
+              <div class="form-group">
+                <label for="username">Your Full Name</label>
+                <input id="username" type="text" placeholder="Enter your name (e.g., Aarav Sharma)" required>
+              </div>
+              <div class="form-group">
+                <label for="role">Select Account Role</label>
+                <select id="role">
+                  <option value="buyer">Buyer (Shop, Wishlist &amp; Demo Checkout)</option>
+                  <option value="seller">Seller (Upload &amp; Manage Products)</option>
+                  <option value="admin">Admin (Full Inventory &amp; Store Analytics)</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block btn-lg">Continue to ShopWithMe</button>
+
+              <div class="demo-presets">
+                <p class="small">One-click demo presets:</p>
+                <div class="demo-preset-btns">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="quickDemoPreset('Aarav Sharma', 'buyer')">
+                    Demo Buyer
+                  </button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="quickDemoPreset('Mohit Lovanshi', 'admin')">
+                    Demo Admin / Seller
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <!-- Mode 2: Email + Password Sign In -->
+            <form id="emailSignInForm" class="auth-form hidden" onsubmit="event.preventDefault(); submitEmailLogin();">
+              <div class="form-group">
+                <label for="loginEmail">Email Address</label>
+                <input id="loginEmail" type="email" placeholder="buyer@shopwithme.demo" required>
+              </div>
+              <div class="form-group">
+                <label for="loginPassword">Password</label>
+                <input id="loginPassword" type="password" placeholder="Enter password" required>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block btn-lg">Sign In with Email</button>
+              <p class="small auth-hint">
+                Seeded accounts: <code>buyer@shopwithme.demo</code> (<code>buyer123</code>) or <code>admin@shopwithme.demo</code> (<code>admin123</code>)
+              </p>
+            </form>
+
+            <!-- Mode 3: Full Account Registration -->
+            <form id="registerForm" class="auth-form hidden" onsubmit="event.preventDefault(); submitRegistration();">
+              <div class="form-group">
+                <label for="regName">Full Name</label>
+                <input id="regName" type="text" placeholder="Enter your full name" required minlength="2">
+              </div>
+              <div class="form-group">
+                <label for="regEmail">Email Address</label>
+                <input id="regEmail" type="email" placeholder="you@example.com" required>
+              </div>
+              <div class="form-group">
+                <label for="regPassword">Create Password (min. 6 characters)</label>
+                <input id="regPassword" type="password" placeholder="At least 6 characters" required minlength="6">
+              </div>
+              <div class="form-group">
+                <label for="regRole">Account Type</label>
+                <select id="regRole">
+                  <option value="buyer">Buyer Account</option>
+                  <option value="seller">Seller / Merchant Account</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block btn-lg">Create Account</button>
             </form>
           </div>
-          <div class="panel"><h3>Active inventory</h3><div id="adminProducts" class="stack"></div></div>
-        </section>
-      </main>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           TAB 3: WISHLIST
+           ========================================== -->
+      <section id="wishlist" class="tab" aria-label="Saved Wishlist">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Saved Wishlist</h2>
+            <p class="section-subtitle">Keep track of your favorite items and move them straight to your cart.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openTab('home')">Continue Shopping</button>
+        </div>
+
+        <ul id="wishlistItems" class="wishlist-grid" aria-live="polite"></ul>
+
+        <div id="emptyWishlistState" class="empty-state">
+          <h3>Your wishlist is currently empty</h3>
+          <p>Tap the heart icon on any product card to save items for later.</p>
+          <button type="button" class="btn btn-primary" onclick="openTab('home')">Browse Trending Products</button>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           TAB 4: SHOPPING CART & DEMO CHECKOUT
+           ========================================== -->
+      <section id="cart" class="tab" aria-label="Shopping Cart and Checkout">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Shopping Cart &amp; Checkout</h2>
+            <p class="section-subtitle">Review your items, apply voucher <strong>SHOP50</strong>, and place a demo order.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openTab('home')">Add More Items</button>
+        </div>
+
+        <div class="cart-layout">
+          <!-- Left Column: Cart Items -->
+          <div class="cart-items-column">
+            <ul id="cartList" class="cart-item-list" aria-live="polite"></ul>
+
+            <div id="emptyCartState" class="empty-state">
+              <h3>Your shopping cart is empty</h3>
+              <p>Explore our catalog and add items to test the checkout and order tracking workflow.</p>
+              <button type="button" class="btn btn-primary" onclick="openTab('home')">Start Shopping</button>
+            </div>
+          </div>
+
+          <!-- Right Column: Price Summary & Delivery Form -->
+          <aside class="checkout-sidebar">
+            <div class="surface-card">
+              <h3 class="card-heading">Order Price Summary</h3>
+              <div id="cartSummary" class="cart-summary-box">Cart is empty.</div>
+
+              <div class="voucher-box">
+                <label for="voucher">Promo / Voucher Code</label>
+                <div class="voucher-input-row">
+                  <input id="voucher" type="text" placeholder="Enter code (e.g. SHOP50)" oninput="updateCartUI()">
+                  <button type="button" class="btn btn-secondary" onclick="applyVoucherCode()">Apply</button>
+                </div>
+                <p class="small voucher-hint" id="voucherFeedback">Available codes: <strong>SHOP50</strong> (50% off) · <strong>WELCOME10</strong> (10% off)</p>
+              </div>
+            </div>
+
+            <form class="surface-card delivery-form" onsubmit="event.preventDefault(); checkout();">
+              <h3 class="card-heading">Delivery &amp; Payment Details</h3>
+              <p class="demo-disclaimer">
+                Demo Storefront Notice: No real money is charged and no physical shipment is dispatched.
+              </p>
+
+              <div class="form-group">
+                <label for="custName">Recipient Full Name</label>
+                <input id="custName" type="text" placeholder="Full Name" required>
+              </div>
+
+              <div class="form-group">
+                <label for="custPhone">Mobile Number</label>
+                <input id="custPhone" type="tel" placeholder="10-digit Mobile Number" required>
+              </div>
+
+              <div class="form-group">
+                <label for="custAddress">Full Delivery Address</label>
+                <input id="custAddress" type="text" placeholder="House No, Street, City, PIN Code" required>
+              </div>
+
+              <div class="form-group">
+                <label for="payment">Payment Method (Demo)</label>
+                <select id="payment">
+                  <option value="Cash on Delivery">Cash on Delivery (Pay at Doorstep)</option>
+                  <option value="UPI">UPI Instant Pay (Demo)</option>
+                  <option value="Card">Credit / Debit Card (Demo)</option>
+                </select>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block btn-lg">Place Demo Order</button>
+            </form>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           TAB 5: ORDERS & TRACKING
+           ========================================== -->
+      <section id="orders" class="tab" aria-label="Order History and Tracking">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Order Tracking &amp; History</h2>
+            <p class="section-subtitle">Track live demo fulfillment stages and rate your shopping experience.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openTab('home')">Shop Again</button>
+        </div>
+
+        <div class="orders-layout">
+          <div class="surface-card">
+            <h3 class="card-heading">Latest Order Status</h3>
+            <div id="orderStatus" class="order-status-panel">No orders yet. Place a demo order from your cart to see live order tracking.</div>
+          </div>
+
+          <div id="feedbackBox" class="surface-card feedback">
+            <h3 class="card-heading">Rate Your Shopping Experience</h3>
+            <p class="small">Select a star rating below to share feedback on your order:</p>
+            <div class="stars" role="group" aria-label="Rate from 1 to 5 stars">
+              <button type="button" class="star-btn" onclick="giveStar(1)" aria-label="Rate 1 star">★</button>
+              <button type="button" class="star-btn" onclick="giveStar(2)" aria-label="Rate 2 stars">★</button>
+              <button type="button" class="star-btn" onclick="giveStar(3)" aria-label="Rate 3 stars">★</button>
+              <button type="button" class="star-btn" onclick="giveStar(4)" aria-label="Rate 4 stars">★</button>
+              <button type="button" class="star-btn" onclick="giveStar(5)" aria-label="Rate 5 stars">★</button>
+            </div>
+            <p id="feedbackMsg" class="feedback-msg">Tap stars to rate your order</p>
+          </div>
+        </div>
+
+        <div id="orderHistorySection" class="order-history-section hidden">
+          <h3 class="section-title-sm">All Demo Orders</h3>
+          <div id="orderHistoryList" class="order-history-list"></div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           TAB 6: CUSTOMER SUPPORT CHAT
+           ========================================== -->
+      <section id="chat" class="tab" aria-label="Customer Support">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Customer Support Desk</h2>
+            <p class="section-subtitle">Ask about delivery timelines, voucher codes, returns, or seller onboarding.</p>
+          </div>
+        </div>
+
+        <div class="chat-container surface-card">
+          <div class="quick-prompts">
+            <span class="small">Quick questions:</span>
+            <button type="button" class="chip-btn" onclick="sendQuickSupport('How do I use voucher SHOP50?')">How to use SHOP50?</button>
+            <button type="button" class="chip-btn" onclick="sendQuickSupport('What is the return policy?')">Return Policy</button>
+            <button type="button" class="chip-btn" onclick="sendQuickSupport('How can I upload products as a seller?')">Seller Onboarding</button>
+          </div>
+
+          <div id="chatBox" class="chat-box" role="log" aria-live="polite"></div>
+
+          <form class="chat-input-row" onsubmit="event.preventDefault(); sendMsg();">
+            <label for="msg" class="sr-only">Type your support message</label>
+            <input id="msg" type="text" placeholder="Type your message for customer support..." autocomplete="off">
+            <button type="submit" class="btn btn-primary">Send Message</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           TAB 7: USER PROFILE & TEAM CREDITS
+           ========================================== -->
+      <section id="profile" class="tab" aria-label="User Profile and Team Details">
+        <div class="profile-grid">
+          <div class="surface-card profile-card">
+            <div class="profile-avatar-wrap">
+              <div class="profile-avatar-circle" id="profileAvatarInitials" aria-hidden="true">SW</div>
+              <div>
+                <p class="hero-kicker">Verified Profile</p>
+                <h2 id="profileName">Name: Guest Shopper</h2>
+                <p id="profileRole" class="profile-role-text">Role: Buyer</p>
+                <p id="profileEmail" class="small">Not signed in — using guest session</p>
+              </div>
+            </div>
+
+            <div class="profile-voucher-banner">
+              <div>
+                <p class="small">Active Member Reward</p>
+                <p class="voucher-title">Voucher Code: <strong>SHOP50</strong> (50% OFF + ₹50 Cashback)</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="applyQuickVoucher('SHOP50')">Use in Cart</button>
+            </div>
+
+            <div class="profile-actions-row">
+              <button type="button" class="btn btn-primary" onclick="openTab('orders')">View My Orders</button>
+              <button type="button" class="btn btn-outline" id="profileSignOutBtn" onclick="handleAuthAction()">Switch Account</button>
+            </div>
+          </div>
+
+          <div class="surface-card team-card">
+            <p class="hero-kicker">Project Architecture &amp; Credits</p>
+            <h3 class="card-heading">Developer Team</h3>
+            <dl class="team-details-list">
+              <div>
+                <dt>Lead Developer</dt>
+                <dd><strong>Mohit Lovanshi</strong></dd>
+              </div>
+              <div>
+                <dt>Assistant Developer</dt>
+                <dd><strong>Mayank Soni</strong></dd>
+              </div>
+              <div>
+                <dt>Contact Number</dt>
+                <dd class="tabular-nums">9290499990</dd>
+              </div>
+              <div>
+                <dt>Headquarters Address</dt>
+                <dd>125, 365 Floor, Nagpur</dd>
+              </div>
+              <div>
+                <dt>Regional Office</dt>
+                <dd>Near Airport, Indore, MP</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           TAB 8: ADMIN DASHBOARD & INVENTORY CRUD
+           ========================================== -->
+      <section id="admin" class="tab" aria-label="Admin Dashboard and Inventory Management">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Admin &amp; Seller Inventory Console</h2>
+            <p class="section-subtitle">Manage storefront catalog products, pricing, stock levels, and order metrics.</p>
+          </div>
+          <div class="admin-header-actions">
+            <span id="adminAccessStatus" class="admin-role-indicator">Role: Guest</span>
+            <button type="button" class="btn btn-outline btn-sm" id="adminQuickUnlockBtn" onclick="quickDemoPreset('Mohit Lovanshi', 'admin')">
+              Enable Admin Mode
+            </button>
+          </div>
+        </div>
+
+        <!-- Admin KPI Cards -->
+        <div class="admin-kpi-grid">
+          <div class="surface-card kpi-card">
+            <p class="kpi-label">Active Catalog Products</p>
+            <p class="kpi-value tabular-nums" id="statTotalProducts">6</p>
+            <p class="kpi-sub">Live in storefront</p>
+          </div>
+          <div class="surface-card kpi-card">
+            <p class="kpi-label">Total Inventory Units</p>
+            <p class="kpi-value tabular-nums" id="statTotalStock">228</p>
+            <p class="kpi-sub">Across all categories</p>
+          </div>
+          <div class="surface-card kpi-card">
+            <p class="kpi-label">Demo Orders Placed</p>
+            <p class="kpi-value tabular-nums" id="statTotalOrders">0</p>
+            <p class="kpi-sub">Session + account orders</p>
+          </div>
+          <div class="surface-card kpi-card">
+            <p class="kpi-label">Demo Gross Revenue</p>
+            <p class="kpi-value tabular-nums" id="statTotalRevenue">₹0</p>
+            <p class="kpi-sub">Net after vouchers</p>
+          </div>
+        </div>
+
+        <div class="admin-workspace-grid">
+          <!-- Add / Edit Product Form -->
+          <div class="surface-card">
+            <h3 class="card-heading" id="adminFormHeading">Add New Product</h3>
+            <form id="adminProductForm" onsubmit="event.preventDefault(); submitAdminProductForm();">
+              <input type="hidden" id="adminEditProductId" value="">
+
+              <div class="form-group">
+                <label for="adminProdName">Product Title</label>
+                <input id="adminProdName" type="text" placeholder="e.g., Mechanical Gaming Mouse" required>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="adminProdBrand">Brand</label>
+                  <input id="adminProdBrand" type="text" placeholder="e.g., Logitech" required>
+                </div>
+                <div class="form-group">
+                  <label for="adminProdCategory">Category</label>
+                  <select id="adminProdCategory">
+                    <option value="watch">Watch</option>
+                    <option value="accessories">Audio &amp; Accessories</option>
+                    <option value="t-shirt">T-Shirt &amp; Apparel</option>
+                    <option value="toy">Peripherals &amp; Toys</option>
+                    <option value="mobile cover">Mobile Cover</option>
+                    <option value="laptop accessories">Laptop Accessories</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row-3">
+                <div class="form-group">
+                  <label for="adminProdPrice">Price (₹)</label>
+                  <input id="adminProdPrice" type="number" min="1" placeholder="1499" required>
+                </div>
+                <div class="form-group">
+                  <label for="adminProdMrp">MRP (₹)</label>
+                  <input id="adminProdMrp" type="number" min="1" placeholder="1999" required>
+                </div>
+                <div class="form-group">
+                  <label for="adminProdStock">Stock Qty</label>
+                  <input id="adminProdStock" type="number" min="0" placeholder="25" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="adminProdImage">Product Image Preset or URL</label>
+                <select id="adminProdImage">
+                  <option value="/img/Screenshot_2025_1128_194841.png">Smart Watch Image (/img/Screenshot_2025_1128_194841.png)</option>
+                  <option value="/img/Screenshot_2025_1128_195235.png">Wireless Earbuds Image (/img/Screenshot_2025_1128_195235.png)</option>
+                  <option value="/img/19784636_1200_A.jpg">Fashion T-Shirt Image (/img/19784636_1200_A.jpg)</option>
+                  <option value="/img/download.jpeg">Keyboard / Peripheral Image (/img/download.jpeg)</option>
+                  <option value="/img/Screenshot_2025_1128_200458.png">Mobile Cover Image (/img/Screenshot_2025_1128_200458.png)</option>
+                  <option value="/img/Screenshot_2025_1128_201134.png">Gaming Laptop Image (/img/Screenshot_2025_1128_201134.png)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="adminProdDesc">Product Description</label>
+                <input id="adminProdDesc" type="text" placeholder="Concise feature highlights for shoppers">
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="adminSubmitBtn">Save Product</button>
+                <button type="button" class="btn btn-outline hidden" id="adminCancelEditBtn" onclick="resetAdminForm()">Cancel Edit</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Inventory Table -->
+          <div class="surface-card inventory-card">
+            <h3 class="card-heading">Catalog Inventory Management</h3>
+            <div class="table-responsive">
+              <table class="inventory-table">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Price / MRP</th>
+                    <th>Stock</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adminInventoryTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>© 2026 ShopWithMe · Demo E-Commerce Platform by Mohit Lovanshi &amp; Mayank Soni</p>
+        <div class="footer-links">
+          <button type="button" class="footer-link" onclick="openTab('home')">Catalog</button>
+          <button type="button" class="footer-link" onclick="openTab('orders')">Order Tracking</button>
+          <button type="button" class="footer-link" onclick="openTab('chat')">Support</button>
+          <button type="button" class="footer-link" onclick="openTab('admin')">Admin Console</button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- MOBILE FIXED BOTTOM NAVIGATION (Shop, Wishlist, Cart, Orders, More) -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile bottom navigation">
+      <button type="button" class="mobile-nav-btn active" data-tab-target="home" onclick="openTab('home')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <span>Shop</span>
+      </button>
+
+      <button type="button" class="mobile-nav-btn" data-tab-target="wishlist" onclick="openTab('wishlist')">
+        <span class="mobile-nav-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          <span class="mobile-badge hidden" id="mobileWishlistBadge">0</span>
+        </span>
+        <span>Wishlist</span>
+      </button>
+
+      <button type="button" class="mobile-nav-btn" data-tab-target="cart" onclick="openTab('cart')">
+        <span class="mobile-nav-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span class="mobile-badge hidden" id="mobileCartBadge">0</span>
+        </span>
+        <span>Cart</span>
+      </button>
+
+      <button type="button" class="mobile-nav-btn" data-tab-target="orders" onclick="openTab('orders')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line>
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+          <line x1="12" y1="22.08" x2="12" y2="12"></line>
+        </svg>
+        <span>Orders</span>
+      </button>
+
+      <button type="button" class="mobile-nav-btn" id="mobileMoreBtn" onclick="toggleMoreSheet()" aria-expanded="false" aria-controls="mobileMoreSheet">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="1"></circle>
+          <circle cx="19" cy="12" r="1"></circle>
+          <circle cx="5" cy="12" r="1"></circle>
+        </svg>
+        <span>More</span>
+      </button>
+    </nav>
+
+    <!-- MOBILE "MORE" BOTTOM SHEET DRAWER (Support, Profile, Admin) -->
+    <div id="mobileMoreSheet" class="more-sheet-backdrop hidden" onclick="closeMoreSheet(event)">
+      <div class="more-sheet-panel" role="dialog" aria-modal="true" aria-label="More navigation options" onclick="event.stopPropagation()">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="sheet-header">
+          <h3>More Options</h3>
+          <button type="button" class="icon-btn" onclick="closeMoreSheet()" aria-label="Close menu">✕</button>
+        </div>
+        <div class="sheet-menu-list">
+          <button type="button" class="sheet-menu-item" onclick="openTabFromSheet('chat')">
+            <span>Customer Support Chat</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <button type="button" class="sheet-menu-item" onclick="openTabFromSheet('profile')">
+            <span>User Profile &amp; Vouchers</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <button type="button" class="sheet-menu-item" onclick="openTabFromSheet('admin')">
+            <span>Admin &amp; Inventory Dashboard</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <button type="button" class="sheet-menu-item" onclick="openTabFromSheet('login')">
+            <span>Switch Account / Sign In</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <button type="button" class="sheet-menu-item" onclick="toggleDark(); closeMoreSheet();">
+            <span>Toggle Light / Dark Mode</span>
+            <span aria-hidden="true">◐</span>
+          </button>
+        </div>
+      </div>
     </div>
+
+    <!-- NON-BLOCKING TOAST NOTIFICATION REGION -->
+    <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- ORDER SUCCESS SOUND -->
+    <audio id="successSound" preload="none">
+      <source src="https://www.soundjay.com/buttons/sounds/button-3.mp3" type="audio/mpeg">
+    </audio>
   </div>
+
+  <script src="app.js"></script>
 </body>
 </html>
