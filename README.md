@@ -1,4 +1,33 @@
-# ShopWithMe — Phase 2 development branch
+# ShopWithMe — Phase 3 Premium Storefront
+
+Phase 3 builds on the Phase 2 development branch without modifying main. It upgrades the premium homepage, catalog discovery and adds a dedicated in-app product detail screen.
+
+## New shopping experience
+
+- Desktop header search and mobile catalog search; searches name, brand, category and description.
+- Category chips: All, Watches, Electronics, Fashion, Accessories and Other.
+- Price ranges: under ₹500; ₹500–2,000; ₹2,001–10,000; above ₹10,000.
+- In-stock only filter plus sort by Featured, Price low/high, Name A–Z and Biggest discount.
+- Results count, reset filters and search empty state.
+- Dedicated product details screen with photo, description, brand, prices, discount, stock, wishlist, cart and related products.
+- Skeleton loading during catalog loading, lazy-loaded product images and reduced-motion support.
+- Server static allowlist updated for the pure catalog.js module. Unit tests and CI added.
+
+## Phase 3 QA checklist
+
+1. Search from desktop header and in-page field, including mixed case and empty results.
+2. Combine keyword + category + price + stock filters; reset and verify defaults.
+3. Check inclusive boundary values ₹499, ₹500, ₹2,000, ₹2,001, ₹10,000 and ₹10,001.
+4. Compare all sort modes with manual ordering and ensure the list is not mutated.
+5. Open products and related products, use cart/wishlist, return to shop.
+6. Verify skeletons appear on API loads and disappear on success or error.
+7. Test 320, 375, 430, 768, 1024, 1440 CSS pixel widths, no horizontal scroll.
+8. Check keyboard navigation, Escape behavior for More menu and dark mode.
+
+Note: Product details is an in-app screen, not a standalone deep-link URL yet. Live payment, stock reservation and delivery remain unimplemented. Browser screenshots/end-to-end UI tests are still recommended.
+
+---
+## Phase 2 backend foundation
 
 ShopWithMe is a responsive e-commerce **demo** built with HTML, CSS, vanilla JavaScript, Node.js/Express and MongoDB. The Phase 2 branch builds on Phase 1, without modifying the original `main` branch.
 
