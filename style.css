@@ -116,3 +116,23 @@ body.dark .off { color: #78dfb0; }
   .brand small { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+
+
+/* Phase 2: account access and administrator dashboard */
+.error-text { color: #c12d51; font-weight: 700; margin: 10px 0; }
+.error-text:empty { display: none; }
+.stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.stats-grid .panel { margin: 0; text-align: center; }
+.stat-number { font-size: clamp(1.3rem, 3vw, 2.1rem); color: var(--primary); }
+#admin .seller-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#admin .seller-fields textarea { min-height: 90px; }
+button:disabled { opacity: .48; cursor: not-allowed; }
+#login[hidden], #workspace[hidden] { display: none !important; }
+@media (max-width: 700px) {
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  #admin .seller-fields { grid-template-columns: 1fr; }
+  .nav-button { font-size: .58rem; padding: 7px 2px; }
+  .nav-button span { overflow: hidden; max-width: 100%; text-overflow: ellipsis; }
+}
