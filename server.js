@@ -7,7 +7,7 @@ const path = require('node:path');
 const { requireCsrf, loadUser } = require('./lib/security');
 
 const staticAssets = new Set([
-  'style.css', 'shop-utils.js', 'app.js', 'banner.jpg', '19784636_1200_A.jpg', 'download.jpeg',
+  'style.css', 'shop-utils.js', 'catalog.js', 'app.js', 'banner.jpg', '19784636_1200_A.jpg', 'download.jpeg',
   'Screenshot_2025_1128_194841.png', 'Screenshot_2025_1128_195235.png',
   'Screenshot_2025_1128_200458.png', 'Screenshot_2025_1128_201134.png'
 ]);

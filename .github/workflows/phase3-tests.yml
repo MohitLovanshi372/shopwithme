@@ -1,0 +1,29 @@
+name: Phase 3 storefront tests
+on:
+  push:
+    branches:
+      - phase3-premium-storefront
+  pull_request:
+    branches:
+      - phase2-auth-mongodb-admin
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7.0
+        ports:
+          - 27017:27017
+    env:
+      NODE_ENV: test
+      SESSION_SECRET: ci-only-test-secret-not-for-deployment-12345678
+      MONGODB_URI: mongodb://127.0.0.1:27017/shopwithme_phase3_ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run unit, API, and UI structure tests
+        run: npm test

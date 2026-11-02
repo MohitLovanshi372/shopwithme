@@ -8,12 +8,19 @@
   <title>ShopWithMe | Shopping Demo</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="shop-utils.js"></script>
+  <script defer src="catalog.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
   <div class="app-shell" id="mobile">
     <header class="header">
       <div class="brand"><span aria-hidden="true">🛍️</span> ShopWithMe <small>DEMO</small></div>
+      <div class="header-tools" id="headerTools" hidden>
+        <label class="visually-hidden" for="headerSearch">Search products</label>
+        <input id="headerSearch" type="search" placeholder="Search products, brands, categories..." autocomplete="off">
+        <button type="button" class="header-action" data-header-tab="wishlist" aria-label="Open wishlist">♡ <span>Wishlist</span></button>
+        <button type="button" class="header-action" data-header-tab="cart" aria-label="Open cart">🛒 <span>Cart</span></button>
+      </div>
       <button id="darkToggle" class="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">🌙</button>
     </header>
 
@@ -61,11 +68,72 @@
             <span>✦ Easy product discovery</span><span>♡ Save your favorites</span><span>🛒 Cart saved to account</span>
           </div>
           <div class="section-heading"><div><p class="eyebrow">CURATED COLLECTION</p><h2>Trending products</h2></div><span class="heading-subtitle">Discover your next favorite</span></div>
-          <label for="searchBox" class="visually-hidden">Search products</label>
-          <input id="searchBox" type="search" placeholder="Search by product, brand or category">
-          <p id="searchEmpty" class="empty-state" hidden>No matching products found. Try a different search.</p>
-          <div id="productGrid" class="product-grid"></div>
+          <section class="catalog-toolbar" aria-label="Browse and filter products">
+            <div class="catalog-topline">
+              <div><h3>Shop by category</h3><p class="muted">Find just what you're looking for.</p></div>
+              <button id="clearFilters" type="button" class="clear-filters">Reset filters</button>
+            </div>
+            <div class="category-filters" id="categoryFilters" role="group" aria-label="Product categories">
+              <button type="button" class="category-chip active" data-category="all" aria-pressed="true">✦ All</button>
+              <button type="button" class="category-chip" data-category="watch" aria-pressed="false">⌚ Watches</button>
+              <button type="button" class="category-chip" data-category="electronics" aria-pressed="false">⌨ Electronics</button>
+              <button type="button" class="category-chip" data-category="fashion" aria-pressed="false">👕 Fashion</button>
+              <button type="button" class="category-chip" data-category="accessories" aria-pressed="false">🎧 Accessories</button>
+              <button type="button" class="category-chip" data-category="other" aria-pressed="false">✧ Other</button>
+            </div>
+            <div class="filter-bar">
+              <div class="filter-search"><label for="searchBox">Search products</label><input id="searchBox" type="search" placeholder="Search by name, brand or category" autocomplete="off"></div>
+              <div><label for="priceFilter">Price range</label><select id="priceFilter">
+                <option value="all">All prices</option>
+                <option value="under500">Under ₹500</option>
+                <option value="from500to2000">₹500 – ₹2,000</option>
+                <option value="from2001to10000">₹2,001 – ₹10,000</option>
+                <option value="over10000">Above ₹10,000</option>
+              </select></div>
+              <div><label for="sortSelect">Sort by</label><select id="sortSelect">
+                <option value="featured">Featured</option>
+                <option value="priceAsc">Price: Low to High</option>
+                <option value="priceDesc">Price: High to Low</option>
+                <option value="nameAsc">Product name A–Z</option>
+                <option value="discountDesc">Biggest discount</option>
+              </select></div>
+              <label class="stock-filter" for="stockOnly"><input id="stockOnly" type="checkbox"><span>In stock only</span></label>
+            </div>
+            <p class="results-count" id="resultsCount" role="status" aria-live="polite">Browse our catalog</p>
+          </section>
+          <div id="productLoading" class="product-grid skeleton-grid" role="status" aria-label="Loading products" aria-live="polite" hidden>
+            <div class="skeleton-card"><div class="skeleton-picture"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+            <div class="skeleton-card"><div class="skeleton-picture"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+            <div class="skeleton-card"><div class="skeleton-picture"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+            <div class="skeleton-card"><div class="skeleton-picture"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+            <div class="skeleton-card"><div class="skeleton-picture"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+            <div class="skeleton-card"><div class="skeleton-picture"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+          </div>
+          <p id="searchEmpty" class="empty-state" hidden>No matching products found. Try another category or reset your filters.</p>
+          <div id="productGrid" class="product-grid" aria-label="Products"></div>
           
+        </section>
+
+        <section id="productDetails" class="tab" aria-label="Product details">
+          <div class="detail-breadcrumb"><button type="button" id="detailBack">← Back to shop</button><span aria-hidden="true">/</span><span id="detailBreadcrumbName">Product details</span></div>
+          <div class="detail-layout">
+            <div class="detail-visual"><img id="detailImage" src="download.jpeg" alt="" hidden><div id="detailPlaceholder" class="detail-placeholder">🛍️</div></div>
+            <div class="detail-information">
+              <p class="eyebrow" id="detailCategory">COLLECTION</p>
+              <h1 id="detailTitle">Product</h1>
+              <p class="muted" id="detailBrand">Brand</p>
+              <div class="detail-prices"><strong id="detailPrice"></strong><span id="detailMrp" class="mrp"></span><span id="detailDiscount" class="discount-pill"></span></div>
+              <p id="detailStock" class="detail-stock"></p>
+              <div class="detail-description"><h2>Product overview</h2><p id="detailDescription"></p></div>
+              <div class="detail-actions">
+                <button class="btn-primary" id="detailAdd" type="button">Add to cart</button>
+                <button id="detailWishlist" type="button" aria-pressed="false">♡ Save to wishlist</button>
+              </div>
+              <div class="detail-assurance">✓ Secure account session <span>·</span> Demo checkout only — no real payment or delivery</div>
+            </div>
+          </div>
+          <div class="section-heading"><div><p class="eyebrow">DISCOVER MORE</p><h2>Related products</h2></div></div>
+          <div id="relatedProducts" class="product-grid" aria-label="Related products"></div>
         </section>
 
         <section id="wishlist" class="tab" aria-label="Wishlist">
