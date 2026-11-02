@@ -1,46 +1,74 @@
-# ShopWithMe — Phase 1
+# ShopWithMe — Phase 2 development branch
 
-An improved responsive **e-commerce demo** using HTML, CSS, vanilla JavaScript and Node.js/Express.
+ShopWithMe is a responsive e-commerce **demo** built with HTML, CSS, vanilla JavaScript, Node.js/Express and MongoDB. The Phase 2 branch builds on Phase 1, without modifying the original `main` branch.
 
-> **Important:** This is a demo, not a live marketplace. The display-name login is **not authentication**, seller mode is **not an authorized account**, there is **no database**, and checkout does **not** process payments or arrange shipping. Do not enter real payment or sensitive personal information.
+## Responsive experience
 
-## Quick start
+| Screen | Layout |
+|---|---|
+| Small phones (320–360px) | One product per row, five-button bottom navigation |
+| Phones (361–560px) | Two-column product grid, bottom navigation with **More** menu |
+| Tablets (561–800px) | Two-column product grid, scrollable top navigation |
+| Smaller laptops (801–1100px) | Three-column grid |
+| Large desktops (1101px+) | Four-column product grid with generous spacing |
 
-Requires Node.js 18+ and npm.
+The mobile bottom bar includes Shop, Wishlist, Cart, Orders and More. More opens Support, Profile and Admin (for administrators). The menu closes on Escape or navigation. Additional UI improvements include a hero CTA, improved product cards, accessible focus states, light/dark themes, responsive admin dashboard and reduced-motion support.
+
+## Local installation
+
+1. Install Node.js 20+ and a MongoDB instance (local or Atlas).
+2. Copy `.env.example` to `.env`. Set a valid `MONGODB_URI` and your own unique random `SESSION_SECRET` of at least 32 characters. Do not commit secrets.
+3. Install dependencies, optionally seed demo items, then start:
 
 ~~~bash
 npm install
-npm test
+npm run seed
 npm start
 ~~~
 
-Visit http://localhost:3000 and enter a display name. Use Buyer mode to try cart/wishlist or Seller mode to preview product uploads. You can also run npm run dev.
+Open http://localhost:3000. Alternatively, use `npm run dev` to load `.env` automatically. For admin dashboard setup, place `ADMIN_EMAIL` and a strong `ADMIN_PASSWORD` (12–72 UTF-8 bytes) in `.env`, run `npm run create-admin`, then remove those bootstrap values from the file. Public signup only creates buyers.
 
-## Phase 1 changes
+## Features
 
-- Responsive product grid, navigation and screens for mobile, tablet and desktop.
-- Wishlist screen with add/remove and move-to-cart actions.
-- Quantity increment/decrement, item removal, live item counts, cart summary.
-- One product catalog for price consistency; correct derived percent-off labels.
-- Coupon **SHOP50 = fixed ₹50 off**, capped at the subtotal. No negative orders.
-- Checkout form validation and clear **demo-only** order receipts; no misleading paid/shipped status.
-- Safe DOM methods (textContent/createElement) instead of interpolating untrusted input into innerHTML.
-- Strict allowlist for publicly served assets; CSP, nosniff and clickjacking/referrer headers.
-- More accessible labels, focus rings and navigation indicators.
-- Added automated unit tests for cart/coupon calculations and HTTP security headers.
+- Authenticated account creation and sign-in with bcrypt password hashes, server-backed sessions and CSRF checks.
+- Product listing and admin-only product create/update/soft-delete APIs with validated input.
+- User-specific MongoDB cart that persists across sign-ins.
+- Admin dashboard showing registered users, products and demo-order counts.
+- Wishlist stored locally on each device for the signed-in account.
+- Demo checkout that records a receipt but **does not** charge money, reserve stock or schedule delivery.
 
-## Manual QA checklist
+## Testing
 
-- [ ] Login as buyer, navigate across all six tabs, end session and log in again.
-- [ ] Search by name/brand/category, and search for an absent product.
-- [ ] Add a product to wishlist; remove it; move it to cart; ensure both counters update.
-- [ ] Add a cart item twice, increase/decrease quantity, remove and verify totals.
-- [ ] Apply SHOP50, unknown coupon and empty cart; ensure payable never goes below zero.
-- [ ] Enter invalid and then valid delivery fields; place a **demo** order and verify cart clears.
-- [ ] Login as seller; add a new product with normal name and a name containing HTML characters to check text safety.
-- [ ] Check mobile widths (320px / 375px / 768px) and desktop (1280px); switch dark mode.
-- [ ] Check /server.js and /package.json return HTTP 404.
+~~~bash
+npm test
+~~~
 
-## Phase 2+ backlog
+Integration tests require `NODE_ENV=test`, a disposable `MONGODB_URI`, and `SESSION_SECRET`. GitHub Actions provisions a MongoDB service and runs tests. Browser-based visual QA must still be completed manually.
 
-Real authentication and server-side roles, product APIs, database persistence, inventory, order lifecycle, payment provider sandbox, and browser end-to-end tests. No cart/wishlist/order state survives refresh in Phase 1. Contact/address fields are validated for the demo but not transmitted or saved. Images are still bundled as originally uploaded and should be optimized later.
+Suggested viewport checks: 320×640, 375×812, 430×932, 768×1024, 1024×768, 1366×768 and 1920×1080. Verify there is no horizontal overflow; nav and admin More access work; cards, search, product edits, cart and checkout remain usable. Test both light and dark mode.
+
+## REST API
+
+| Path | Method | Permission |
+|---|---|---|
+| /api/auth/csrf | GET | Public |
+| /api/auth/register | POST | Public; buyer only |
+| /api/auth/login | POST | Public |
+| /api/auth/logout | POST | Session |
+| /api/auth/me | GET | Public (may be null) |
+| /api/products | GET | Public |
+| /api/products | POST | Admin |
+| /api/products/:id | PUT, DELETE | Admin |
+| /api/cart | GET | Signed in |
+| /api/cart/:id | PUT, DELETE | Signed in |
+| /api/cart/demo-checkout | POST | Signed in; demo only |
+| /api/orders | GET | Signed in; own orders |
+| /api/admin/stats | GET | Admin |
+
+Mutating requests use the `X-CSRF-Token` header from `/api/auth/csrf` (or the refreshed token returned upon authentication).
+
+## Security and rollout notes
+
+HTTPS is required in production; set `TRUST_PROXY=1` only behind a trusted reverse proxy. Sessions are stored in MongoDB, and server routes restrict access to public assets. Keep credentials outside the repository. Rate limiting is currently process-local; for multi-instance deployments use a shared store.
+
+**Not production-ready:** email verification, password reset, API pagination, stock reservations, transaction-safe checkout, payment integration, formal accessibility audit, and full browser/device testing are not yet implemented. Do not collect real customer details or payments in this demo.
