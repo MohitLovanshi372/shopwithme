@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#5b36da">
-  <meta name="description" content="ShopWithMe demo storefront with shopping cart, wishlist and seller preview.">
+  <meta name="description" content="ShopWithMe — responsive shopping storefront with account-based carts, wishlists, product discovery and an admin preview.">
   <title>ShopWithMe | Shopping Demo</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="shop-utils.js"></script>
@@ -44,14 +44,23 @@
         <button class="nav-button" data-tab="chat" type="button">💬 <span>Support</span></button>
         <button class="nav-button" data-tab="profile" type="button">👤 <span>Profile</span></button>
         <button class="nav-button" data-tab="admin" type="button" id="adminNav" hidden>⚙️ <span>Admin</span></button>
+        <button class="nav-button mobile-more-toggle" id="mobileMoreToggle" type="button" aria-expanded="false" aria-controls="mobileMoreMenu" aria-label="More navigation options">☰ <span>More</span></button>
+        <div class="mobile-more-menu" id="mobileMoreMenu" hidden>
+          <button class="nav-button" data-tab="chat" type="button">💬 <span>Support</span></button>
+          <button class="nav-button" data-tab="profile" type="button">👤 <span>Profile</span></button>
+          <button class="nav-button" data-tab="admin" type="button" id="adminMoreNav" hidden>⚙️ <span>Admin dashboard</span></button>
+        </div>
       </nav>
       <main class="pages">
         <section id="home" class="tab active" aria-label="Shop">
           <div class="hero">
             <img src="banner.jpg" alt="Shopping collection banner">
-            <div class="hero-content"><p>SHOP SMARTER</p><h1>Everyday favorites, all in one place.</h1><span>Explore our demo collection</span></div>
+            <div class="hero-content"><p class="hero-kicker">YOUR STYLE, YOUR STORE</p><h1>Find something you <em>love.</em></h1><span>Explore everyday essentials and discover new favorites.</span><a class="hero-link" href="#productGrid">Explore products <span aria-hidden="true">↗</span></a></div>
           </div>
-          <div class="section-heading"><div><p class="eyebrow">HANDPICKED FOR YOU</p><h2>Trending products</h2></div></div>
+          <div class="trust-strip" aria-label="Shopping demo highlights">
+            <span>✦ Easy product discovery</span><span>♡ Save your favorites</span><span>🛒 Cart saved to account</span>
+          </div>
+          <div class="section-heading"><div><p class="eyebrow">CURATED COLLECTION</p><h2>Trending products</h2></div><span class="heading-subtitle">Discover your next favorite</span></div>
           <label for="searchBox" class="visually-hidden">Search products</label>
           <input id="searchBox" type="search" placeholder="Search by product, brand or category">
           <p id="searchEmpty" class="empty-state" hidden>No matching products found. Try a different search.</p>
@@ -141,6 +150,7 @@
           <div class="panel"><h3>Active inventory</h3><div id="adminProducts" class="stack"></div></div>
         </section>
       </main>
+      <footer class="site-footer"><span>🛍️ <strong>ShopWithMe</strong> — designed for every screen</span><span>Demo storefront · No real payments or shipping</span></footer>
     </div>
   </div>
 </body>
