@@ -93,14 +93,14 @@
     $('workspace').hidden = true;
   }
   function addToCart(id) {
-    if (!user) return;
+    if (!user) return false;
     const product = getProduct(id);
-    if (!product) return;
+    if (!product) return false;
     const line = cart.find(item => item.id === id);
     if (line) {
       if (line.quantity >= 99) {
         window.alert('Maximum quantity is 99 per product.');
-        return;
+        return false;
       }
       line.quantity += 1;
     } else {
@@ -109,6 +109,7 @@
     updateCounts();
     renderCart();
     renderProducts();
+    return true;
   }
   function updateQuantity(id, adjustment) {
     const index = cart.findIndex(line => line.id === id);
@@ -135,7 +136,7 @@
   }
   function moveToCart(id) {
     if (!getProduct(id)) return;
-    addToCart(id);
+    if (!addToCart(id)) return;
     wishlist.delete(id);
     updateCounts();
     renderWishlist();
