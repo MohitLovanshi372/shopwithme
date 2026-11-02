@@ -1,0 +1,5 @@
+{
+  "name": "shopwithme",
+  "description": "Mobile e-commerce shopping application with buyer and seller modes, cart, order tracking, and support chat.",
+  "requestFramePermissions": []
+}

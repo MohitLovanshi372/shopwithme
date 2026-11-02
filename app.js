@@ -9,8 +9,9 @@ const productData = {
   "Wireless Earbuds": { price: 1499, mrp: 1999, brand: "Boat" },
   "Fashion T-Shirt": { price: 699, mrp: 999, brand: "Puma" },
   "Toy Car": { price: 499, mrp: 799, brand: "Hotwheels" },
+  "keyboard": { price: 499, mrp: 799, brand: "HP" },
   "Mobile Cover": { price: 299, mrp: 499, brand: "Spigen" },
-  "Laptop Accessories": { price: 999, mrp: 1499, brand: "HP" }
+  "Laptop Accessories": { price: 77999, mrp: 86499, brand: "HP" }
 };
 
 function $(id) {
