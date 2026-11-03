@@ -1,4 +1,31 @@
-# ShopWithMe — Buyer Storefront + Separate Admin Console
+# ShopWithMe — Day-Wise Price History (Phase 7)
+
+This branch adds a buyer-visible price-history graph to the separated buyer/admin experience from Phase 6. It does not modify `main` and is intended to be reviewed as a PR against Phase 6.
+
+## How it works
+
+- Every newly created admin product records its initial selling price and creation timestamp.
+- When an admin **actually changes the selling price**, the server atomically records the previous price, new price and timestamp in the Product MongoDB document.
+- Changes to stock, MRP, description and other fields **without a selling-price change** do not create history entries.
+- The history is bounded to the most recent 180 entries per product. There is no claim of having old market prices.
+- The read-only endpoint `GET /api/products/:id/price-history` returns the product's recorded events (up to 180), current price and `Asia/Kolkata` timezone. Inactive or non-existent products return 404.
+- Buyers and guests can see the graph in the product details page. The graph has 7-, 30- and 90-day views, prices plotted by day in IST and a timestamped table of raises and drops.
+- Days between real recorded events carry forward the last recorded price. **Days before the first event never receive fabricated history**.
+- For previously seeded sample products, the graph remains empty until the first recorded admin price update. Seed data are illustrative, not verified live price feeds.
+
+## Test and local setup
+
+1. Configure MongoDB and a strong `SESSION_SECRET` from `.env.example` (and admin setup separately).
+2. Run `npm install` and `npm test` with `NODE_ENV=test` and a disposable `MONGODB_URI`; CI handles this with a MongoDB service.
+3. Run `npm run seed` to populate products in your configured database, then `npm start` / `npm run dev`.
+4. Create/edit a product in `/admin`, modify its selling price, and open the same product details from `/`. The graph shows only recorded updates and their day-wise changes.
+
+## Limitations
+
+This is ShopWithMe's own recorded listing-price history, **not** real Amazon/Flipkart price tracking. No past data is invented, no scheduled external product scraping occurs, and chart values are only as reliable as the administrator's recorded price edits. This is still a demo shop with no real payment/shipping integration.
+
+---
+## Phase 6 buyer and admin foundation
 
 This branch fixes mixed buyer/admin UI by separating the two role-based interfaces. It extends the existing 124-product demo and protects privileged APIs on the server.
 
