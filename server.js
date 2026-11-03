@@ -7,7 +7,7 @@ const path = require('node:path');
 const { requireCsrf, loadUser } = require('./lib/security');
 
 const staticAssets = new Set([
-  'style.css', 'shop-utils.js', 'catalog.js', 'app.js', 'banner.jpg', '19784636_1200_A.jpg', 'download.jpeg',
+  'style.css', 'shop-utils.js', 'catalog.js', 'app.js', 'admin.js', 'admin.css', 'banner.jpg', '19784636_1200_A.jpg', 'download.jpeg',
   'Screenshot_2025_1128_194841.png', 'Screenshot_2025_1128_195235.png',
   'Screenshot_2025_1128_200458.png', 'Screenshot_2025_1128_201134.png'
 ]);
@@ -50,6 +50,8 @@ function createApp() {
   app.use('/api/orders', require('./routes/orders'));
   app.use('/api/admin', require('./routes/admin'));
   app.get(['/','/index.html'], (_req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+  // The public admin login shell contains no privileged data; every admin API is role-protected.
+  app.get(['/admin', '/admin/'], (_req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
   app.get('/:asset', (req, res) => {
     if (!staticAssets.has(req.params.asset)) return res.sendStatus(404);
     return res.sendFile(path.join(__dirname, req.params.asset));
