@@ -43,12 +43,17 @@ router.put('/:id', requireLogin, requireAdmin, async (req, res, next) => {
     if (!idValid(req.params.id)) return res.status(400).json({ error: 'Invalid product ID.' });
     const input = productInput(req.body);
     if (!input) return res.status(400).json({ error: 'Invalid product fields.' });
-    const before = await Product.findOne({ _id: req.params.id, active: true }).select('price').lean();
+    const before = await Product.findOne({ _id: req.params.id, active: true }).select('price image').lean();
     if (!before) return res.status(404).json({ error: 'Product not found.' });
     const changed = before.price !== input.price;
     // A single MongoDB update persists the price and its audit entry atomically.
     // The price predicate also guards against two concurrent conflicting price edits.
-    const updates = { $set: input };
+    const updates = { $set: { ...input } };
+    // Photo credits describe the actual current image, not a previously imported photo.
+    if (before.image !== input.image) {
+      updates.$set.imageCredit = '';
+      updates.$set.imageLicense = '';
+    }
     if (changed) {
       updates.$push = { priceHistory: { $each: [{
         previousPrice: before.price, price: input.price, changedAt: new Date()
