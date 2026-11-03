@@ -1241,5 +1241,1206 @@ const products = [
     "image": "",
     "description": "Set of notebooks for schoolwork and everyday notes."
   }
+,
+  {
+    "name": "Compact 5G Phone 128GB",
+    "brand": "SWM Select",
+    "category": "mobiles",
+    "price": 13999,
+    "mrp": 16239,
+    "stock": 0,
+    "image": "",
+    "description": "Illustrative ShopWithMe mobiles catalog item: Compact 5G Phone 128GB. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Long-Battery Phone 256GB",
+    "brand": "SWM Select",
+    "category": "mobiles",
+    "price": 17499,
+    "mrp": 20299,
+    "stock": 19,
+    "image": "",
+    "description": "Illustrative ShopWithMe mobiles catalog item: Long-Battery Phone 256GB. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Student Smartphone 128GB",
+    "brand": "SWM Select",
+    "category": "mobiles",
+    "price": 10999,
+    "mrp": 12759,
+    "stock": 32,
+    "image": "",
+    "description": "Illustrative ShopWithMe mobiles catalog item: Student Smartphone 128GB. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Camera Focus Phone 256GB",
+    "brand": "SWM Select",
+    "category": "mobiles",
+    "price": 22999,
+    "mrp": 26679,
+    "stock": 45,
+    "image": "",
+    "description": "Illustrative ShopWithMe mobiles catalog item: Camera Focus Phone 256GB. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Budget 4G Phone 64GB",
+    "brand": "SWM Select",
+    "category": "mobiles",
+    "price": 6999,
+    "mrp": 8119,
+    "stock": 58,
+    "image": "",
+    "description": "Illustrative ShopWithMe mobiles catalog item: Budget 4G Phone 64GB. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Dual SIM 5G Phone 128GB",
+    "brand": "SWM Select",
+    "category": "mobiles",
+    "price": 15999,
+    "mrp": 18559,
+    "stock": 10,
+    "image": "",
+    "description": "Illustrative ShopWithMe mobiles catalog item: Dual SIM 5G Phone 128GB. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Easy-Use Smartphone 64GB",
+    "brand": "SWM Select",
+    "category": "mobiles",
+    "price": 8499,
+    "mrp": 9859,
+    "stock": 23,
+    "image": "",
+    "description": "Illustrative ShopWithMe mobiles catalog item: Easy-Use Smartphone 64GB. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Pro Display 5G Phone",
+    "brand": "SWM Select",
+    "category": "mobiles",
+    "price": 25999,
+    "mrp": 30159,
+    "stock": 36,
+    "image": "",
+    "description": "Illustrative ShopWithMe mobiles catalog item: Pro Display 5G Phone. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Everyday Laptop 14-inch",
+    "brand": "SWM Select",
+    "category": "laptops",
+    "price": 38999,
+    "mrp": 45239,
+    "stock": 49,
+    "image": "",
+    "description": "Illustrative ShopWithMe laptops catalog item: Everyday Laptop 14-inch. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Student Notebook 15-inch",
+    "brand": "SWM Select",
+    "category": "laptops",
+    "price": 34999,
+    "mrp": 40599,
+    "stock": 62,
+    "image": "",
+    "description": "Illustrative ShopWithMe laptops catalog item: Student Notebook 15-inch. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Creator Notebook 16-inch",
+    "brand": "SWM Select",
+    "category": "laptops",
+    "price": 68999,
+    "mrp": 80039,
+    "stock": 14,
+    "image": "",
+    "description": "Illustrative ShopWithMe laptops catalog item: Creator Notebook 16-inch. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Lightweight Ultrabook 13-inch",
+    "brand": "SWM Select",
+    "category": "laptops",
+    "price": 57999,
+    "mrp": 67279,
+    "stock": 27,
+    "image": "",
+    "description": "Illustrative ShopWithMe laptops catalog item: Lightweight Ultrabook 13-inch. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Office Laptop 8GB RAM",
+    "brand": "SWM Select",
+    "category": "laptops",
+    "price": 31999,
+    "mrp": 37119,
+    "stock": 40,
+    "image": "",
+    "description": "Illustrative ShopWithMe laptops catalog item: Office Laptop 8GB RAM. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Study Laptop 512GB SSD",
+    "brand": "SWM Select",
+    "category": "laptops",
+    "price": 42999,
+    "mrp": 49879,
+    "stock": 53,
+    "image": "",
+    "description": "Illustrative ShopWithMe laptops catalog item: Study Laptop 512GB SSD. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Portable Chromebook Style Laptop",
+    "brand": "SWM Select",
+    "category": "laptops",
+    "price": 28999,
+    "mrp": 33639,
+    "stock": 66,
+    "image": "",
+    "description": "Illustrative ShopWithMe laptops catalog item: Portable Chromebook Style Laptop. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Gaming Notebook 16GB RAM",
+    "brand": "SWM Select",
+    "category": "laptops",
+    "price": 79999,
+    "mrp": 92799,
+    "stock": 18,
+    "image": "",
+    "description": "Illustrative ShopWithMe laptops catalog item: Gaming Notebook 16GB RAM. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "USB-C 6-Port Hub",
+    "brand": "SWM Select",
+    "category": "electronics",
+    "price": 1799,
+    "mrp": 2087,
+    "stock": 31,
+    "image": "",
+    "description": "Illustrative ShopWithMe electronics catalog item: USB-C 6-Port Hub. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Compact Bluetooth Speaker",
+    "brand": "SWM Select",
+    "category": "electronics",
+    "price": 2499,
+    "mrp": 2899,
+    "stock": 44,
+    "image": "",
+    "description": "Illustrative ShopWithMe electronics catalog item: Compact Bluetooth Speaker. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "1080p USB Webcam",
+    "brand": "SWM Select",
+    "category": "electronics",
+    "price": 2199,
+    "mrp": 2551,
+    "stock": 57,
+    "image": "",
+    "description": "Illustrative ShopWithMe electronics catalog item: 1080p USB Webcam. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Desk Wireless Charger",
+    "brand": "SWM Select",
+    "category": "electronics",
+    "price": 1499,
+    "mrp": 1739,
+    "stock": 0,
+    "image": "",
+    "description": "Illustrative ShopWithMe electronics catalog item: Desk Wireless Charger. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Mechanical Keyboard 87 Keys",
+    "brand": "SWM Select",
+    "category": "electronics",
+    "price": 2999,
+    "mrp": 3479,
+    "stock": 22,
+    "image": "",
+    "description": "Illustrative ShopWithMe electronics catalog item: Mechanical Keyboard 87 Keys. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Noise-Isolating Wired Earphones",
+    "brand": "SWM Select",
+    "category": "electronics",
+    "price": 699,
+    "mrp": 811,
+    "stock": 35,
+    "image": "",
+    "description": "Illustrative ShopWithMe electronics catalog item: Noise-Isolating Wired Earphones. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "LED Desk Monitor Light",
+    "brand": "SWM Select",
+    "category": "electronics",
+    "price": 1899,
+    "mrp": 2203,
+    "stock": 48,
+    "image": "",
+    "description": "Illustrative ShopWithMe electronics catalog item: LED Desk Monitor Light. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Portable Power Bank 10000mAh",
+    "brand": "SWM Select",
+    "category": "electronics",
+    "price": 1699,
+    "mrp": 1971,
+    "stock": 61,
+    "image": "",
+    "description": "Illustrative ShopWithMe electronics catalog item: Portable Power Bank 10000mAh. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Cotton Oversized T-Shirt",
+    "brand": "SWM Select",
+    "category": "fashion",
+    "price": 799,
+    "mrp": 927,
+    "stock": 13,
+    "image": "",
+    "description": "Illustrative ShopWithMe fashion catalog item: Cotton Oversized T-Shirt. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Casual Denim Jacket",
+    "brand": "SWM Select",
+    "category": "fashion",
+    "price": 2199,
+    "mrp": 2551,
+    "stock": 26,
+    "image": "",
+    "description": "Illustrative ShopWithMe fashion catalog item: Casual Denim Jacket. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Classic Polo Shirt",
+    "brand": "SWM Select",
+    "category": "fashion",
+    "price": 999,
+    "mrp": 1159,
+    "stock": 39,
+    "image": "",
+    "description": "Illustrative ShopWithMe fashion catalog item: Classic Polo Shirt. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Relaxed Fit Joggers",
+    "brand": "SWM Select",
+    "category": "fashion",
+    "price": 1299,
+    "mrp": 1507,
+    "stock": 52,
+    "image": "",
+    "description": "Illustrative ShopWithMe fashion catalog item: Relaxed Fit Joggers. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Unisex Hooded Sweatshirt",
+    "brand": "SWM Select",
+    "category": "fashion",
+    "price": 1799,
+    "mrp": 2087,
+    "stock": 65,
+    "image": "",
+    "description": "Illustrative ShopWithMe fashion catalog item: Unisex Hooded Sweatshirt. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Linen Blend Shirt",
+    "brand": "SWM Select",
+    "category": "fashion",
+    "price": 1499,
+    "mrp": 1739,
+    "stock": 17,
+    "image": "",
+    "description": "Illustrative ShopWithMe fashion catalog item: Linen Blend Shirt. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Printed Cotton Kurta",
+    "brand": "SWM Select",
+    "category": "fashion",
+    "price": 1199,
+    "mrp": 1391,
+    "stock": 30,
+    "image": "",
+    "description": "Illustrative ShopWithMe fashion catalog item: Printed Cotton Kurta. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Everyday Cotton Socks Pack",
+    "brand": "SWM Select",
+    "category": "fashion",
+    "price": 449,
+    "mrp": 529,
+    "stock": 43,
+    "image": "",
+    "description": "Illustrative ShopWithMe fashion catalog item: Everyday Cotton Socks Pack. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Everyday Canvas Sneakers",
+    "brand": "SWM Select",
+    "category": "footwear",
+    "price": 1799,
+    "mrp": 2087,
+    "stock": 56,
+    "image": "",
+    "description": "Illustrative ShopWithMe footwear catalog item: Everyday Canvas Sneakers. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Lightweight Walking Shoes",
+    "brand": "SWM Select",
+    "category": "footwear",
+    "price": 1999,
+    "mrp": 2319,
+    "stock": 8,
+    "image": "",
+    "description": "Illustrative ShopWithMe footwear catalog item: Lightweight Walking Shoes. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Soft Strap Sandals",
+    "brand": "SWM Select",
+    "category": "footwear",
+    "price": 799,
+    "mrp": 927,
+    "stock": 21,
+    "image": "",
+    "description": "Illustrative ShopWithMe footwear catalog item: Soft Strap Sandals. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Casual Slip-On Shoes",
+    "brand": "SWM Select",
+    "category": "footwear",
+    "price": 1399,
+    "mrp": 1623,
+    "stock": 34,
+    "image": "",
+    "description": "Illustrative ShopWithMe footwear catalog item: Casual Slip-On Shoes. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Comfort Home Slippers",
+    "brand": "SWM Select",
+    "category": "footwear",
+    "price": 499,
+    "mrp": 579,
+    "stock": 47,
+    "image": "",
+    "description": "Illustrative ShopWithMe footwear catalog item: Comfort Home Slippers. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Running Trainer Shoes",
+    "brand": "SWM Select",
+    "category": "footwear",
+    "price": 2799,
+    "mrp": 3247,
+    "stock": 60,
+    "image": "",
+    "description": "Illustrative ShopWithMe footwear catalog item: Running Trainer Shoes. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Kids Easy-Closure Sneakers",
+    "brand": "SWM Select",
+    "category": "footwear",
+    "price": 1599,
+    "mrp": 1855,
+    "stock": 0,
+    "image": "",
+    "description": "Illustrative ShopWithMe footwear catalog item: Kids Easy-Closure Sneakers. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Daily Use Sports Sandals",
+    "brand": "SWM Select",
+    "category": "footwear",
+    "price": 1199,
+    "mrp": 1391,
+    "stock": 25,
+    "image": "",
+    "description": "Illustrative ShopWithMe footwear catalog item: Daily Use Sports Sandals. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Minimal Analog Watch",
+    "brand": "SWM Select",
+    "category": "watch",
+    "price": 1599,
+    "mrp": 1855,
+    "stock": 38,
+    "image": "",
+    "description": "Illustrative ShopWithMe watch catalog item: Minimal Analog Watch. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Digital Sports Watch",
+    "brand": "SWM Select",
+    "category": "watch",
+    "price": 1299,
+    "mrp": 1507,
+    "stock": 51,
+    "image": "",
+    "description": "Illustrative ShopWithMe watch catalog item: Digital Sports Watch. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Smart Fitness Band",
+    "brand": "SWM Select",
+    "category": "watch",
+    "price": 2299,
+    "mrp": 2667,
+    "stock": 64,
+    "image": "",
+    "description": "Illustrative ShopWithMe watch catalog item: Smart Fitness Band. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Classic Leather Strap Watch",
+    "brand": "SWM Select",
+    "category": "watch",
+    "price": 1999,
+    "mrp": 2319,
+    "stock": 16,
+    "image": "",
+    "description": "Illustrative ShopWithMe watch catalog item: Classic Leather Strap Watch. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Square Dial Casual Watch",
+    "brand": "SWM Select",
+    "category": "watch",
+    "price": 1799,
+    "mrp": 2087,
+    "stock": 29,
+    "image": "",
+    "description": "Illustrative ShopWithMe watch catalog item: Square Dial Casual Watch. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Kids Digital Watch",
+    "brand": "SWM Select",
+    "category": "watch",
+    "price": 999,
+    "mrp": 1159,
+    "stock": 42,
+    "image": "",
+    "description": "Illustrative ShopWithMe watch catalog item: Kids Digital Watch. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Stainless Steel Analog Watch",
+    "brand": "SWM Select",
+    "category": "watch",
+    "price": 2999,
+    "mrp": 3479,
+    "stock": 55,
+    "image": "",
+    "description": "Illustrative ShopWithMe watch catalog item: Stainless Steel Analog Watch. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Everyday Silicone Watch",
+    "brand": "SWM Select",
+    "category": "watch",
+    "price": 899,
+    "mrp": 1043,
+    "stock": 7,
+    "image": "",
+    "description": "Illustrative ShopWithMe watch catalog item: Everyday Silicone Watch. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Canvas Daypack 20L",
+    "brand": "SWM Select",
+    "category": "accessories",
+    "price": 1199,
+    "mrp": 1391,
+    "stock": 20,
+    "image": "",
+    "description": "Illustrative ShopWithMe accessories catalog item: Canvas Daypack 20L. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Laptop Sleeve 15-inch",
+    "brand": "SWM Select",
+    "category": "accessories",
+    "price": 699,
+    "mrp": 811,
+    "stock": 33,
+    "image": "",
+    "description": "Illustrative ShopWithMe accessories catalog item: Laptop Sleeve 15-inch. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "USB-C Fast Charge Cable",
+    "brand": "SWM Select",
+    "category": "accessories",
+    "price": 349,
+    "mrp": 429,
+    "stock": 46,
+    "image": "",
+    "description": "Illustrative ShopWithMe accessories catalog item: USB-C Fast Charge Cable. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Travel Organizer Pouch",
+    "brand": "SWM Select",
+    "category": "accessories",
+    "price": 499,
+    "mrp": 579,
+    "stock": 59,
+    "image": "",
+    "description": "Illustrative ShopWithMe accessories catalog item: Travel Organizer Pouch. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Compact Laptop Stand",
+    "brand": "SWM Select",
+    "category": "accessories",
+    "price": 899,
+    "mrp": 1043,
+    "stock": 11,
+    "image": "",
+    "description": "Illustrative ShopWithMe accessories catalog item: Compact Laptop Stand. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Wireless Mouse",
+    "brand": "SWM Select",
+    "category": "accessories",
+    "price": 599,
+    "mrp": 695,
+    "stock": 24,
+    "image": "",
+    "description": "Illustrative ShopWithMe accessories catalog item: Wireless Mouse. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Phone Grip and Stand",
+    "brand": "SWM Select",
+    "category": "accessories",
+    "price": 299,
+    "mrp": 379,
+    "stock": 37,
+    "image": "",
+    "description": "Illustrative ShopWithMe accessories catalog item: Phone Grip and Stand. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Padded Tablet Case",
+    "brand": "SWM Select",
+    "category": "accessories",
+    "price": 799,
+    "mrp": 927,
+    "stock": 50,
+    "image": "",
+    "description": "Illustrative ShopWithMe accessories catalog item: Padded Tablet Case. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Ceramic Coffee Mug Set",
+    "brand": "SWM Select",
+    "category": "home",
+    "price": 799,
+    "mrp": 927,
+    "stock": 63,
+    "image": "",
+    "description": "Illustrative ShopWithMe home catalog item: Ceramic Coffee Mug Set. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Foldable Storage Basket",
+    "brand": "SWM Select",
+    "category": "home",
+    "price": 649,
+    "mrp": 753,
+    "stock": 0,
+    "image": "",
+    "description": "Illustrative ShopWithMe home catalog item: Foldable Storage Basket. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Bedside Reading Lamp",
+    "brand": "SWM Select",
+    "category": "home",
+    "price": 1499,
+    "mrp": 1739,
+    "stock": 28,
+    "image": "",
+    "description": "Illustrative ShopWithMe home catalog item: Bedside Reading Lamp. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Cotton Cushion Covers Pair",
+    "brand": "SWM Select",
+    "category": "home",
+    "price": 599,
+    "mrp": 695,
+    "stock": 41,
+    "image": "",
+    "description": "Illustrative ShopWithMe home catalog item: Cotton Cushion Covers Pair. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Desk Plant Pot Set",
+    "brand": "SWM Select",
+    "category": "home",
+    "price": 449,
+    "mrp": 529,
+    "stock": 54,
+    "image": "",
+    "description": "Illustrative ShopWithMe home catalog item: Desk Plant Pot Set. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Kitchen Storage Container Set",
+    "brand": "SWM Select",
+    "category": "home",
+    "price": 1199,
+    "mrp": 1391,
+    "stock": 6,
+    "image": "",
+    "description": "Illustrative ShopWithMe home catalog item: Kitchen Storage Container Set. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Soft Cotton Bed Sheet",
+    "brand": "SWM Select",
+    "category": "home",
+    "price": 1699,
+    "mrp": 1971,
+    "stock": 19,
+    "image": "",
+    "description": "Illustrative ShopWithMe home catalog item: Soft Cotton Bed Sheet. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Wall-Mounted Key Organizer",
+    "brand": "SWM Select",
+    "category": "home",
+    "price": 549,
+    "mrp": 637,
+    "stock": 32,
+    "image": "",
+    "description": "Illustrative ShopWithMe home catalog item: Wall-Mounted Key Organizer. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Gentle Face Cleanser",
+    "brand": "SWM Select",
+    "category": "beauty",
+    "price": 399,
+    "mrp": 479,
+    "stock": 45,
+    "image": "",
+    "description": "Illustrative ShopWithMe beauty catalog item: Gentle Face Cleanser. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Moisturizing Body Lotion",
+    "brand": "SWM Select",
+    "category": "beauty",
+    "price": 499,
+    "mrp": 579,
+    "stock": 58,
+    "image": "",
+    "description": "Illustrative ShopWithMe beauty catalog item: Moisturizing Body Lotion. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Everyday Sunscreen Lotion",
+    "brand": "SWM Select",
+    "category": "beauty",
+    "price": 599,
+    "mrp": 695,
+    "stock": 10,
+    "image": "",
+    "description": "Illustrative ShopWithMe beauty catalog item: Everyday Sunscreen Lotion. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Lip Care Balm Set",
+    "brand": "SWM Select",
+    "category": "beauty",
+    "price": 299,
+    "mrp": 379,
+    "stock": 23,
+    "image": "",
+    "description": "Illustrative ShopWithMe beauty catalog item: Lip Care Balm Set. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Soft Hair Comb Kit",
+    "brand": "SWM Select",
+    "category": "beauty",
+    "price": 249,
+    "mrp": 329,
+    "stock": 36,
+    "image": "",
+    "description": "Illustrative ShopWithMe beauty catalog item: Soft Hair Comb Kit. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Mild Hand Wash Refill",
+    "brand": "SWM Select",
+    "category": "beauty",
+    "price": 299,
+    "mrp": 379,
+    "stock": 49,
+    "image": "",
+    "description": "Illustrative ShopWithMe beauty catalog item: Mild Hand Wash Refill. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Cotton Makeup Remover Pads",
+    "brand": "SWM Select",
+    "category": "beauty",
+    "price": 199,
+    "mrp": 279,
+    "stock": 62,
+    "image": "",
+    "description": "Illustrative ShopWithMe beauty catalog item: Cotton Makeup Remover Pads. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Hydrating Face Mist",
+    "brand": "SWM Select",
+    "category": "beauty",
+    "price": 399,
+    "mrp": 479,
+    "stock": 14,
+    "image": "",
+    "description": "Illustrative ShopWithMe beauty catalog item: Hydrating Face Mist. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Beginner Java Programming Guide",
+    "brand": "SWM Select",
+    "category": "books",
+    "price": 699,
+    "mrp": 811,
+    "stock": 27,
+    "image": "",
+    "description": "Illustrative ShopWithMe books catalog item: Beginner Java Programming Guide. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Web Development Practice Book",
+    "brand": "SWM Select",
+    "category": "books",
+    "price": 599,
+    "mrp": 695,
+    "stock": 40,
+    "image": "",
+    "description": "Illustrative ShopWithMe books catalog item: Web Development Practice Book. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Creative Writing Workbook",
+    "brand": "SWM Select",
+    "category": "books",
+    "price": 449,
+    "mrp": 529,
+    "stock": 53,
+    "image": "",
+    "description": "Illustrative ShopWithMe books catalog item: Creative Writing Workbook. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Weekly Study Planner",
+    "brand": "SWM Select",
+    "category": "books",
+    "price": 299,
+    "mrp": 379,
+    "stock": 66,
+    "image": "",
+    "description": "Illustrative ShopWithMe books catalog item: Weekly Study Planner. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Math Practice Notebook Set",
+    "brand": "SWM Select",
+    "category": "books",
+    "price": 349,
+    "mrp": 429,
+    "stock": 0,
+    "image": "",
+    "description": "Illustrative ShopWithMe books catalog item: Math Practice Notebook Set. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "World Geography Atlas",
+    "brand": "SWM Select",
+    "category": "books",
+    "price": 699,
+    "mrp": 811,
+    "stock": 31,
+    "image": "",
+    "description": "Illustrative ShopWithMe books catalog item: World Geography Atlas. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "English Vocabulary Builder",
+    "brand": "SWM Select",
+    "category": "books",
+    "price": 399,
+    "mrp": 479,
+    "stock": 44,
+    "image": "",
+    "description": "Illustrative ShopWithMe books catalog item: English Vocabulary Builder. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Algorithms Study Companion",
+    "brand": "SWM Select",
+    "category": "books",
+    "price": 799,
+    "mrp": 927,
+    "stock": 57,
+    "image": "",
+    "description": "Illustrative ShopWithMe books catalog item: Algorithms Study Companion. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Wooden Shape Puzzle",
+    "brand": "SWM Select",
+    "category": "toys",
+    "price": 699,
+    "mrp": 811,
+    "stock": 9,
+    "image": "",
+    "description": "Illustrative ShopWithMe toys catalog item: Wooden Shape Puzzle. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Colorful Building Blocks Set",
+    "brand": "SWM Select",
+    "category": "toys",
+    "price": 1199,
+    "mrp": 1391,
+    "stock": 22,
+    "image": "",
+    "description": "Illustrative ShopWithMe toys catalog item: Colorful Building Blocks Set. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Mini Science Exploration Kit",
+    "brand": "SWM Select",
+    "category": "toys",
+    "price": 899,
+    "mrp": 1043,
+    "stock": 35,
+    "image": "",
+    "description": "Illustrative ShopWithMe toys catalog item: Mini Science Exploration Kit. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Soft Plush Teddy",
+    "brand": "SWM Select",
+    "category": "toys",
+    "price": 999,
+    "mrp": 1159,
+    "stock": 48,
+    "image": "",
+    "description": "Illustrative ShopWithMe toys catalog item: Soft Plush Teddy. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Magnetic Drawing Board",
+    "brand": "SWM Select",
+    "category": "toys",
+    "price": 649,
+    "mrp": 753,
+    "stock": 61,
+    "image": "",
+    "description": "Illustrative ShopWithMe toys catalog item: Magnetic Drawing Board. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Memory Matching Cards",
+    "brand": "SWM Select",
+    "category": "toys",
+    "price": 399,
+    "mrp": 479,
+    "stock": 13,
+    "image": "",
+    "description": "Illustrative ShopWithMe toys catalog item: Memory Matching Cards. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Toy Construction Vehicle Set",
+    "brand": "SWM Select",
+    "category": "toys",
+    "price": 799,
+    "mrp": 927,
+    "stock": 26,
+    "image": "",
+    "description": "Illustrative ShopWithMe toys catalog item: Toy Construction Vehicle Set. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Art and Craft Activity Box",
+    "brand": "SWM Select",
+    "category": "toys",
+    "price": 699,
+    "mrp": 811,
+    "stock": 39,
+    "image": "",
+    "description": "Illustrative ShopWithMe toys catalog item: Art and Craft Activity Box. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Non-Slip Yoga Mat",
+    "brand": "SWM Select",
+    "category": "sports",
+    "price": 899,
+    "mrp": 1043,
+    "stock": 52,
+    "image": "",
+    "description": "Illustrative ShopWithMe sports catalog item: Non-Slip Yoga Mat. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Foam Exercise Roller",
+    "brand": "SWM Select",
+    "category": "sports",
+    "price": 799,
+    "mrp": 927,
+    "stock": 65,
+    "image": "",
+    "description": "Illustrative ShopWithMe sports catalog item: Foam Exercise Roller. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Training Football Size 5",
+    "brand": "SWM Select",
+    "category": "sports",
+    "price": 1099,
+    "mrp": 1275,
+    "stock": 17,
+    "image": "",
+    "description": "Illustrative ShopWithMe sports catalog item: Training Football Size 5. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Badminton Shuttle Pack",
+    "brand": "SWM Select",
+    "category": "sports",
+    "price": 499,
+    "mrp": 579,
+    "stock": 30,
+    "image": "",
+    "description": "Illustrative ShopWithMe sports catalog item: Badminton Shuttle Pack. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Lightweight Skipping Rope",
+    "brand": "SWM Select",
+    "category": "sports",
+    "price": 349,
+    "mrp": 429,
+    "stock": 43,
+    "image": "",
+    "description": "Illustrative ShopWithMe sports catalog item: Lightweight Skipping Rope. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Sports Water Bottle",
+    "brand": "SWM Select",
+    "category": "sports",
+    "price": 449,
+    "mrp": 529,
+    "stock": 56,
+    "image": "",
+    "description": "Illustrative ShopWithMe sports catalog item: Sports Water Bottle. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Resistance Band Set Light",
+    "brand": "SWM Select",
+    "category": "sports",
+    "price": 799,
+    "mrp": 927,
+    "stock": 8,
+    "image": "",
+    "description": "Illustrative ShopWithMe sports catalog item: Resistance Band Set Light. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Fitness Towel Pack",
+    "brand": "SWM Select",
+    "category": "sports",
+    "price": 399,
+    "mrp": 479,
+    "stock": 0,
+    "image": "",
+    "description": "Illustrative ShopWithMe sports catalog item: Fitness Towel Pack. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Premium Brown Rice 1kg",
+    "brand": "SWM Select",
+    "category": "grocery",
+    "price": 199,
+    "mrp": 279,
+    "stock": 34,
+    "image": "",
+    "description": "Illustrative ShopWithMe grocery catalog item: Premium Brown Rice 1kg. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Wholegrain Rolled Oats 500g",
+    "brand": "SWM Select",
+    "category": "grocery",
+    "price": 189,
+    "mrp": 269,
+    "stock": 47,
+    "image": "",
+    "description": "Illustrative ShopWithMe grocery catalog item: Wholegrain Rolled Oats 500g. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Roasted Chickpea Snack 250g",
+    "brand": "SWM Select",
+    "category": "grocery",
+    "price": 149,
+    "mrp": 229,
+    "stock": 60,
+    "image": "",
+    "description": "Illustrative ShopWithMe grocery catalog item: Roasted Chickpea Snack 250g. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Pure Ground Turmeric 200g",
+    "brand": "SWM Select",
+    "category": "grocery",
+    "price": 129,
+    "mrp": 209,
+    "stock": 12,
+    "image": "",
+    "description": "Illustrative ShopWithMe grocery catalog item: Pure Ground Turmeric 200g. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Multigrain Flour 1kg",
+    "brand": "SWM Select",
+    "category": "grocery",
+    "price": 179,
+    "mrp": 259,
+    "stock": 25,
+    "image": "",
+    "description": "Illustrative ShopWithMe grocery catalog item: Multigrain Flour 1kg. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Organic Lentils 500g",
+    "brand": "SWM Select",
+    "category": "grocery",
+    "price": 169,
+    "mrp": 249,
+    "stock": 38,
+    "image": "",
+    "description": "Illustrative ShopWithMe grocery catalog item: Organic Lentils 500g. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Dry Fruit Mix 200g",
+    "brand": "SWM Select",
+    "category": "grocery",
+    "price": 349,
+    "mrp": 429,
+    "stock": 51,
+    "image": "",
+    "description": "Illustrative ShopWithMe grocery catalog item: Dry Fruit Mix 200g. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Masala Tea Spice Mix 100g",
+    "brand": "SWM Select",
+    "category": "grocery",
+    "price": 119,
+    "mrp": 199,
+    "stock": 64,
+    "image": "",
+    "description": "Illustrative ShopWithMe grocery catalog item: Masala Tea Spice Mix 100g. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Wireless Game Controller",
+    "brand": "SWM Select",
+    "category": "gaming",
+    "price": 2199,
+    "mrp": 2551,
+    "stock": 16,
+    "image": "",
+    "description": "Illustrative ShopWithMe gaming catalog item: Wireless Game Controller. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Gaming Mouse Pad XL",
+    "brand": "SWM Select",
+    "category": "gaming",
+    "price": 799,
+    "mrp": 927,
+    "stock": 29,
+    "image": "",
+    "description": "Illustrative ShopWithMe gaming catalog item: Gaming Mouse Pad XL. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Adjustable Gaming Desk Stand",
+    "brand": "SWM Select",
+    "category": "gaming",
+    "price": 1499,
+    "mrp": 1739,
+    "stock": 42,
+    "image": "",
+    "description": "Illustrative ShopWithMe gaming catalog item: Adjustable Gaming Desk Stand. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "RGB Desk Light Strip",
+    "brand": "SWM Select",
+    "category": "gaming",
+    "price": 999,
+    "mrp": 1159,
+    "stock": 55,
+    "image": "",
+    "description": "Illustrative ShopWithMe gaming catalog item: RGB Desk Light Strip. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Console Controller Grip Set",
+    "brand": "SWM Select",
+    "category": "gaming",
+    "price": 599,
+    "mrp": 695,
+    "stock": 7,
+    "image": "",
+    "description": "Illustrative ShopWithMe gaming catalog item: Console Controller Grip Set. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Padded Gaming Headset",
+    "brand": "SWM Select",
+    "category": "gaming",
+    "price": 2599,
+    "mrp": 3015,
+    "stock": 20,
+    "image": "",
+    "description": "Illustrative ShopWithMe gaming catalog item: Padded Gaming Headset. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Gaming Keyboard Wrist Rest",
+    "brand": "SWM Select",
+    "category": "gaming",
+    "price": 499,
+    "mrp": 579,
+    "stock": 33,
+    "image": "",
+    "description": "Illustrative ShopWithMe gaming catalog item: Gaming Keyboard Wrist Rest. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Controller Charging Dock",
+    "brand": "SWM Select",
+    "category": "gaming",
+    "price": 1599,
+    "mrp": 1855,
+    "stock": 46,
+    "image": "",
+    "description": "Illustrative ShopWithMe gaming catalog item: Controller Charging Dock. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Foldable Travel Umbrella",
+    "brand": "SWM Select",
+    "category": "other",
+    "price": 699,
+    "mrp": 811,
+    "stock": 59,
+    "image": "",
+    "description": "Illustrative ShopWithMe other catalog item: Foldable Travel Umbrella. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Reusable Steel Water Bottle",
+    "brand": "SWM Select",
+    "category": "other",
+    "price": 599,
+    "mrp": 695,
+    "stock": 11,
+    "image": "",
+    "description": "Illustrative ShopWithMe other catalog item: Reusable Steel Water Bottle. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Document File Organizer",
+    "brand": "SWM Select",
+    "category": "other",
+    "price": 449,
+    "mrp": 529,
+    "stock": 0,
+    "image": "",
+    "description": "Illustrative ShopWithMe other catalog item: Document File Organizer. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Travel Neck Pillow",
+    "brand": "SWM Select",
+    "category": "other",
+    "price": 799,
+    "mrp": 927,
+    "stock": 37,
+    "image": "",
+    "description": "Illustrative ShopWithMe other catalog item: Travel Neck Pillow. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Reusable Lunch Box Set",
+    "brand": "SWM Select",
+    "category": "other",
+    "price": 649,
+    "mrp": 753,
+    "stock": 50,
+    "image": "",
+    "description": "Illustrative ShopWithMe other catalog item: Reusable Lunch Box Set. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Digital Kitchen Timer",
+    "brand": "SWM Select",
+    "category": "other",
+    "price": 499,
+    "mrp": 579,
+    "stock": 63,
+    "image": "",
+    "description": "Illustrative ShopWithMe other catalog item: Digital Kitchen Timer. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Foldable Shopping Basket",
+    "brand": "SWM Select",
+    "category": "other",
+    "price": 899,
+    "mrp": 1043,
+    "stock": 15,
+    "image": "",
+    "description": "Illustrative ShopWithMe other catalog item: Foldable Shopping Basket. Price and available quantity are sample store values, not a verified retail offer."
+  },
+  {
+    "name": "Desk Calendar Stand",
+    "brand": "SWM Select",
+    "category": "other",
+    "price": 349,
+    "mrp": 429,
+    "stock": 28,
+    "image": "",
+    "description": "Illustrative ShopWithMe other catalog item: Desk Calendar Stand. Price and available quantity are sample store values, not a verified retail offer."
+  }
 ];
 module.exports = Object.freeze(products.map(item => Object.freeze(item)));
