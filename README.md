@@ -1,4 +1,43 @@
-# ShopWithMe — Phase 3 Premium Storefront
+# ShopWithMe — Expanded Demo Catalog (Phase 4)
+
+This branch extends the Phase 3 storefront with **84 sample products across 15 categories**, keeping the original six photo-backed entries. It does not change the repository's `main` branch.
+
+## Add the sample products to your database
+
+Run this from the project folder with a working MongoDB connection:
+
+```bash
+npm install
+# Configure .env from .env.example with MONGODB_URI and SESSION_SECRET
+npm run seed
+npm start
+```
+
+The catalog lives in `data/demo-products.js`. `npm run seed` inserts missing demo entries into the MongoDB database specified by `MONGODB_URI`. **Committing files does not automatically populate your running database**; re-run the seed command for an existing installation. Repeat runs do not overwrite records matched by exact name and brand. Existing records are intentionally preserved.
+
+### Categories
+
+Mobiles, Laptops, Electronics, Fashion, Footwear, Watches, Accessories, Home & Living, Beauty & Care, Books & Stationery, Toys & Games, Sports & Fitness, Groceries, Gaming and Other.
+
+### Catalog UX
+
+- The website shows 16 products initially, with a **Show more products** button to browse the rest.
+- Category chips and administrator category options are generated from shared catalog labels.
+- Product search, price filtering, stock filtering, sorting and details work across the expanded catalog.
+- New demo products use relevant category placeholders when no product photo exists; original product photos remain unchanged.
+- Prices, brands, product descriptions and stock quantities for the newly added sample entries are illustrative, **not real offers or verified inventory**.
+- Product CRUD remains admin-only; these are demo products, not a live e-commerce marketplace.
+
+### Automated checks
+
+`tests/demo-products.test.js` checks category counts, duplicate names, validation, filter behavior, correct images, and idempotent MongoDB seeding. GitHub Actions runs the whole test suite with a MongoDB service.
+
+### Remaining work
+
+Replace placeholders with licensed product images and accurate catalog data before any real launch; support product image uploads securely, server-side pagination for large catalogs, real seller inventory and legitimate checkout before accepting real orders.
+
+---
+## Phase 3 foundation
 
 Phase 3 builds on the Phase 2 development branch without modifying main. It upgrades the premium homepage, catalog discovery and adds a dedicated in-app product detail screen.
 
