@@ -7,8 +7,8 @@ const items = require('../data/demo-products');
 const { CATEGORY_LABELS, CATEGORY_ICONS, filterAndSort } = require('../catalog');
 const { seedProducts } = require('../scripts/seed-products');
 
-test('84 illustrated demo product entries with complete fields and no duplicates', () => {
-  assert.equal(items.length, 84);
+test('124 illustrated demo product entries with complete fields and no duplicates', () => {
+  assert.equal(items.length, 124);
   const signatures = new Set();
   for (const p of items) {
     assert.ok(productInput(p), 'API validation rejects ' + p.name);
@@ -33,9 +33,9 @@ test('every category is represented and has a display label and icon', () => {
 
 test('all expanded categories work with search, price and stock filters', () => {
   const mobile = filterAndSort(items, { category: 'mobiles' });
-  assert.equal(mobile.length, 7);
+  assert.equal(mobile.length, 10);
   assert.ok(mobile.some(p => p.stock === 0));
-  assert.equal(filterAndSort(items, { category: 'mobiles', inStockOnly: true }).length, 6);
+  assert.equal(filterAndSort(items, { category: 'mobiles', inStockOnly: true }).length, 9);
   assert.ok(filterAndSort(items, { query: 'python' }).some(p => p.category === 'books'));
   assert.ok(filterAndSort(items, { category: 'gaming', sortBy: 'priceAsc' }).length >= 5);
   assert.ok(filterAndSort(items, { priceRange: 'under500' }).every(p => p.price <= 499));
@@ -55,8 +55,8 @@ test('bulk seed is repeatable and preserves edits to existing rows', { skip: !pr
     await connection.dropDatabase();
     const TestProduct = connection.model('SeedProduct', Product.schema);
     const first = await seedProducts(TestProduct);
-    assert.equal(first.inserted, 84);
-    assert.equal(await TestProduct.countDocuments(), 84);
+    assert.equal(first.inserted, 124);
+    assert.equal(await TestProduct.countDocuments(), 124);
     const second = await seedProducts(TestProduct);
     assert.equal(second.inserted, 0);
     const original = items[0];
@@ -64,7 +64,7 @@ test('bulk seed is repeatable and preserves edits to existing rows', { skip: !pr
     await seedProducts(TestProduct);
     const preserved = await TestProduct.findOne({ name: original.name, brand: original.brand }).lean();
     assert.equal(preserved.price, 1123, 'Seed overwrote an existing edit');
-    assert.equal(await TestProduct.countDocuments(), 84);
+    assert.equal(await TestProduct.countDocuments(), 124);
   } finally {
     await connection.dropDatabase();
     await connection.close();
@@ -81,4 +81,25 @@ test('catalog markup and code expose pagination, category and placeholder contro
   assert.match(js, /function makePlaceholder/);
   assert.match(js, /visible\.slice\(0, state\.visibleLimit\)/);
   assert.match(js, /state\.visibleLimit \+= PAGE_SIZE/);
+});
+
+
+test('40 newly appended products expand all 15 categories without disturbing earlier listings', () => {
+  const newItems = items.slice(84);
+  assert.equal(newItems.length, 40);
+  assert.equal(items[83].name, 'Reusable Shopping Tote');
+  const expected = {
+    mobiles: 3, laptops: 3, electronics: 3, fashion: 3, footwear: 3,
+    watch: 3, accessories: 3, home: 3, beauty: 3, books: 3,
+    toys: 2, sports: 2, grocery: 2, gaming: 2, other: 2
+  };
+  const actual = {};
+  for (const p of newItems) {
+    assert.equal(p.image, '');
+    assert.ok(productInput(p), 'Invalid new product: ' + p.name);
+    actual[p.category] = (actual[p.category] || 0) + 1;
+  }
+  assert.deepEqual(actual, expected);
+  assert.ok(filterAndSort(items, { query: 'Travel Light Ultrabook' }).some(p => p.category === 'laptops'));
+  assert.ok(filterAndSort(items, { category: 'beauty', sortBy: 'priceAsc' }).length >= 8);
 });

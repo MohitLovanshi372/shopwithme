@@ -1,0 +1,29 @@
+name: Phase 5 - 124 demo products tests
+on:
+  push:
+    branches:
+      - phase5-add-40-more-demo-products
+  pull_request:
+    branches:
+      - phase4-expanded-demo-catalog
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7.0
+        ports:
+          - 27017:27017
+    env:
+      NODE_ENV: test
+      SESSION_SECRET: phase5-test-session-secret-not-for-production-123456789
+      MONGODB_URI: mongodb://127.0.0.1:27017/shopwithme_phase5_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run catalog, seeding, API and UI tests
+        run: npm test

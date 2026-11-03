@@ -1,4 +1,33 @@
-# ShopWithMe — Expanded Demo Catalog (Phase 4)
+# ShopWithMe — 124 Demo Products (Phase 5)
+
+This branch adds **40 new sample products** to the previous catalog of 84, for **124 example listings across 15 categories**, preserving the original six photographed listings and all prior sample entries.
+
+### What's new
+
+- 40 distinct example listings across mobiles, laptops, electronics, fashion, footwear, watches, accessories, home, beauty, books, toys, sports, groceries, gaming and other items.
+- Each new item includes a name, sample brand, illustrative price, MRP, quantity, category and description.
+- No images were invented or borrowed for new listings; the existing category-specific illustration placeholders remain available.
+- The existing storefront filters, product details, sorting and 16-item **Show more** pagination already support the expanded catalog.
+- Tests now verify 124 total items, 40 new listings, all categories, pricing and duplicate prevention, plus repeatable MongoDB seeding.
+
+### Add the 40 items to your running site
+
+The code is committed, but it **does not automatically change an existing MongoDB database**. After checking out this branch and configuring `.env`, run:
+
+```bash
+npm install
+npm run seed
+npm start
+```
+
+`npm run seed` inserts missing catalog entries based on the name-and-brand pair; it does not overwrite existing prices or stock. If the earlier 84 items were already seeded with matching names and brands, the command should insert only the missing 40. This is a demo: listing prices and inventory are **illustrative**, not verified real offers.
+
+### Git workflow
+
+Branch: `phase5-add-40-more-demo-products`, based on `phase4-expanded-demo-catalog`. Changes are proposed through a draft PR and are not merged into `main`.
+
+---
+## Phase 4 — 84 item foundation (previous branch)
 
 This branch extends the Phase 3 storefront with **84 sample products across 15 categories**, keeping the original six photo-backed entries. It does not change the repository's `main` branch.
 
