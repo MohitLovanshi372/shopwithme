@@ -51,7 +51,7 @@
       </nav>
       <div class="sidebar-note">
         <strong>Demo environment</strong>
-        <span>No real payments, shipping or order fulfillment.</span>
+        <span>Only verified gateway payments may be dispatched. Courier bookings must be entered manually.</span>
       </div>
     </aside>
     <div class="work-area">
@@ -106,9 +106,9 @@
         </section>
 
         <section id="ordersView" class="admin-view" aria-label="Demo order management">
-          <div class="panel"><div class="panel-heading"><div><p class="eyebrow">ORDERS</p><h2>Demo order overview</h2></div><span class="pill">Read only</span></div>
-            <p class="muted small">Recent 50 demo orders only. No real payment or shipping activity is recorded.</p>
-            <div class="table-scroll"><table><thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th></tr></thead><tbody id="adminOrders"></tbody></table></div>
+          <div class="panel"><div class="panel-heading"><div><p class="eyebrow">ORDERS</p><h2>Orders & dispatch</h2></div><span class="pill">Manual fulfillment</span></div>
+            <p class="muted small">Recent 50 orders. Set Packed → Shipped → Delivered after real fulfillment steps. Enter the genuine courier and tracking reference; this demo does not automatically book a courier.</p>
+            <div class="table-scroll"><table><thead><tr><th>Order ID</th><th>Customer / Destination</th><th>Items</th><th>Total</th><th>Payment / Delivery</th><th>Date</th><th>Actions</th></tr></thead><tbody id="adminOrders"></tbody></table></div>
           </div>
         </section>
         <section id="customersView" class="admin-view" aria-label="Customer overview">
