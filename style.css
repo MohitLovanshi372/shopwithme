@@ -500,3 +500,42 @@ body.dark .price-history-events .history-fall { color: #8ee8b9; }
 @media (prefers-reduced-motion: reduce) {
   .price-history-chart * { animation: none !important; transition: none !important; }
 }
+
+
+/* Phase 8 — everyday premium marketplace checkout, inventory and delivery UX */
+.stock-low{color:#ae5f00;font-weight:800;font-size:.82rem}
+.stock-out{color:#b22d44;font-weight:800;font-size:.82rem}
+.checkout-heading{border-top:1px solid var(--border);margin-top:20px;padding-top:19px}
+.checkout-heading h3{margin:0 0 5px;color:var(--text);font-size:1.15rem}
+.checkout-heading h3 icon{font-style:normal;margin-right:5px}
+.checkout-heading .muted{font-size:.83rem;margin:0 0 17px;line-height:1.55}
+.checkout-form{display:grid;gap:15px}
+.checkout-form fieldset{border:1px solid var(--border);border-radius:15px;padding:15px;margin:0;min-width:0}
+.checkout-form legend{padding:0 7px;font-size:.89rem;font-weight:850;color:var(--text)}
+.checkout-address-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.checkout-address-grid>div{min-width:0}
+.checkout-address-grid .checkout-wide{grid-column:1/-1}
+.checkout-form label{display:block;font-size:.8rem;font-weight:750;margin:0 0 6px}
+.checkout-form input,.checkout-form select{width:100%;min-height:44px;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.checkout-form input:focus,.checkout-form select:focus{border-color:#5a7ad6;outline:2px solid #a1b7ee;outline-offset:1px}
+.checkout-form .helper{font-size:.75rem;line-height:1.5;margin:0;color:var(--muted)}
+#checkoutStatus{font-size:.81rem;line-height:1.5;min-height:0;color:#32679e;font-weight:700;margin:0}
+#checkoutButton{width:100%;min-height:49px;cursor:pointer;background:#f1bc56;border-color:#ecac3f;color:#162b4c;border-radius:12px;font-weight:900}
+#checkoutButton:hover:not(:disabled){background:#ffd17a;border-color:#f5ba59}
+#checkoutButton:disabled{opacity:.45;cursor:not-allowed}
+.order-tracking-card{padding:17px;border:1px solid var(--border);border-radius:15px;margin:15px 0;background:var(--surface);box-shadow:var(--card-shadow)}
+.order-tracking-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.order-tracking-card p{font-size:.83rem;margin:9px 0;line-height:1.55}
+.order-tracking-card .order-stage{font-weight:850;color:#2e4ec5;text-transform:capitalize}
+.tracking-ref{color:#1b6f52;font-weight:750;overflow-wrap:anywhere}
+.delivery-timeline{list-style:none;border-left:2px solid #d1daf1;margin:15px 0 0 12px;padding:0 0 0 16px}
+.delivery-timeline li{position:relative;margin:0 0 11px;color:var(--muted);font-size:.8rem;text-transform:capitalize;line-height:1.5}
+.delivery-timeline li::before{content:'';position:absolute;width:9px;height:9px;left:-22px;top:5px;border-radius:50%;background:#6279d6}
+body.dark .stock-low{color:#ffc27d}
+body.dark .stock-out{color:#ff9da9}
+body.dark .order-tracking-card .order-stage{color:#afbdff}
+body.dark .tracking-ref{color:#8de6b5}
+body.dark #checkoutButton{color:#162b4c}
+@media(max-width:850px){.cart-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.checkout-form fieldset{padding:11px}.checkout-address-grid{grid-template-columns:1fr;gap:10px}.checkout-address-grid .checkout-wide{grid-column:1/-1}.order-tracking-card{padding:12px}.order-tracking-head{gap:5px}}
+@media(prefers-reduced-motion:reduce){.order-tracking-card,.checkout-form *{animation:none!important;transition:none!important}}
