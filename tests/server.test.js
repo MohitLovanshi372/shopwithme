@@ -1,24 +1,111 @@
-const { test } = require('node:test');
+const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
-const app = require('../server');
+const mongoose = require('mongoose');
+const request = require('supertest');
+const bcrypt = require('bcryptjs');
+const User = require('../models/User');
+const { createApp } = require('../server');
+const { productInput } = require('../lib/validation');
 
-test('server serves storefront and public assets but blocks source/config files', async (t) => {
-  const server = app.listen(0, '127.0.0.1');
-  t.after(() => new Promise(resolve => server.close(resolve)));
-  await new Promise(resolve => server.once('listening', resolve));
-  const base = 'http://127.0.0.1:' + server.address().port;
-
-  const page = await fetch(base + '/');
-  assert.equal(page.status, 200);
-  assert.match(await page.text(), /ShopWithMe/);
-  assert.match(page.headers.get('content-security-policy'), /script-src 'self'/);
-  assert.equal(page.headers.get('x-content-type-options'), 'nosniff');
-
-  const publicJS = await fetch(base + '/shop-utils.js');
-  assert.equal(publicJS.status, 200);
-
-  for (const secretPath of ['/server.js', '/package.json', '/metadata.json', '/tests/server.test.js', '/.git/config']) {
-    const response = await fetch(base + secretPath);
-    assert.equal(response.status, 404, secretPath + ' must be unavailable');
+let app;
+before(async () => {
+  assert.ok(process.env.MONGODB_URI, 'Set a disposable test MONGODB_URI.');
+  assert.ok(process.env.NODE_ENV === 'test', 'NODE_ENV=test is required for integration tests.');
+  await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 15000 });
+  await mongoose.connection.dropDatabase();
+  app = createApp();
+});
+after(async () => {
+  if (mongoose.connection.readyState === 1) {
+    await mongoose.connection.dropDatabase();
+    await mongoose.disconnect();
   }
+});
+
+test('static assets are allowlisted and protected by headers', async () => {
+  const index = await request(app).get('/');
+  assert.equal(index.status, 200);
+  assert.match(index.headers['content-security-policy'], /script-src 'self'/);
+  assert.equal(index.headers['x-content-type-options'], 'nosniff');
+  assert.equal((await request(app).get('/shop-utils.js')).status, 200);
+  for (const file of ['/server.js', '/package.json', '/metadata.json', '/.env', '/models/User.js']) {
+    assert.equal((await request(app).get(file)).status, 404, file);
+  }
+});
+
+test('auth roles, admin CRUD, per-user persistent cart, CSRF and demo receipts', async () => {
+  const buyer = request.agent(app);
+  const csrf = (await buyer.get('/api/auth/csrf')).body.csrfToken;
+  assert.match(csrf, /^[a-f0-9]{64}$/);
+  assert.equal((await buyer.post('/api/auth/register').send({ name: 'Wrong', email: 'wrong@test.example', password: 'VeryStrongPassword2026!' })).status, 403);
+
+  const registered = await buyer.post('/api/auth/register').set('X-CSRF-Token', csrf).send({
+    name: 'Buyer One', email: 'buyer1@test.example', password: 'VeryStrongPassword2026!', role: 'admin'
+  });
+  assert.equal(registered.status, 201, JSON.stringify(registered.body));
+  assert.equal(registered.body.user.role, 'buyer');
+  let buyerToken = registered.body.csrfToken;
+  assert.equal((await buyer.get('/api/auth/me')).body.user.email, 'buyer1@test.example');
+  assert.equal((await buyer.get('/api/admin/stats')).status, 403);
+
+  const payload = { name: 'Test Watch', brand: 'Demo', category: 'watch', price: 100, mrp: 150, stock: 5, description: 'Great', image: '' };
+  assert.equal((await buyer.post('/api/products').set('X-CSRF-Token', buyerToken).send(payload)).status, 403);
+
+  const pw = await bcrypt.hash('TestAdminPassword2026!', 12);
+  await User.create({ name: 'Admin', email: 'admin@test.example', passwordHash: pw, role: 'admin' });
+  const admin = request.agent(app);
+  const adminCsrf = (await admin.get('/api/auth/csrf')).body.csrfToken;
+  const loggedAdmin = await admin.post('/api/auth/login').set('X-CSRF-Token', adminCsrf).send({ email: 'admin@test.example', password: 'TestAdminPassword2026!' });
+  assert.equal(loggedAdmin.status, 200, JSON.stringify(loggedAdmin.body));
+  const adminToken = loggedAdmin.body.csrfToken;
+  const added = await admin.post('/api/products').set('X-CSRF-Token', adminToken).send(payload);
+  assert.equal(added.status, 201, JSON.stringify(added.body));
+  const id = added.body.product.id;
+  const update = await admin.put('/api/products/' + id).set('X-CSRF-Token', adminToken).send({ ...payload, stock: 8 });
+  assert.equal(update.status, 200, JSON.stringify(update.body));
+  assert.equal(update.body.product.stock, 8);
+  const stats = await admin.get('/api/admin/stats');
+  assert.equal(stats.status, 200);
+  assert.equal(stats.body.activeProducts, 1);
+  assert.equal((await admin.put('/api/products/' + id).send(payload)).status, 403);
+  assert.equal((await admin.post('/api/products').set('X-CSRF-Token', adminToken).send({ ...payload, image: 'https://bad.example/img.png' })).status, 400);
+
+  const cartWrite = await buyer.put('/api/cart/' + id).set('X-CSRF-Token', buyerToken).send({ quantity: 2 });
+  assert.equal(cartWrite.status, 200, JSON.stringify(cartWrite.body));
+  assert.equal(cartWrite.body.summary.subtotal, 200);
+  assert.equal((await buyer.get('/api/cart?coupon=SHOP50')).body.summary.total, 150);
+  assert.equal((await buyer.put('/api/cart/' + id).set('X-CSRF-Token', buyerToken).send({ quantity: 999 })).status, 400);
+
+  const second = request.agent(app);
+  const secondCsrf = (await second.get('/api/auth/csrf')).body.csrfToken;
+  assert.equal((await second.post('/api/auth/register').set('X-CSRF-Token', secondCsrf).send({
+    name: 'Buyer Two', email: 'buyer2@test.example', password: 'SecureBuyerPassword2026!'
+  })).status, 201);
+  assert.equal((await second.get('/api/cart')).body.items.length, 0);
+
+  assert.equal((await buyer.post('/api/auth/logout').set('X-CSRF-Token', buyerToken)).status, 200);
+  assert.equal((await buyer.get('/api/cart')).status, 401);
+  const afterLogoutCsrf = (await buyer.get('/api/auth/csrf')).body.csrfToken;
+  const relogged = await buyer.post('/api/auth/login').set('X-CSRF-Token', afterLogoutCsrf).send({ email: 'buyer1@test.example', password: 'VeryStrongPassword2026!' });
+  assert.equal(relogged.status, 200);
+  buyerToken = relogged.body.csrfToken;
+  assert.equal((await buyer.get('/api/cart')).body.items[0].quantity, 2);
+
+  const checked = await buyer.post('/api/cart/demo-checkout').set('X-CSRF-Token', buyerToken).send({ coupon: 'SHOP50' });
+  assert.equal(checked.status, 201, JSON.stringify(checked.body));
+  assert.equal(checked.body.order.total, 150);
+  assert.equal((await buyer.get('/api/cart')).body.items.length, 0);
+  assert.equal((await buyer.get('/api/orders')).body.orders.length, 1);
+  assert.equal((await second.get('/api/orders')).body.orders.length, 0);
+  assert.equal((await admin.delete('/api/products/' + id).set('X-CSRF-Token', adminToken)).status, 200);
+  assert.equal((await request(app).get('/api/products')).body.products.length, 0);
+});
+
+test('product validation rejects injection-like fields and bad values', () => {
+  const valid = { name: 'Watch', brand: 'Brand', category: 'watch', price: 20, mrp: 30, stock: 1, image: '' };
+  assert.ok(productInput(valid));
+  assert.equal(productInput({ ...valid, role: 'admin' }), null);
+  assert.equal(productInput({ ...valid, price: -1 }), null);
+  assert.equal(productInput({ ...valid, mrp: 5 }), null);
+  assert.equal(productInput({ ...valid, image: '../server.js' }), null);
 });

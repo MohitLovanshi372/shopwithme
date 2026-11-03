@@ -1,46 +1,171 @@
-# ShopWithMe — Phase 1
+# ShopWithMe — 124 Demo Products (Phase 5)
 
-An improved responsive **e-commerce demo** using HTML, CSS, vanilla JavaScript and Node.js/Express.
+This branch adds **40 new sample products** to the previous catalog of 84, for **124 example listings across 15 categories**, preserving the original six photographed listings and all prior sample entries.
 
-> **Important:** This is a demo, not a live marketplace. The display-name login is **not authentication**, seller mode is **not an authorized account**, there is **no database**, and checkout does **not** process payments or arrange shipping. Do not enter real payment or sensitive personal information.
+### What's new
 
-## Quick start
+- 40 distinct example listings across mobiles, laptops, electronics, fashion, footwear, watches, accessories, home, beauty, books, toys, sports, groceries, gaming and other items.
+- Each new item includes a name, sample brand, illustrative price, MRP, quantity, category and description.
+- No images were invented or borrowed for new listings; the existing category-specific illustration placeholders remain available.
+- The existing storefront filters, product details, sorting and 16-item **Show more** pagination already support the expanded catalog.
+- Tests now verify 124 total items, 40 new listings, all categories, pricing and duplicate prevention, plus repeatable MongoDB seeding.
 
-Requires Node.js 18+ and npm.
+### Add the 40 items to your running site
+
+The code is committed, but it **does not automatically change an existing MongoDB database**. After checking out this branch and configuring `.env`, run:
+
+```bash
+npm install
+npm run seed
+npm start
+```
+
+`npm run seed` inserts missing catalog entries based on the name-and-brand pair; it does not overwrite existing prices or stock. If the earlier 84 items were already seeded with matching names and brands, the command should insert only the missing 40. This is a demo: listing prices and inventory are **illustrative**, not verified real offers.
+
+### Git workflow
+
+Branch: `phase5-add-40-more-demo-products`, based on `phase4-expanded-demo-catalog`. Changes are proposed through a draft PR and are not merged into `main`.
+
+---
+## Phase 4 — 84 item foundation (previous branch)
+
+This branch extends the Phase 3 storefront with **84 sample products across 15 categories**, keeping the original six photo-backed entries. It does not change the repository's `main` branch.
+
+## Add the sample products to your database
+
+Run this from the project folder with a working MongoDB connection:
+
+```bash
+npm install
+# Configure .env from .env.example with MONGODB_URI and SESSION_SECRET
+npm run seed
+npm start
+```
+
+The catalog lives in `data/demo-products.js`. `npm run seed` inserts missing demo entries into the MongoDB database specified by `MONGODB_URI`. **Committing files does not automatically populate your running database**; re-run the seed command for an existing installation. Repeat runs do not overwrite records matched by exact name and brand. Existing records are intentionally preserved.
+
+### Categories
+
+Mobiles, Laptops, Electronics, Fashion, Footwear, Watches, Accessories, Home & Living, Beauty & Care, Books & Stationery, Toys & Games, Sports & Fitness, Groceries, Gaming and Other.
+
+### Catalog UX
+
+- The website shows 16 products initially, with a **Show more products** button to browse the rest.
+- Category chips and administrator category options are generated from shared catalog labels.
+- Product search, price filtering, stock filtering, sorting and details work across the expanded catalog.
+- New demo products use relevant category placeholders when no product photo exists; original product photos remain unchanged.
+- Prices, brands, product descriptions and stock quantities for the newly added sample entries are illustrative, **not real offers or verified inventory**.
+- Product CRUD remains admin-only; these are demo products, not a live e-commerce marketplace.
+
+### Automated checks
+
+`tests/demo-products.test.js` checks category counts, duplicate names, validation, filter behavior, correct images, and idempotent MongoDB seeding. GitHub Actions runs the whole test suite with a MongoDB service.
+
+### Remaining work
+
+Replace placeholders with licensed product images and accurate catalog data before any real launch; support product image uploads securely, server-side pagination for large catalogs, real seller inventory and legitimate checkout before accepting real orders.
+
+---
+## Phase 3 foundation
+
+Phase 3 builds on the Phase 2 development branch without modifying main. It upgrades the premium homepage, catalog discovery and adds a dedicated in-app product detail screen.
+
+## New shopping experience
+
+- Desktop header search and mobile catalog search; searches name, brand, category and description.
+- Category chips: All, Watches, Electronics, Fashion, Accessories and Other.
+- Price ranges: under ₹500; ₹500–2,000; ₹2,001–10,000; above ₹10,000.
+- In-stock only filter plus sort by Featured, Price low/high, Name A–Z and Biggest discount.
+- Results count, reset filters and search empty state.
+- Dedicated product details screen with photo, description, brand, prices, discount, stock, wishlist, cart and related products.
+- Skeleton loading during catalog loading, lazy-loaded product images and reduced-motion support.
+- Server static allowlist updated for the pure catalog.js module. Unit tests and CI added.
+
+## Phase 3 QA checklist
+
+1. Search from desktop header and in-page field, including mixed case and empty results.
+2. Combine keyword + category + price + stock filters; reset and verify defaults.
+3. Check inclusive boundary values ₹499, ₹500, ₹2,000, ₹2,001, ₹10,000 and ₹10,001.
+4. Compare all sort modes with manual ordering and ensure the list is not mutated.
+5. Open products and related products, use cart/wishlist, return to shop.
+6. Verify skeletons appear on API loads and disappear on success or error.
+7. Test 320, 375, 430, 768, 1024, 1440 CSS pixel widths, no horizontal scroll.
+8. Check keyboard navigation, Escape behavior for More menu and dark mode.
+
+Note: Product details is an in-app screen, not a standalone deep-link URL yet. Live payment, stock reservation and delivery remain unimplemented. Browser screenshots/end-to-end UI tests are still recommended.
+
+---
+## Phase 2 backend foundation
+
+ShopWithMe is a responsive e-commerce **demo** built with HTML, CSS, vanilla JavaScript, Node.js/Express and MongoDB. The Phase 2 branch builds on Phase 1, without modifying the original `main` branch.
+
+## Responsive experience
+
+| Screen | Layout |
+|---|---|
+| Small phones (320–360px) | One product per row, five-button bottom navigation |
+| Phones (361–560px) | Two-column product grid, bottom navigation with **More** menu |
+| Tablets (561–800px) | Two-column product grid, scrollable top navigation |
+| Smaller laptops (801–1100px) | Three-column grid |
+| Large desktops (1101px+) | Four-column product grid with generous spacing |
+
+The mobile bottom bar includes Shop, Wishlist, Cart, Orders and More. More opens Support, Profile and Admin (for administrators). The menu closes on Escape or navigation. Additional UI improvements include a hero CTA, improved product cards, accessible focus states, light/dark themes, responsive admin dashboard and reduced-motion support.
+
+## Local installation
+
+1. Install Node.js 20+ and a MongoDB instance (local or Atlas).
+2. Copy `.env.example` to `.env`. Set a valid `MONGODB_URI` and your own unique random `SESSION_SECRET` of at least 32 characters. Do not commit secrets.
+3. Install dependencies, optionally seed demo items, then start:
 
 ~~~bash
 npm install
-npm test
+npm run seed
 npm start
 ~~~
 
-Visit http://localhost:3000 and enter a display name. Use Buyer mode to try cart/wishlist or Seller mode to preview product uploads. You can also run npm run dev.
+Open http://localhost:3000. Alternatively, use `npm run dev` to load `.env` automatically. For admin dashboard setup, place `ADMIN_EMAIL` and a strong `ADMIN_PASSWORD` (12–72 UTF-8 bytes) in `.env`, run `npm run create-admin`, then remove those bootstrap values from the file. Public signup only creates buyers.
 
-## Phase 1 changes
+## Features
 
-- Responsive product grid, navigation and screens for mobile, tablet and desktop.
-- Wishlist screen with add/remove and move-to-cart actions.
-- Quantity increment/decrement, item removal, live item counts, cart summary.
-- One product catalog for price consistency; correct derived percent-off labels.
-- Coupon **SHOP50 = fixed ₹50 off**, capped at the subtotal. No negative orders.
-- Checkout form validation and clear **demo-only** order receipts; no misleading paid/shipped status.
-- Safe DOM methods (textContent/createElement) instead of interpolating untrusted input into innerHTML.
-- Strict allowlist for publicly served assets; CSP, nosniff and clickjacking/referrer headers.
-- More accessible labels, focus rings and navigation indicators.
-- Added automated unit tests for cart/coupon calculations and HTTP security headers.
+- Authenticated account creation and sign-in with bcrypt password hashes, server-backed sessions and CSRF checks.
+- Product listing and admin-only product create/update/soft-delete APIs with validated input.
+- User-specific MongoDB cart that persists across sign-ins.
+- Admin dashboard showing registered users, products and demo-order counts.
+- Wishlist stored locally on each device for the signed-in account.
+- Demo checkout that records a receipt but **does not** charge money, reserve stock or schedule delivery.
 
-## Manual QA checklist
+## Testing
 
-- [ ] Login as buyer, navigate across all six tabs, end session and log in again.
-- [ ] Search by name/brand/category, and search for an absent product.
-- [ ] Add a product to wishlist; remove it; move it to cart; ensure both counters update.
-- [ ] Add a cart item twice, increase/decrease quantity, remove and verify totals.
-- [ ] Apply SHOP50, unknown coupon and empty cart; ensure payable never goes below zero.
-- [ ] Enter invalid and then valid delivery fields; place a **demo** order and verify cart clears.
-- [ ] Login as seller; add a new product with normal name and a name containing HTML characters to check text safety.
-- [ ] Check mobile widths (320px / 375px / 768px) and desktop (1280px); switch dark mode.
-- [ ] Check /server.js and /package.json return HTTP 404.
+~~~bash
+npm test
+~~~
 
-## Phase 2+ backlog
+Integration tests require `NODE_ENV=test`, a disposable `MONGODB_URI`, and `SESSION_SECRET`. GitHub Actions provisions a MongoDB service and runs tests. Browser-based visual QA must still be completed manually.
 
-Real authentication and server-side roles, product APIs, database persistence, inventory, order lifecycle, payment provider sandbox, and browser end-to-end tests. No cart/wishlist/order state survives refresh in Phase 1. Contact/address fields are validated for the demo but not transmitted or saved. Images are still bundled as originally uploaded and should be optimized later.
+Suggested viewport checks: 320×640, 375×812, 430×932, 768×1024, 1024×768, 1366×768 and 1920×1080. Verify there is no horizontal overflow; nav and admin More access work; cards, search, product edits, cart and checkout remain usable. Test both light and dark mode.
+
+## REST API
+
+| Path | Method | Permission |
+|---|---|---|
+| /api/auth/csrf | GET | Public |
+| /api/auth/register | POST | Public; buyer only |
+| /api/auth/login | POST | Public |
+| /api/auth/logout | POST | Session |
+| /api/auth/me | GET | Public (may be null) |
+| /api/products | GET | Public |
+| /api/products | POST | Admin |
+| /api/products/:id | PUT, DELETE | Admin |
+| /api/cart | GET | Signed in |
+| /api/cart/:id | PUT, DELETE | Signed in |
+| /api/cart/demo-checkout | POST | Signed in; demo only |
+| /api/orders | GET | Signed in; own orders |
+| /api/admin/stats | GET | Admin |
+
+Mutating requests use the `X-CSRF-Token` header from `/api/auth/csrf` (or the refreshed token returned upon authentication).
+
+## Security and rollout notes
+
+HTTPS is required in production; set `TRUST_PROXY=1` only behind a trusted reverse proxy. Sessions are stored in MongoDB, and server routes restrict access to public assets. Keep credentials outside the repository. Rate limiting is currently process-local; for multi-instance deployments use a shared store.
+
+**Not production-ready:** email verification, password reset, API pagination, stock reservations, transaction-safe checkout, payment integration, formal accessibility audit, and full browser/device testing are not yet implemented. Do not collect real customer details or payments in this demo.
