@@ -165,3 +165,98 @@ test('product validation rejects injection-like fields and bad values', () => {
   assert.equal(productInput({ ...valid, mrp: 5 }), null);
   assert.equal(productInput({ ...valid, image: '../server.js' }), null);
 });
+
+
+test('stock-reserving checkout, delivery address, admin courier progression and idempotency', async () => {
+  const buyer = request.agent(app);
+  const csrf = (await buyer.get('/api/auth/csrf')).body.csrfToken;
+  const registered = await buyer.post('/api/auth/register').set('X-CSRF-Token', csrf).send({
+    name: 'Shipping Buyer', email: 'shipping@test.example', password: 'StrongBuyerPassword2026!'
+  });
+  assert.equal(registered.status, 201);
+  const buyerToken = registered.body.csrfToken;
+
+  await User.create({
+    name: 'Shipping Admin', email: 'fulfillment@test.example',
+    passwordHash: await bcrypt.hash('StrongAdminPassword2026!', 12), role: 'admin'
+  });
+  const admin = request.agent(app);
+  const adminCsrf = (await admin.get('/api/auth/csrf')).body.csrfToken;
+  const loggedAdmin = await admin.post('/api/auth/login').set('X-CSRF-Token', adminCsrf).send({
+    email: 'fulfillment@test.example', password: 'StrongAdminPassword2026!'
+  });
+  assert.equal(loggedAdmin.status, 200);
+  const adminToken = loggedAdmin.body.csrfToken;
+
+  const product = { name: 'Stock Test Smartphone', brand: 'SWM Test', category: 'mobiles',
+    description: 'Integration test product', image: '', price: 1250, mrp: 1500, stock: 3 };
+  const created = await admin.post('/api/products').set('X-CSRF-Token', adminToken).send(product);
+  assert.equal(created.status, 201);
+  const id = created.body.product.id;
+  const address = { fullName: 'Shipping Buyer', phone: '9876543210',
+    addressLine1: '12 Example Street, Demo Area', addressLine2: '',
+    city: 'Indore', state: 'Madhya Pradesh', pincode: '452001' };
+
+  assert.equal((await buyer.put('/api/cart/' + id).set('X-CSRF-Token', buyerToken).send({ quantity: 2 })).status, 200);
+  const config = await request(app).get('/api/payments/config');
+  assert.equal(config.status, 200);
+  assert.equal(config.body.enabled, false);
+
+  const firstToken = '11111111-1111-4111-8111-111111111111';
+  const checkout = { checkoutToken: firstToken, address, paymentMethod: 'demo', coupon: '' };
+  assert.equal((await buyer.post('/api/cart/checkout').set('X-CSRF-Token', buyerToken)
+    .send({ ...checkout, address: { ...address, pincode: 'invalid' } })).status, 400);
+  assert.equal((await buyer.post('/api/cart/checkout').set('X-CSRF-Token', buyerToken)
+    .send({ ...checkout, paymentMethod: 'razorpay' })).status, 503);
+  assert.equal((await request(app).get('/api/products')).body.products.find(p => p.id === id).stock, 3);
+
+  const placed = await buyer.post('/api/cart/checkout').set('X-CSRF-Token', buyerToken).send(checkout);
+  assert.equal(placed.status, 201, JSON.stringify(placed.body));
+  assert.equal(placed.body.order.total, 2500);
+  assert.equal(placed.body.order.shippingFee, 0);
+  assert.equal(placed.body.order.status, 'placed');
+  assert.equal(placed.body.order.shippingAddress.pincode, '452001');
+  assert.equal((await request(app).get('/api/products')).body.products.find(p => p.id === id).stock, 1);
+  assert.equal((await buyer.get('/api/cart')).body.items.length, 0);
+
+  const duplicate = await buyer.post('/api/cart/checkout').set('X-CSRF-Token', buyerToken).send(checkout);
+  assert.equal(duplicate.status, 200);
+  assert.equal(duplicate.body.order.id, placed.body.order.id);
+  assert.equal((await request(app).get('/api/products')).body.products.find(p => p.id === id).stock, 1);
+
+  const buyerOrders = await buyer.get('/api/orders');
+  assert.ok(buyerOrders.body.orders.some(o => o.id === placed.body.order.id));
+  assert.equal((await buyer.put('/api/admin/orders/' + placed.body.order.id + '/fulfillment')
+    .set('X-CSRF-Token', buyerToken).send({ status: 'packed' })).status, 403);
+
+  const packed = await admin.put('/api/admin/orders/' + placed.body.order.id + '/fulfillment')
+    .set('X-CSRF-Token', adminToken).send({ status: 'packed' });
+  assert.equal(packed.status, 200, JSON.stringify(packed.body));
+  const badShipped = await admin.put('/api/admin/orders/' + placed.body.order.id + '/fulfillment')
+    .set('X-CSRF-Token', adminToken).send({ status: 'shipped', courierName: 'Example Courier' });
+  assert.equal(badShipped.status, 400);
+  const shipped = await admin.put('/api/admin/orders/' + placed.body.order.id + '/fulfillment')
+    .set('X-CSRF-Token', adminToken).send({ status: 'shipped', courierName: 'Example Courier', trackingNumber: 'TEST123456' });
+  assert.equal(shipped.status, 200, JSON.stringify(shipped.body));
+  const delivered = await admin.put('/api/admin/orders/' + placed.body.order.id + '/fulfillment')
+    .set('X-CSRF-Token', adminToken).send({ status: 'delivered' });
+  assert.equal(delivered.status, 200);
+  assert.equal(delivered.body.status, 'delivered');
+  assert.equal((await admin.put('/api/admin/orders/' + placed.body.order.id + '/fulfillment')
+    .set('X-CSRF-Token', adminToken).send({ status: 'packed' })).status, 409);
+
+  const tracking = (await buyer.get('/api/orders')).body.orders.find(o => o.id === placed.body.order.id);
+  assert.equal(tracking.trackingNumber, 'TEST123456');
+  assert.equal(tracking.status, 'delivered');
+  assert.ok(tracking.statusHistory.map(e => e.status).includes('shipped'));
+  assert.equal((await admin.get('/api/admin/orders')).body.orders.find(o => o.id === placed.body.order.id).status, 'delivered');
+
+  assert.equal((await buyer.put('/api/cart/' + id).set('X-CSRF-Token', buyerToken).send({ quantity: 2 })).status, 409);
+  assert.equal((await buyer.put('/api/cart/' + id).set('X-CSRF-Token', buyerToken).send({ quantity: 1 })).status, 200);
+  const final = await buyer.post('/api/cart/checkout').set('X-CSRF-Token', buyerToken).send({
+    ...checkout, checkoutToken: '22222222-2222-4222-8222-222222222222'
+  });
+  assert.equal(final.status, 201);
+  assert.equal((await request(app).get('/api/products')).body.products.find(p => p.id === id).stock, 0);
+  assert.equal((await buyer.put('/api/cart/' + id).set('X-CSRF-Token', buyerToken).send({ quantity: 1 })).status, 409);
+});
