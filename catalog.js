@@ -7,11 +7,39 @@
   'use strict';
   const CATEGORY_LABELS = Object.freeze({
     all: 'All products',
+    mobiles: 'Mobiles',
+    laptops: 'Laptops',
+    electronics: 'Electronics',
+    fashion: 'Fashion',
+    footwear: 'Footwear',
     watch: 'Watches',
     accessories: 'Accessories',
-    fashion: 'Fashion',
-    electronics: 'Electronics',
+    home: 'Home & Living',
+    beauty: 'Beauty & Care',
+    books: 'Books & Stationery',
+    toys: 'Toys & Games',
+    sports: 'Sports & Fitness',
+    grocery: 'Groceries',
+    gaming: 'Gaming',
     other: 'Other'
+  });
+  const CATEGORY_ICONS = Object.freeze({
+    all: '✦',
+    mobiles: '📱',
+    laptops: '💻',
+    electronics: '⌨️',
+    fashion: '👕',
+    footwear: '👟',
+    watch: '⌚',
+    accessories: '🎧',
+    home: '🏠',
+    beauty: '🧴',
+    books: '📚',
+    toys: '🧩',
+    sports: '🏸',
+    grocery: '🛒',
+    gaming: '🎮',
+    other: '🎁'
   });
   const PRICE_OPTIONS = Object.freeze({
     all: null,
@@ -48,5 +76,5 @@
     if (safeSort === 'discountDesc') result.sort((a, b) => discountPercent(b) - discountPercent(a));
     return result;
   }
-  return { CATEGORY_LABELS, PRICE_OPTIONS, SORT_OPTIONS, discountPercent, filterAndSort };
+  return { CATEGORY_LABELS, CATEGORY_ICONS, PRICE_OPTIONS, SORT_OPTIONS, discountPercent, filterAndSort };
 });
