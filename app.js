@@ -632,6 +632,19 @@
         }
         card.appendChild(events);
       }
+      if (order.paymentMethod === 'razorpay' && order.paymentStatus === 'pending') {
+        const feedback = node('p', 'muted', 'Payment is still pending. Do not initiate a second unrelated order.');
+        const retry = btn('Continue UPI / scan QR payment', async () => {
+          retry.disabled = true;
+          try {
+            const details = await api('/orders/' + encodeURIComponent(order.id) + '/pay');
+            const paid = await payUsingGateway(details.gateway, details.shopOrderId);
+            if (!paid) feedback.textContent = 'Payment not confirmed. Check bank and order status before attempting again.';
+          } catch (error) { feedback.textContent = error.message; }
+          finally { retry.disabled = false; }
+        }, 'btn-primary');
+        card.append(retry, feedback);
+      }
       box.appendChild(card);
     }
   }
