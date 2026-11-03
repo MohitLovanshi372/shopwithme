@@ -3,7 +3,7 @@ const Product = require('../models/Product');
 const { idValid, productInput } = require('../lib/validation');
 const { requireLogin, requireAdmin } = require('../lib/security');
 const router = express.Router();
-const output = p => ({ id: String(p._id), name: p.name, brand: p.brand, category: p.category, description: p.description, price: p.price, mrp: p.mrp, stock: p.stock, image: p.image, active: p.active });
+const output = p => ({ id: String(p._id), name: p.name, brand: p.brand, category: p.category, description: p.description, price: p.price, mrp: p.mrp, stock: p.stock, image: p.image, imageCredit: p.imageCredit || '', imageLicense: p.imageLicense || '', sourceUrl: p.sourceUrl || '', active: p.active });
 router.get('/', async (_req, res, next) => {
   try {
     const products = await Product.find({ active: true }).sort({ createdAt: -1 }).limit(400).lean();
