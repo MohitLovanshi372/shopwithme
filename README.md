@@ -1,4 +1,31 @@
-# ShopWithMe — 124 Demo Products (Phase 5)
+# ShopWithMe — Buyer Storefront + Separate Admin Console
+
+This branch fixes mixed buyer/admin UI by separating the two role-based interfaces. It extends the existing 124-product demo and protects privileged APIs on the server.
+
+## Buyer website — `/`
+
+Visitors can browse the homepage, 15 product categories, search/filter/sort, 124 sample listings and product details **without logging in**. Clicking wishlist/cart/order/account actions prompts buyer login or signup. Buyer registration always creates the `buyer` role. Signed-in buyers can add to their MongoDB-backed cart, manage wishlist on the current device, place **demo-only** orders, see their own demo orders and access sample support.
+
+## Administrator website — `/admin`
+
+The admin has a **separate HTML page, CSS, JavaScript and navigation**. Only pre-provisioned administrator accounts can access the dashboard data. Admin features include live MongoDB counts, product creation/editing/deactivation, category inventory search, and **read-only** views of the latest 50 demo orders and 50 registered accounts. Admin accounts cannot call buyer-only cart or order-history endpoints. Buyer accounts cannot call admin APIs.
+
+**Never select Admin during buyer signup:** that option is deliberately unavailable. Provision an admin using `.env` with `ADMIN_EMAIL`, `ADMIN_PASSWORD` and MongoDB connection, then `npm run create-admin`. Remove bootstrap credentials from `.env` after setup. Do not commit credentials or use demo passwords.
+
+## Running locally
+
+1. Install Node.js 20+ and MongoDB and configure `.env` using `.env.example` (`MONGODB_URI`, strong `SESSION_SECRET`).
+2. Run `npm install`, `npm run seed`, then `npm start` (or `npm run dev` to load `.env`).
+3. Open `http://localhost:3000/` to browse as guest or buyer; open `http://localhost:3000/admin` for the admin login.
+
+Buyer/admin are separated in the UI **and** API. Admin page source and styles are public static assets; all privileged data is delivered only after a role-checked API request. No real payments, shipping, order fulfillment or production-grade inventory reservation are provided. A real browser/device visual pass and accessibility audit are still required.
+
+## GitHub
+
+Phase 6 development branch: `phase6-separate-buyer-admin-portals`; base: `main`. PR should remain a draft until CI and UI review are complete.
+
+---
+## Phase 5 catalog foundation
 
 This branch adds **40 new sample products** to the previous catalog of 84, for **124 example listings across 15 categories**, preserving the original six photographed listings and all prior sample entries.
 
