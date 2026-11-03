@@ -2,9 +2,10 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const { formatINR } = window.ShopUtils;
-  const { filterAndSort, discountPercent, CATEGORY_LABELS } = window.ShopCatalog;
+  const { filterAndSort, discountPercent, CATEGORY_LABELS, CATEGORY_ICONS } = window.ShopCatalog;
+  const PAGE_SIZE = 16;
   const tabs = new Set(['home', 'productDetails', 'wishlist', 'cart', 'orders', 'chat', 'profile', 'admin']);
-  const state = { user: null, csrf: '', products: [], cart: [], summary: null, orders: [], wishlist: new Set(), category: 'all', selectedProductId: null };
+  const state = { user: null, csrf: '', products: [], cart: [], summary: null, orders: [], wishlist: new Set(), category: 'all', selectedProductId: null, visibleLimit: PAGE_SIZE, filteredCount: 0 };
 
   function node(tag, className = '', text) {
     const n = document.createElement(tag);
@@ -139,6 +140,7 @@
     $('productLoading').hidden = !loading;
     $('productGrid').hidden = loading;
     $('productGrid').setAttribute('aria-busy', String(loading));
+    $('loadMoreProducts').hidden = loading || state.filteredCount <= state.visibleLimit;
     if (loading) {
       $('searchEmpty').hidden = true;
       $('resultsCount').textContent = 'Loading products…';
@@ -155,12 +157,39 @@
   }
   function resetCatalogFilters() {
     state.category = 'all';
+    state.visibleLimit = PAGE_SIZE;
     $('searchBox').value = '';
     $('headerSearch').value = '';
     $('priceFilter').value = 'all';
     $('sortSelect').value = 'featured';
     $('stockOnly').checked = false;
     updateCategoryChips();
+  }
+  function setupCategoryControls() {
+    const box = $('categoryFilters');
+    box.replaceChildren();
+    const adminSelect = $('newProductCategory');
+    adminSelect.replaceChildren();
+    for (const [id, label] of Object.entries(CATEGORY_LABELS)) {
+      const chip = node('button', 'category-chip' + (id === 'all' ? ' active' : ''), (CATEGORY_ICONS[id] || '✦') + ' ' + (id === 'all' ? 'All' : label));
+      chip.type = 'button';
+      chip.dataset.category = id;
+      chip.setAttribute('aria-pressed', String(id === 'all'));
+      box.appendChild(chip);
+      if (id !== 'all') {
+        const option = node('option', '', label);
+        option.value = id;
+        adminSelect.appendChild(option);
+      }
+    }
+  }
+  function makePlaceholder(category) {
+    const box = node('div', 'product-placeholder');
+    box.setAttribute('role', 'img');
+    box.setAttribute('aria-label', (CATEGORY_LABELS[category] || 'Product') + ' illustration placeholder');
+    box.append(node('span', 'placeholder-icon', CATEGORY_ICONS[category] || '🛍️'));
+    box.append(node('small', 'placeholder-label', CATEGORY_LABELS[category] || 'Product'));
+    return box;
   }
   function updateCategoryChips() {
     $('categoryFilters').querySelectorAll('[data-category]').forEach(chip => {
@@ -174,7 +203,7 @@
     if (p.image) {
       const img = node('img'); img.src = '/' + p.image; img.alt = p.name;
       img.loading = 'lazy'; img.decoding = 'async'; media.appendChild(img);
-    } else media.appendChild(node('div', 'product-placeholder', '🛍️'));
+    } else media.appendChild(makePlaceholder(p.category));
     const body = node('div', 'product-body');
     body.append(node('p', 'muted', p.brand + ' · ' + (CATEGORY_LABELS[p.category] || 'Other')));
     body.appendChild(node('h3', '', p.name));
@@ -202,11 +231,15 @@
     const grid = $('productGrid');
     grid.replaceChildren();
     const visible = filterAndSort(state.products, catalogOptions());
+    const page = visible.slice(0, state.visibleLimit);
     const total = state.products.length;
-    $('resultsCount').textContent = 'Showing ' + visible.length + ' of ' + total + ' products';
+    state.filteredCount = visible.length;
+    $('resultsCount').textContent = 'Showing ' + page.length + ' of ' + visible.length +
+      (visible.length === total ? ' products' : ' matching products (' + total + ' total)');
     $('searchEmpty').hidden = visible.length > 0;
+    $('loadMoreProducts').hidden = $('productGrid').hidden || page.length >= visible.length;
     const fragment = document.createDocumentFragment();
-    visible.forEach(p => fragment.appendChild(makeProductCard(p)));
+    page.forEach(p => fragment.appendChild(makeProductCard(p)));
     grid.appendChild(fragment);
   }
   function openProduct(id) {
@@ -231,6 +264,8 @@
     const image = $('detailImage');
     image.hidden = !p.image;
     $('detailPlaceholder').hidden = Boolean(p.image);
+    $('detailPlaceholder').textContent = CATEGORY_ICONS[p.category] || '🛍️';
+    $('detailPlaceholder').setAttribute('aria-label', (CATEGORY_LABELS[p.category] || 'Product') + ' placeholder');
     if (p.image) { image.src = '/' + p.image; image.alt = p.name; }
     else { image.removeAttribute('src'); image.alt = ''; }
     $('detailAdd').disabled = p.stock < 1;
@@ -413,10 +448,12 @@
   $('authMode').addEventListener('change', authMode);
   $('logoutButton').addEventListener('click', () => signOut().catch(showError));
   $('searchBox').addEventListener('input', () => {
+    state.visibleLimit = PAGE_SIZE;
     $('headerSearch').value = $('searchBox').value;
     renderProducts();
   });
   $('headerSearch').addEventListener('input', () => {
+    state.visibleLimit = PAGE_SIZE;
     $('searchBox').value = $('headerSearch').value;
     if (state.user) openTab('home');
     renderProducts();
@@ -428,12 +465,20 @@
     const chip = event.target.closest('button[data-category]');
     if (!chip || !$('categoryFilters').contains(chip)) return;
     state.category = chip.dataset.category;
+    state.visibleLimit = PAGE_SIZE;
     updateCategoryChips();
     renderProducts();
   });
-  $('priceFilter').addEventListener('change', renderProducts);
-  $('sortSelect').addEventListener('change', renderProducts);
-  $('stockOnly').addEventListener('change', renderProducts);
+  for (const id of ['priceFilter', 'sortSelect', 'stockOnly']) {
+    $(id).addEventListener('change', () => {
+      state.visibleLimit = PAGE_SIZE;
+      renderProducts();
+    });
+  }
+  $('loadMoreProducts').addEventListener('click', () => {
+    state.visibleLimit += PAGE_SIZE;
+    renderProducts();
+  });
   $('clearFilters').addEventListener('click', () => { resetCatalogFilters(); renderProducts(); });
   $('detailBack').addEventListener('click', () => openTab('home'));
   $('detailAdd').addEventListener('click', () => {
@@ -459,6 +504,7 @@
   document.querySelectorAll('[data-rating]').forEach(n => n.addEventListener('click', () => {
     $('feedbackMsg').textContent = 'Thanks for the demo feedback!';
   }));
+  setupCategoryControls();
   authMode();
   (async () => {
     try {
