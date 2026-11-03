@@ -6,7 +6,7 @@
   const PAGE_SIZE = 16;
   const { buildPriceTimeline } = window.ShopPriceHistory;
   const tabs = new Set(['home', 'productDetails', 'wishlist', 'cart', 'orders', 'chat', 'profile']);
-  const state = { user: null, csrf: '', products: [], cart: [], summary: null, orders: [], wishlist: new Set(), category: 'all', selectedProductId: null, visibleLimit: PAGE_SIZE, filteredCount: 0, priceHistory: null };
+  const state = { user: null, csrf: '', products: [], cart: [], summary: null, orders: [], wishlist: new Set(), category: 'all', selectedProductId: null, visibleLimit: PAGE_SIZE, filteredCount: 0, priceHistory: null, checkoutToken: null };
 
   function node(tag, className = '', text) {
     const n = document.createElement(tag);
@@ -66,11 +66,12 @@
     $('profileName').textContent = 'Name: ' + state.user.name;
     $('profileRole').textContent = 'Buyer · ' + state.user.email;
     loadWishlist();
+    if (!$('deliverName').value) $('deliverName').value = state.user.name;
     renderCounts();
     openTab('home');
   }
   function signedOut() {
-    state.user = null; state.cart = []; state.orders = []; state.summary = null; state.wishlist.clear();
+    state.user = null; state.cart = []; state.orders = []; state.summary = null; state.wishlist.clear(); state.checkoutToken = null;
     $('workspace').hidden = false;
     $('headerTools').hidden = false;
     $('headerAccountButton').textContent = '👤 Sign in';
@@ -122,7 +123,7 @@
       state.products = result.products;
       state.wishlist = new Set([...state.wishlist].filter(id => state.products.some(p => p.id === id)));
       saveWishlist();
-      await Promise.all([refreshCart(), refreshOrders()]);
+      await Promise.all([refreshCart(), refreshOrders(), refreshGatewayConfig()]);
       renderProducts();
       renderWishlist();
       // Buyer portal never fetches administrator data.
@@ -232,7 +233,8 @@
     price.appendChild(node('span', 'mrp', formatINR(p.mrp)));
     body.appendChild(price);
     body.appendChild(node('p', 'off', discountPercent(p) + '% off MRP'));
-    body.appendChild(node('p', 'helper', p.stock > 0 ? p.stock + ' available' : 'Out of stock'));
+    body.appendChild(node('p', p.stock === 0 ? 'stock-out' : p.stock <= 5 ? 'stock-low' : 'helper',
+      p.stock === 0 ? 'Out of stock' : p.stock <= 5 ? 'Only ' + p.stock + ' left' : 'In stock · ' + p.stock + ' available'));
     const details = btn('View details →', () => openProduct(p.id), 'product-view');
     details.setAttribute('aria-label', 'View details for ' + p.name);
     body.appendChild(details);
@@ -438,7 +440,9 @@
     if (!state.cart.length) box.appendChild(node('p', 'empty-state', 'Your cart is empty. Add something from the shop.'));
     for (const item of state.cart) {
       const row = node('div', 'list-item'), info = node('div'), actions = node('div', 'item-actions');
-      info.append(node('strong', '', item.name), node('p', 'muted', formatINR(item.price) + ' each'));
+      info.append(node('strong', '', item.name), node('p', 'muted',
+        formatINR(item.price) + ' each · ' + item.stock + ' available'));
+      if (item.quantity > item.stock) info.appendChild(node('p', 'stock-out', 'Quantity exceeds available stock.'));
       const minus = btn('−', () => setQuantity(item.productId, item.quantity - 1));
       minus.setAttribute('aria-label', 'Decrease ' + item.name);
       const plus = btn('+', () => setQuantity(item.productId, item.quantity + 1));
@@ -450,27 +454,141 @@
     const totals = state.summary;
     const summary = $('cartSummary'); summary.replaceChildren();
     if (!totals) return;
+    const shippingFee = totals.total >= 999 ? 0 : 59;
     for (const [label, amount] of [
       ['MRP (' + totals.itemCount + ' items)', totals.mrpTotal],
       ['Product discount', -totals.productDiscount],
       ['Subtotal', totals.subtotal],
       ['Coupon', -totals.couponDiscount],
-      ['Demo total', totals.total]
+      ['Delivery fee', shippingFee],
+      ['Amount at checkout', totals.total + shippingFee]
     ]) {
-      const line = node('div', 'summary-row' + (label === 'Demo total' ? ' total' : ''));
+      const line = node('div', 'summary-row' + (label === 'Amount at checkout' ? ' total' : ''));
       line.append(node('span', '', label), node('strong', '', formatINR(amount)));
       summary.appendChild(line);
     }
-    $('voucherHelp').textContent = totals.couponApplied ? 'SHOP50 applied successfully.' : 'SHOP50 gives ₹50 off (up to the subtotal).';
-    $('checkoutForm').querySelector('button').disabled = !state.cart.length;
+    $('voucherHelp').textContent = totals.couponApplied ?
+      'SHOP50 applied. Delivery is free on payable products of ₹999 or more.' :
+      'SHOP50 gives ₹50 off. Delivery: ₹59 or free for product total ₹999+.';
+    $('checkoutButton').disabled = !state.cart.length || state.cart.some(i => i.quantity > i.stock);
   }
-  async function demoCheckout(e) {
-    e.preventDefault();
+  async function refreshGatewayConfig() {
+    const selected = $('checkoutMethod');
+    const option = selected.querySelector('option[value="razorpay"]');
+    try {
+      const config = await api('/payments/config');
+      option.disabled = !config.enabled;
+      option.textContent = config.enabled ?
+        'UPI / scan QR with Razorpay (' + config.mode + ' mode)' :
+        'UPI / QR — merchant gateway not configured';
+      $('paymentGatewayNote').textContent = config.enabled ?
+        'Razorpay handles UPI Intent (mobile) and eligible desktop QR payments. The order is confirmed only after server-side captured-payment verification.' :
+        'Real UPI/QR payments are disabled until a verified merchant gateway is configured. Demo and COD simulation do not transfer money.';
+    } catch (error) {
+      option.disabled = true;
+      selected.value = 'demo';
+    }
+  }
+  function shippingAddress() {
+    return {
+      fullName: $('deliverName').value.trim(),
+      phone: $('deliverPhone').value.trim(),
+      addressLine1: $('deliverLine1').value.trim(),
+      addressLine2: $('deliverLine2').value.trim(),
+      city: $('deliverCity').value.trim(),
+      state: $('deliverState').value.trim(),
+      pincode: $('deliverPincode').value.trim()
+    };
+  }
+  function loadCheckoutScript() {
+    if (window.Razorpay) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.async = true;
+      script.onload = () => window.Razorpay ? resolve() : reject(Error('Payment checkout failed to load.'));
+      script.onerror = () => reject(Error('Payment provider is unavailable. Your order is pending payment.'));
+      document.head.appendChild(script);
+    });
+  }
+  async function payUsingGateway(gateway, shopOrderId) {
+    await loadCheckoutScript();
+    return new Promise(resolve => {
+      const checkout = new window.Razorpay({
+        key: gateway.keyId,
+        order_id: gateway.orderId,
+        amount: gateway.amount,
+        currency: gateway.currency,
+        name: 'ShopWithMe',
+        description: 'Online store purchase',
+        handler: async payment => {
+          try {
+            const verified = await api('/payments/verify', {
+              method: 'POST',
+              body: {
+                shopOrderId,
+                razorpay_order_id: payment.razorpay_order_id,
+                razorpay_payment_id: payment.razorpay_payment_id,
+                razorpay_signature: payment.razorpay_signature
+              }
+            });
+            if (!verified.verified) throw Error('The transaction is not confirmed.');
+            $('checkoutStatus').textContent = 'Captured payment verified. Your order is confirmed.';
+            state.checkoutToken = null;
+            await Promise.all([refreshCart(), refreshOrders()]);
+            openTab('orders');
+            resolve(true);
+          } catch (error) {
+            $('checkoutStatus').textContent = error.message + ' Check your payment status before trying again.';
+            resolve(false);
+          }
+        },
+        modal: { ondismiss: () => {
+          $('checkoutStatus').textContent = 'Payment window closed. Order is awaiting verified payment. Do not pay twice without checking Orders.';
+          resolve(false);
+        } }
+      });
+      checkout.on('payment.failed', () => {
+        $('checkoutStatus').textContent = 'Payment was not confirmed. Check your Orders and gateway payment status.';
+        resolve(false);
+      });
+      checkout.open();
+    });
+  }
+  async function placeCheckout(event) {
+    event.preventDefault();
     if (!state.cart.length) return;
-    await api('/cart/demo-checkout', { method: 'POST', body: { coupon: $('voucher').value.trim() } });
-    $('voucher').value = '';
-    await Promise.all([refreshCart(), refreshOrders()]);
-    openTab('orders');
+    const button = $('checkoutButton'), status = $('checkoutStatus');
+    button.disabled = true;
+    status.textContent = 'Checking stock and submitting order…';
+    if (!state.checkoutToken) state.checkoutToken = crypto.randomUUID();
+    try {
+      const result = await api('/cart/checkout', {
+        method: 'POST',
+        body: {
+          checkoutToken: state.checkoutToken,
+          address: shippingAddress(),
+          paymentMethod: $('checkoutMethod').value,
+          coupon: $('voucher').value.trim()
+        }
+      });
+      await Promise.all([refreshCart(), refreshOrders()]);
+      if (result.gateway) {
+        status.textContent = 'Order created. Complete payment through the secure Razorpay window.';
+        await payUsingGateway(result.gateway, result.order.id);
+        return;
+      }
+      state.checkoutToken = null;
+      $('voucher').value = '';
+      status.textContent = 'Demo order created. No real payment or courier booking has occurred.';
+      await refreshOrders();
+      openTab('orders');
+    } catch (error) {
+      status.textContent = error.message + ' If checkout was already submitted, check your Orders before retrying.';
+      await refreshCart().catch(() => {});
+    } finally {
+      button.disabled = !state.cart.length;
+    }
   }
   async function refreshOrders() {
     const data = await api('/orders');
@@ -479,12 +597,42 @@
   }
   function renderOrders() {
     const box = $('orderStatus'); box.replaceChildren();
-    box.appendChild(node('p', 'muted', 'Demo orders only. No real payment or shipment takes place.'));
-    if (!state.orders.length) box.appendChild(node('p', '', 'No demo orders yet.'));
+    box.appendChild(node('p', 'muted', 'ShopWithMe records payment and delivery stages. Shipping is staff-managed; courier pickup and delivery estimates are not automated.'));
+    if (!state.orders.length) box.appendChild(node('p', '', 'No orders placed yet.'));
     for (const order of state.orders) {
-      const row = node('div', 'list-item'), info = node('div');
-      info.append(node('strong', '', 'Demo order ' + order.id.slice(-6)), node('p', 'muted', order.items.length + ' products · ' + new Date(order.createdAt).toLocaleDateString()));
-      row.append(info, node('strong', '', formatINR(order.total))); box.appendChild(row);
+      const card = node('article', 'order-tracking-card');
+      const title = node('div', 'order-tracking-head');
+      title.append(node('strong', '', 'Order #' + order.id.slice(-8)), node('strong', '', formatINR(order.total)));
+      card.appendChild(title);
+      const payment = order.paymentStatus === 'paid' ? 'Paid — verified' :
+        order.paymentStatus === 'pending' && order.paymentMethod === 'razorpay' ? 'Awaiting verified online payment' :
+        order.paymentMethod === 'cod_demo' ? 'COD simulation' : 'Demo (no money charged)';
+      card.append(
+        node('p', 'muted', order.items.length + ' different products · ' + new Date(order.createdAt).toLocaleDateString('en-IN')),
+        node('p', '', 'Payment: ' + payment),
+        node('p', 'order-stage', 'Delivery stage: ' + String(order.status).replaceAll('_', ' '))
+      );
+      if (order.shippingAddress) {
+        card.appendChild(node('p', 'muted',
+          'Deliver to: ' + order.shippingAddress.fullName + ' · ' +
+          order.shippingAddress.city + ', ' + order.shippingAddress.state + ' ' + order.shippingAddress.pincode));
+      }
+      if (order.trackingNumber && order.courierName) {
+        card.appendChild(node('p', 'tracking-ref', 'Courier: ' + order.courierName + ' · Tracking: ' + order.trackingNumber));
+      } else {
+        card.appendChild(node('p', 'muted', 'Courier tracking not yet provided.'));
+      }
+      if (order.statusHistory?.length) {
+        const events = node('ol', 'delivery-timeline');
+        for (const event of order.statusHistory) {
+          const li = node('li', '',
+            String(event.status).replaceAll('_', ' ') + ' · ' +
+            new Date(event.at).toLocaleString('en-IN') + (event.note ? ' · ' + event.note : ''));
+          events.appendChild(li);
+        }
+        card.appendChild(events);
+      }
+      box.appendChild(card);
     }
   }
   function sendMessage(e) {
@@ -544,7 +692,7 @@
     if (state.selectedProductId) toggleWishlist(state.selectedProductId);
   });
   $('voucher').addEventListener('input', () => refreshCart().catch(showError));
-  $('checkoutForm').addEventListener('submit', e => demoCheckout(e).catch(showError));
+  $('checkoutForm').addEventListener('submit', placeCheckout);
   $('chatForm').addEventListener('submit', sendMessage);
   $('darkToggle').addEventListener('click', darkToggle);
   $('headerAccountButton').addEventListener('click', () => state.user ? openTab('profile') : openBuyerLogin());
