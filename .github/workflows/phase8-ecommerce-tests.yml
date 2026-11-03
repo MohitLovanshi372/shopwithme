@@ -3,9 +3,11 @@ on:
   push:
     branches:
       - phase8-expanded-store-checkout-delivery
+      - phase6-separate-buyer-admin-portals
   pull_request:
     branches:
       - phase6-separate-buyer-admin-portals
+      - main
 jobs:
   test:
     runs-on: ubuntu-latest
