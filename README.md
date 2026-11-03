@@ -1,4 +1,43 @@
-# ShopWithMe — Phase 8 Premium E-commerce Prototype
+# ShopWithMe Phase 9 — Admin Photo Upload & Real Product Data
+
+This feature branch extends the Phase 8 premium 2D buyer storefront, separate admin console, 244 demo products, inventory-aware checkout and price graph. **No real supplier inventory is inferred from public product listings.**
+
+## Upload product photos (Admin only)
+
+1. Start with configured MongoDB and session settings, sign in at `/admin`.
+2. Select **Products & Stock** → **Add product** or **Edit**.
+3. Pick JPEG, PNG or WebP (up to 3 MB), click **Upload & use image**.
+4. The backend validates image bytes (not just file extension), rejects oversized/corrupt files, rotates/resizes safely to at most 900×900 and stores an optimized, opaque-name WebP image. The product form shows a preview.
+5. Save the product. The image appears on buyer product cards and on its detail screen.
+6. Buyer/customer accounts cannot upload or import images. Uploaded file URLs use a restricted `/uploads/p-<32hex>.webp` form; arbitrary paths and uploaded scripts cannot be served.
+
+**Permissions:** Only upload photographs that the seller owns or is authorized to use. Do not copy images from other e-commerce sites without the owner's permission.
+
+**Storage limitation:** Photos are kept under `uploads/`, or the directory in `PRODUCT_IMAGE_DIR`. This directory is gitignored. Production deployment needs durable shared storage, backups, retention policies and preferably S3/Cloudinary or equivalent; ephemeral hosting may lose image files on redeploy. Previously uploaded files are not automatically garbage-collected when unused.
+
+## Import a real grocery product with its packaging photo (Admin only)
+
+1. In admin Products & Stock, find **Import a grocery item using its barcode**.
+2. Enter an 8–14 digit barcode (documentation example: `3017620422003`) and click **Find product**.
+3. ShopWithMe performs a **server-side lookup** against the Open Food Facts product API. A preview displays name, brand, package description, original source link and an approved source photo.
+4. Admin must enter **their own selling price, MRP and actual verified stock**. Public databases do not supply your shop's inventory, sale price or permission to sell.
+5. Click **Import product into my catalog**. Server fetches the image only from `images.openfoodfacts.org` (no arbitrary URLs), validates it, stores it locally as WebP, and records the product in MongoDB with its barcode and source attribution.
+6. The buyer detail page shows the source link and the image license. Duplicate barcodes are blocked.
+
+**Licensing:** Open Food Facts data has ODbL/DbCL terms; contributed photographs use CC BY-SA. Attribute Open Food Facts contributors, respect share-alike and database reuse obligations, and independently review trademarks and permission for commercial product imagery. See https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/ . The integration uses a supported legacy API v2 read endpoint for barcode lookup; the source recommends v3 for newer integrations. Set an identifying `OPENFOODFACTS_USER_AGENT` containing your own contact details in deployment; respect API rate limits.
+
+**Scope:** This imports **grocery products by barcode**, not Amazon/Flipkart listings, prices or vendor stock. It requires Open Food Facts to have a photo and valid product name/brand. It may not find every barcode. Additional supplier catalog integrations need legitimate vendor authorization or licensed feeds.
+
+## Validation and deployment
+
+- `npm install` installs `multer` and `sharp` (Node.js 20+).
+- `npm test` requires a **disposable test MongoDB** with `NODE_ENV=test`; CI workflow runs with a MongoDB service.
+- Tests cover valid and invalid uploads, CSRF and admin role enforcement, safe image paths, media processing and source import (mocked remote API), attribution and duplicates.
+- Do not treat this feature branch as deployed or live until merged, database setup completed and real browser tests performed.
+
+---
+
+## Phase 8 foundation: premium e-commerce prototype
 
 **Branch:** `phase8-expanded-store-checkout-delivery` (based on Phase 6/7). This branch extends the separate buyer/admin site and the day-wise price graph.
 
