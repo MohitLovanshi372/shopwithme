@@ -4,8 +4,71 @@ const Product = require('../models/Product');
 const Order = require('../models/Order');
 const { requireLogin, requireAdmin } = require('../lib/security');
 const { idValid, clean } = require('../lib/validation');
+const multer = require('multer');
+const fs = require('node:fs/promises');
+const { storeProductImage, downloadImage, mediaPath, MAX_IMAGE_BYTES } = require('../lib/product-media');
+const { lookupBarcode } = require('../lib/openfoodfacts');
+const { productInput } = require('../lib/validation');
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_IMAGE_BYTES, files: 1, fields: 0 },
+  fileFilter: (_req, file, cb) => cb(null, ['image/jpeg', 'image/png', 'image/webp'].includes(file.mimetype))
+});
 const router = express.Router();
 router.use(requireLogin, requireAdmin);
+
+router.post('/product-images', (req, res, next) => {
+  upload.single('image')(req, res, async err => {
+    if (err) return res.status(err.code === 'LIMIT_FILE_SIZE' ? 413 : 400)
+      .json({ error: err.code === 'LIMIT_FILE_SIZE' ? 'Maximum image size is 3 MB.' : 'Invalid image upload.' });
+    if (!req.file?.buffer) return res.status(400).json({ error: 'Select a JPEG, PNG or WebP image.' });
+    try {
+      const image = await storeProductImage(req.file.buffer);
+      return res.status(201).json({ image, url: '/' + image });
+    } catch (error) {
+      return res.status(error.status || 500).json({ error: error.status ? error.message : 'Could not store image.' });
+    }
+  });
+});
+router.get('/import/openfoodfacts/:barcode', async (req, res) => {
+  try {
+    const item = await lookupBarcode(req.params.barcode);
+    return res.json({ product: item, notice: 'Import preview only. Set your own price and verified stock before publishing.' });
+  } catch (error) {
+    return res.status(error.status || 502).json({ error: error.message });
+  }
+});
+router.post('/import/openfoodfacts/:barcode', async (req, res, next) => {
+  try {
+    const item = await lookupBarcode(req.params.barcode);
+    const existing = await Product.findOne({ sourceBarcode: item.barcode });
+    if (existing) return res.status(409).json({ error: 'This barcode has already been imported.' });
+    const input = productInput({
+      name: item.name, brand: item.brand, category: 'grocery', description: item.description,
+      image: '', price: req.body?.price, mrp: req.body?.mrp, stock: req.body?.stock
+    });
+    if (!input) return res.status(400).json({ error: 'Set a valid selling price, MRP and actual available stock.' });
+    let image;
+    try { image = await downloadImage(item.imageUrl); }
+    catch (_) { return res.status(502).json({ error: 'Product source photo could not be imported.' }); }
+    try {
+      const product = await Product.create({
+        ...input, image, sourceBarcode: item.barcode, sourceUrl: item.sourceUrl,
+        imageCredit: item.imageCredit, imageLicense: item.imageLicense,
+        priceHistory: [{ previousPrice: null, price: input.price, changedAt: new Date() }]
+      });
+      return res.status(201).json({ product: { id: String(product._id), name: product.name, image: product.image } });
+    } catch (error) {
+      const file = mediaPath(image.split('/').pop());
+      if (file) await fs.unlink(file).catch(() => {});
+      if (error.code === 11000) return res.status(409).json({ error: 'This barcode has already been imported.' });
+      throw error;
+    }
+  } catch (error) {
+    if (error.status) return res.status(error.status).json({ error: error.message });
+    next(error);
+  }
+});
 router.get('/stats', async (_req, res, next) => {
   try {
     const [users, products, activeProducts, demoOrders] = await Promise.all([
