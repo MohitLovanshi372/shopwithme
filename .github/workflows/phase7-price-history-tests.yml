@@ -1,0 +1,29 @@
+name: Phase 7 daily price history tests
+on:
+  push:
+    branches:
+      - phase7-daily-price-history
+  pull_request:
+    branches:
+      - phase6-separate-buyer-admin-portals
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7.0
+        ports:
+          - 27017:27017
+    env:
+      NODE_ENV: test
+      SESSION_SECRET: phase7-test-session-secret-not-for-deployment-12345678
+      MONGODB_URI: mongodb://127.0.0.1:27017/shopwithme_phase7_ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install Node dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run API, role, catalog and price history tests
+        run: npm test
