@@ -3,10 +3,10 @@ const Product = require('../models/Product');
 const User = require('../models/User');
 const Order = require('../models/Order');
 const { idValid, validQuantity } = require('../lib/validation');
-const { requireLogin } = require('../lib/security');
+const { requireLogin, requireBuyer } = require('../lib/security');
 const { getCartSummary } = require('../shop-utils');
 const router = express.Router();
-router.use(requireLogin);
+router.use(requireLogin, requireBuyer);
 async function cartData(user) {
   const ids = user.cart.map(line => line.product);
   const catalog = await Product.find({ _id: { $in: ids }, active: true }).lean();
