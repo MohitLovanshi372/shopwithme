@@ -260,3 +260,95 @@ test('stock-reserving checkout, delivery address, admin courier progression and 
   assert.equal((await request(app).get('/api/products')).body.products.find(p => p.id === id).stock, 0);
   assert.equal((await buyer.put('/api/cart/' + id).set('X-CSRF-Token', buyerToken).send({ quantity: 1 })).status, 409);
 });
+
+
+test('admin photo upload and source-grocery import protect roles, image files and real price/stock inputs', async () => {
+  const sharp = require('sharp');
+  const fs = require('node:fs/promises');
+  const { Readable } = require('node:stream');
+  const { mediaPath } = require('../lib/product-media');
+  const admin = request.agent(app);
+  const buyer = request.agent(app);
+  const passwordHash = await bcrypt.hash('AdminProductPhotoPassword2026!', 12);
+  await User.create({ name: 'Media Admin', email: 'media-admin@test.example', passwordHash, role: 'admin' });
+  const aCsrf = (await admin.get('/api/auth/csrf')).body.csrfToken;
+  const login = await admin.post('/api/auth/login').set('X-CSRF-Token', aCsrf).send({
+    email: 'media-admin@test.example', password: 'AdminProductPhotoPassword2026!'
+  });
+  assert.equal(login.status, 200);
+  const adminToken = login.body.csrfToken;
+  const bCsrf = (await buyer.get('/api/auth/csrf')).body.csrfToken;
+  const registered = await buyer.post('/api/auth/register').set('X-CSRF-Token', bCsrf).send({
+    name: 'Photo Buyer', email: 'media-buyer@test.example', password: 'SecurePhotoBuyerPassword2026!'
+  });
+  assert.equal(registered.status, 201);
+  const buyerToken = registered.body.csrfToken;
+  const photo = await sharp({ create: { width: 140, height: 140, channels: 3,
+    background: { r: 39, g: 76, b: 120 } } }).png().toBuffer();
+  const cleaned = [];
+  try {
+    assert.equal((await buyer.post('/api/admin/product-images').set('X-CSRF-Token', buyerToken)
+      .attach('image', photo, { filename: 'photo.png', contentType: 'image/png' })).status, 403);
+    assert.equal((await admin.post('/api/admin/product-images')
+      .attach('image', photo, { filename: 'photo.png', contentType: 'image/png' })).status, 403);
+    const invalid = await admin.post('/api/admin/product-images').set('X-CSRF-Token', adminToken)
+      .attach('image', Buffer.from('<script>alert(1)</script>'), { filename: 'fake.png', contentType: 'image/png' });
+    assert.equal(invalid.status, 400);
+    const uploaded = await admin.post('/api/admin/product-images').set('X-CSRF-Token', adminToken)
+      .attach('image', photo, { filename: 'own-photo.png', contentType: 'image/png' });
+    assert.equal(uploaded.status, 201, JSON.stringify(uploaded.body));
+    assert.match(uploaded.body.image, /^uploads\/p-[a-f0-9]{32}\.webp$/);
+    cleaned.push(uploaded.body.image.split('/').pop());
+    const picture = await request(app).get('/' + uploaded.body.image);
+    assert.equal(picture.status, 200);
+    assert.match(picture.headers['content-type'], /image\/webp/);
+    assert.equal((await request(app).get('/uploads/invalid.png')).status, 404);
+    const payload = { name: 'Product with Own Photo', brand: 'SWM', category: 'home',
+      price: 299, mrp: 349, stock: 2, description: 'Real owned image sample', image: uploaded.body.image };
+    const created = await admin.post('/api/products').set('X-CSRF-Token', adminToken).send(payload);
+    assert.equal(created.status, 201, JSON.stringify(created.body));
+    assert.equal(created.body.product.image, uploaded.body.image);
+
+    const barcode = '3017620422003';
+    const originalFetch = global.fetch;
+    global.fetch = async url => {
+      if (String(url).startsWith('https://world.openfoodfacts.org/api/v2/product/')) {
+        return { ok: true, json: async () => ({ status: 1, product: {
+          product_name: 'Real Grocery Source Test', brands: 'Example Brand', quantity: '400 g',
+          image_front_url: 'https://images.openfoodfacts.org/images/products/301/762/example.jpg'
+        } }) };
+      }
+      if (String(url).startsWith('https://images.openfoodfacts.org/')) {
+        return { ok: true,
+          headers: { get: () => String(photo.length) },
+          body: Readable.from([photo]) };
+      }
+      throw Error('Unexpected outbound network URL: ' + url);
+    };
+    try {
+      const preview = await admin.get('/api/admin/import/openfoodfacts/' + barcode);
+      assert.equal(preview.status, 200, JSON.stringify(preview.body));
+      assert.equal(preview.body.product.name, 'Real Grocery Source Test');
+      assert.equal(preview.body.product.imageLicense, 'CC BY-SA 4.0');
+      assert.equal((await buyer.get('/api/admin/import/openfoodfacts/' + barcode)).status, 403);
+      const missingStock = await admin.post('/api/admin/import/openfoodfacts/' + barcode)
+        .set('X-CSRF-Token', adminToken).send({ price: 200, mrp: 250 });
+      assert.equal(missingStock.status, 400);
+      const imported = await admin.post('/api/admin/import/openfoodfacts/' + barcode)
+        .set('X-CSRF-Token', adminToken).send({ price: 200, mrp: 250, stock: 0 });
+      assert.equal(imported.status, 201, JSON.stringify(imported.body));
+      cleaned.push(imported.body.product.image.split('/').pop());
+      const saved = (await request(app).get('/api/products')).body.products
+        .find(p => p.id === imported.body.product.id);
+      assert.equal(saved.price, 200);
+      assert.equal(saved.stock, 0);
+      assert.equal(saved.imageCredit, 'Open Food Facts contributors');
+      assert.equal(saved.imageLicense, 'CC BY-SA 4.0');
+      assert.equal(saved.sourceUrl, 'https://world.openfoodfacts.org/product/' + barcode);
+      assert.equal((await admin.post('/api/admin/import/openfoodfacts/' + barcode)
+        .set('X-CSRF-Token', adminToken).send({ price: 210, mrp: 250, stock: 1 })).status, 409);
+    } finally { global.fetch = originalFetch; }
+  } finally {
+    for (const name of cleaned) await fs.unlink(mediaPath(name)).catch(() => {});
+  }
+});
