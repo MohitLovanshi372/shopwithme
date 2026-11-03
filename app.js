@@ -293,6 +293,15 @@
     $('detailStock').textContent = p.stock > 0 ? p.stock + ' in stock' : 'Currently out of stock';
     $('detailStock').classList.toggle('sold-out', p.stock < 1);
     $('detailDescription').textContent = p.description || 'Discover the ' + p.name + ' from ' + p.brand + '. Explore our product range and save your favorites.';
+    const credited = typeof p.sourceUrl === 'string' && /^https:\/\/world\.openfoodfacts\.org\/product\/[0-9]{8,14}$/.test(p.sourceUrl);
+    $('detailSourceCredit').hidden = !credited;
+    if (credited) {
+      $('detailSourceLink').href = p.sourceUrl;
+      $('detailSourceLicense').textContent = p.imageCredit ?
+        ' · Photograph: ' + p.imageCredit + ' (' + (p.imageLicense || 'CC BY-SA 4.0') + ')' :
+        ' · Product source details';
+    }
+
     const image = $('detailImage');
     image.hidden = !p.image;
     $('detailPlaceholder').hidden = Boolean(p.image);
