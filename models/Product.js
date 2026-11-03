@@ -23,4 +23,7 @@ const schema = new mongoose.Schema({
   imageLicense: { type: String, default: '' },
   active: { type: Boolean, default: true }
 }, { timestamps: true });
+schema.index({ sourceBarcode: 1 }, {
+  unique: true, partialFilterExpression: { sourceBarcode: { $type: 'string' } }
+});
 module.exports = mongoose.model('Product', schema);
