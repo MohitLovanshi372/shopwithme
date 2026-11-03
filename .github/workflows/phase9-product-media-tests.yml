@@ -1,0 +1,31 @@
+name: Phase 9 photo upload and product source tests
+on:
+  push:
+    branches:
+      - phase9-admin-images-and-source-import
+      - phase6-separate-buyer-admin-portals
+  pull_request:
+    branches:
+      - main
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7.0
+        ports:
+          - 27017:27017
+    env:
+      NODE_ENV: test
+      SESSION_SECRET: phase9-ci-only-session-secret-not-for-live-use-2026
+      MONGODB_URI: mongodb://127.0.0.1:27017/shopwithme_phase9_ci
+      PRODUCT_IMAGE_DIR: /tmp/shopwithme-phase9-ci-images
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Test all routes, image processing, catalog and source imports
+        run: npm test

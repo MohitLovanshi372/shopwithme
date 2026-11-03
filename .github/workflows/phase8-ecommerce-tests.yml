@@ -1,0 +1,32 @@
+name: Phase 8 storefront, checkout and delivery tests
+on:
+  push:
+    branches:
+      - phase8-expanded-store-checkout-delivery
+      - phase6-separate-buyer-admin-portals
+  pull_request:
+    branches:
+      - phase6-separate-buyer-admin-portals
+      - main
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7.0
+        ports:
+          - 27017:27017
+    env:
+      NODE_ENV: test
+      SESSION_SECRET: phase8-ci-test-session-secret-do-not-use-in-production
+      MONGODB_URI: mongodb://127.0.0.1:27017/shopwithme_phase8_test
+      ENABLE_LIVE_PAYMENTS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run catalog, stock, address, payment and delivery regression tests
+        run: npm test

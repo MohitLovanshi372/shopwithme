@@ -4,8 +4,9 @@
   const { formatINR } = window.ShopUtils;
   const { filterAndSort, discountPercent, CATEGORY_LABELS, CATEGORY_ICONS } = window.ShopCatalog;
   const PAGE_SIZE = 16;
-  const tabs = new Set(['home', 'productDetails', 'wishlist', 'cart', 'orders', 'chat', 'profile', 'admin']);
-  const state = { user: null, csrf: '', products: [], cart: [], summary: null, orders: [], wishlist: new Set(), category: 'all', selectedProductId: null, visibleLimit: PAGE_SIZE, filteredCount: 0 };
+  const { buildPriceTimeline } = window.ShopPriceHistory;
+  const tabs = new Set(['home', 'productDetails', 'wishlist', 'cart', 'orders', 'chat', 'profile']);
+  const state = { user: null, csrf: '', products: [], cart: [], summary: null, orders: [], wishlist: new Set(), category: 'all', selectedProductId: null, visibleLimit: PAGE_SIZE, filteredCount: 0, priceHistory: null, checkoutToken: null };
 
   function node(tag, className = '', text) {
     const n = document.createElement(tag);
@@ -42,28 +43,47 @@
   function saveWishlist() {
     try { localStorage.setItem(wishlistKey(), JSON.stringify([...state.wishlist])); } catch (_) { /* private browsing */ }
   }
-  function signedIn() {
+  function openBuyerLogin() {
+    if (state.user) return openTab('profile');
+    $('login').hidden = false;
+    $('authError').textContent = '';
+    $('email').focus();
+  }
+  function closeBuyerLogin() {
     $('login').hidden = true;
+    $('authError').textContent = '';
+  }
+  function signedIn() {
+    if (state.user?.role !== 'buyer') {
+      window.location.assign('/admin');
+      return;
+    }
+    closeBuyerLogin();
     $('workspace').hidden = false;
-    $('adminNav').hidden = state.user.role !== 'admin';
-    $('adminMoreNav').hidden = state.user.role !== 'admin';
     $('headerTools').hidden = false;
+    $('headerAccountButton').textContent = '👤 My account';
+    $('headerAccountButton').setAttribute('aria-label', 'Open buyer profile');
     $('profileName').textContent = 'Name: ' + state.user.name;
-    $('profileRole').textContent = 'Role: ' + state.user.role + ' · ' + state.user.email;
+    $('profileRole').textContent = 'Buyer · ' + state.user.email;
     loadWishlist();
+    if (!$('deliverName').value) $('deliverName').value = state.user.name;
     renderCounts();
     openTab('home');
   }
   function signedOut() {
-    state.user = null; state.products = []; state.cart = []; state.orders = []; state.wishlist.clear();
-    $('workspace').hidden = true;
-    $('headerTools').hidden = true;
+    state.user = null; state.cart = []; state.orders = []; state.summary = null; state.wishlist.clear(); state.checkoutToken = null;
+    $('workspace').hidden = false;
+    $('headerTools').hidden = false;
+    $('headerAccountButton').textContent = '👤 Sign in';
+    $('headerAccountButton').setAttribute('aria-label', 'Sign in to buyer account');
     state.selectedProductId = null;
+    state.priceHistory = null;
     resetCatalogFilters();
     closeMobileMore();
-    $('login').hidden = false;
-    $('authError').textContent = '';
+    closeBuyerLogin();
     $('password').value = '';
+    renderCounts();
+    openTab('home');
   }
   function authMode() {
     const register = $('authMode').value === 'register';
@@ -83,6 +103,7 @@
       const result = await api('/auth/' + (mode === 'register' ? 'register' : 'login'), { method: 'POST', body });
       state.user = result.user; state.csrf = result.csrfToken;
       $('password').value = '';
+      if (state.user.role !== 'buyer') { window.location.assign('/admin'); return; }
       signedIn();
       await refreshAll();
     } catch (err) { $('authError').textContent = err.message; }
@@ -93,6 +114,7 @@
     signedOut();
     const r = await api('/auth/csrf');
     state.csrf = r.csrfToken;
+    await refreshPublicCatalog();
   }
   async function refreshAll() {
     showSkeleton(true);
@@ -101,10 +123,17 @@
       state.products = result.products;
       state.wishlist = new Set([...state.wishlist].filter(id => state.products.some(p => p.id === id)));
       saveWishlist();
-      await Promise.all([refreshCart(), refreshOrders()]);
+      await Promise.all([refreshCart(), refreshOrders(), refreshGatewayConfig()]);
       renderProducts();
       renderWishlist();
-      if (state.user.role === 'admin') await refreshAdmin();
+      // Buyer portal never fetches administrator data.
+    } finally { showSkeleton(false); }
+  }
+  async function refreshPublicCatalog() {
+    showSkeleton(true);
+    try {
+      state.products = (await api('/products')).products || [];
+      renderProducts();
     } finally { showSkeleton(false); }
   }
   function closeMobileMore() {
@@ -117,7 +146,8 @@
     $('mobileMoreToggle').setAttribute('aria-expanded', String(willOpen));
   }
   function openTab(id) {
-    if (!state.user || !tabs.has(id) || (id === 'admin' && state.user.role !== 'admin')) return;
+    if (!tabs.has(id)) return;
+    if (!state.user && !['home', 'productDetails'].includes(id)) return openBuyerLogin();
     document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab.id === id));
     document.querySelectorAll('.nav-button').forEach(link => {
       const selected = link.dataset.tab === (id === 'productDetails' ? 'home' : id);
@@ -125,11 +155,10 @@
       if (selected) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
     });
     closeMobileMore();
-    $('mobileMoreToggle').classList.toggle('active', ['chat', 'profile', 'admin'].includes(id));
+    $('mobileMoreToggle').classList.toggle('active', ['chat', 'profile'].includes(id));
     if (id === 'cart') renderCart();
     if (id === 'orders') renderOrders();
     if (id === 'wishlist') renderWishlist();
-    if (id === 'admin') refreshAdmin().catch(showError);
     window.scrollTo(0, 0);
   }
   function renderCounts() {
@@ -168,19 +197,12 @@
   function setupCategoryControls() {
     const box = $('categoryFilters');
     box.replaceChildren();
-    const adminSelect = $('newProductCategory');
-    adminSelect.replaceChildren();
     for (const [id, label] of Object.entries(CATEGORY_LABELS)) {
       const chip = node('button', 'category-chip' + (id === 'all' ? ' active' : ''), (CATEGORY_ICONS[id] || '✦') + ' ' + (id === 'all' ? 'All' : label));
       chip.type = 'button';
       chip.dataset.category = id;
       chip.setAttribute('aria-pressed', String(id === 'all'));
       box.appendChild(chip);
-      if (id !== 'all') {
-        const option = node('option', '', label);
-        option.value = id;
-        adminSelect.appendChild(option);
-      }
     }
   }
   function makePlaceholder(category) {
@@ -211,7 +233,8 @@
     price.appendChild(node('span', 'mrp', formatINR(p.mrp)));
     body.appendChild(price);
     body.appendChild(node('p', 'off', discountPercent(p) + '% off MRP'));
-    body.appendChild(node('p', 'helper', p.stock > 0 ? p.stock + ' available' : 'Out of stock'));
+    body.appendChild(node('p', p.stock === 0 ? 'stock-out' : p.stock <= 5 ? 'stock-low' : 'helper',
+      p.stock === 0 ? 'Out of stock' : p.stock <= 5 ? 'Only ' + p.stock + ' left' : 'In stock · ' + p.stock + ' available'));
     const details = btn('View details →', () => openProduct(p.id), 'product-view');
     details.setAttribute('aria-label', 'View details for ' + p.name);
     body.appendChild(details);
@@ -245,12 +268,21 @@
   function openProduct(id) {
     if (!state.products.some(p => p.id === id)) return;
     state.selectedProductId = id;
+    state.priceHistory = null;
+    $('priceHistoryChart').hidden = true;
+    $('priceHistoryTable').hidden = true;
+    $('priceHistoryStatus').textContent = 'Loading recorded prices…';
     renderProductDetails();
     openTab('productDetails');
+    loadProductPriceHistory(id).catch(error => {
+      if (state.selectedProductId === id) {
+        $('priceHistoryStatus').textContent = 'Could not load price history. ' + error.message;
+      }
+    });
   }
   function renderProductDetails() {
     const p = state.products.find(item => item.id === state.selectedProductId);
-    if (!p) { if (state.user) openTab('home'); return; }
+    if (!p) { openTab('home'); return; }
     $('detailBreadcrumbName').textContent = p.name;
     $('detailCategory').textContent = CATEGORY_LABELS[p.category] || 'COLLECTION';
     $('detailTitle').textContent = p.name;
@@ -261,6 +293,15 @@
     $('detailStock').textContent = p.stock > 0 ? p.stock + ' in stock' : 'Currently out of stock';
     $('detailStock').classList.toggle('sold-out', p.stock < 1);
     $('detailDescription').textContent = p.description || 'Discover the ' + p.name + ' from ' + p.brand + '. Explore our product range and save your favorites.';
+    const credited = typeof p.sourceUrl === 'string' && /^https:\/\/world\.openfoodfacts\.org\/product\/[0-9]{8,14}$/.test(p.sourceUrl);
+    $('detailSourceCredit').hidden = !credited;
+    if (credited) {
+      $('detailSourceLink').href = p.sourceUrl;
+      $('detailSourceLicense').textContent = p.imageCredit ?
+        ' · Photograph: ' + p.imageCredit + ' (' + (p.imageLicense || 'CC BY-SA 4.0') + ')' :
+        ' · Product source details';
+    }
+
     const image = $('detailImage');
     image.hidden = !p.image;
     $('detailPlaceholder').hidden = Boolean(p.image);
@@ -277,7 +318,95 @@
     if (suggestions.length < 4) suggestions.push(...state.products.filter(item => item.id !== p.id && item.category !== p.category).slice(0, 4 - suggestions.length));
     suggestions.slice(0, 4).forEach(item => related.appendChild(makeProductCard(item)));
   }
+
+  async function loadProductPriceHistory(id) {
+    const result = await api('/products/' + encodeURIComponent(id) + '/price-history');
+    if (state.selectedProductId !== id) return;
+    state.priceHistory = result.changes || [];
+    renderPriceHistory();
+  }
+  function priceSvgNode(tag, attributes = {}, content) {
+    const item = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key, value] of Object.entries(attributes)) item.setAttribute(key, String(value));
+    if (content !== undefined) item.textContent = String(content);
+    return item;
+  }
+  function drawPriceHistoryGraph(points) {
+    const chart = $('priceHistoryChart');
+    chart.replaceChildren();
+    const width = 720, height = 260;
+    const left = 73, right = 18, top = 24, bottom = 52;
+    const chartWidth = width - left - right, chartHeight = height - top - bottom;
+    const prices = points.map(p => p.price);
+    const min = Math.min(...prices), max = Math.max(...prices);
+    const pad = Math.max(5, (max - min) * .18, min * .015);
+    const low = Math.max(0, min - pad), high = max + pad;
+    const yAt = value => top + ((high - value) / (high - low)) * chartHeight;
+    const xAt = index => left + (points.length === 1 ? chartWidth / 2 : index / (points.length - 1) * chartWidth);
+    const svg = priceSvgNode('svg', {
+      viewBox: '0 0 ' + width + ' ' + height,
+      role: 'img',
+      'aria-labelledby': 'historyGraphTitle',
+      preserveAspectRatio: 'xMidYMid meet'
+    });
+    svg.appendChild(priceSvgNode('title', { id: 'historyGraphTitle' }, 'Daily recorded product price in Indian rupees, IST'));
+    for (let i = 0; i <= 3; i++) {
+      const value = low + (high - low) * i / 3;
+      const y = yAt(value);
+      svg.appendChild(priceSvgNode('line', { x1: left, x2: width - right, y1: y, y2: y, class: 'history-grid-line' }));
+      svg.appendChild(priceSvgNode('text', { x: left - 9, y: y + 4, class: 'history-axis-text', 'text-anchor': 'end' }, formatINR(Math.round(value))));
+    }
+    const plotPoints = points.map((point, index) => xAt(index) + ',' + yAt(point.price)).join(' ');
+    if (points.length > 1) {
+      svg.appendChild(priceSvgNode('polyline', { points: plotPoints, class: 'history-price-line' }));
+    }
+    const tickEvery = Math.max(1, Math.ceil(points.length / 6));
+    points.forEach((point, index) => {
+      const x = xAt(index), y = yAt(point.price);
+      const circle = priceSvgNode('circle', { cx: x, cy: y, r: points.length > 16 && index !== points.length - 1 ? 2.8 : 4, class: 'history-price-dot' });
+      circle.appendChild(priceSvgNode('title', {}, point.day + ': ' + formatINR(point.price)));
+      svg.appendChild(circle);
+      if (index % tickEvery === 0 || index === points.length - 1) {
+        const date = new Date(point.day + 'T00:00:00Z');
+        const label = new Intl.DateTimeFormat('en-IN', { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(date);
+        svg.appendChild(priceSvgNode('text', {
+          x, y: height - 20, class: 'history-axis-text', 'text-anchor': 'middle'
+        }, label));
+      }
+    });
+    chart.appendChild(svg);
+    chart.hidden = false;
+  }
+  function renderPriceHistory() {
+    if (!state.priceHistory) return;
+    const period = Number($('priceHistoryRange').value);
+    const data = buildPriceTimeline(state.priceHistory, new Date(), period);
+    const chart = $('priceHistoryChart'), table = $('priceHistoryTable');
+    chart.hidden = true; table.hidden = true;
+    chart.replaceChildren();
+    const rows = $('priceHistoryChanges'); rows.replaceChildren();
+    if (!data.points.length) {
+      $('priceHistoryStatus').textContent = 'No recorded price history yet. Graph will appear after an administrator makes a genuine price change. Earlier prices are not guessed.';
+      return;
+    }
+    drawPriceHistoryGraph(data.points);
+    $('priceHistoryStatus').textContent = 'Daily closing price based on recorded changes. Unchanged days carry forward the last known price; no data before tracking began.';
+    if (!data.changes.length) return;
+    for (const change of data.changes) {
+      const tr = node('tr');
+      const date = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(change.changedAt));
+      const priceDiff = (change.difference > 0 ? '+' : '−') + formatINR(Math.abs(change.difference));
+      for (const value of [date, formatINR(change.oldPrice), formatINR(change.newPrice)]) {
+        tr.appendChild(node('td', '', value));
+      }
+      const indicator = node('td', change.direction === 'up' ? 'history-rise' : 'history-fall', (change.direction === 'up' ? '↑ ' : '↓ ') + priceDiff);
+      tr.appendChild(indicator);
+      rows.appendChild(tr);
+    }
+    table.hidden = false;
+  }
   function toggleWishlist(id) {
+    if (!state.user) return openBuyerLogin();
     if (state.wishlist.has(id)) state.wishlist.delete(id); else state.wishlist.add(id);
     saveWishlist(); renderWishlist(); renderProducts(); renderCounts();
     if (state.selectedProductId === id) renderProductDetails();
@@ -310,6 +439,7 @@
     await refreshCart();
   }
   async function addToCart(id) {
+    if (!state.user) return openBuyerLogin();
     const item = state.cart.find(i => i.productId === id);
     if (item && item.quantity >= 99) throw Error('Maximum quantity is 99.');
     await setQuantity(id, (item?.quantity || 0) + 1);
@@ -319,7 +449,9 @@
     if (!state.cart.length) box.appendChild(node('p', 'empty-state', 'Your cart is empty. Add something from the shop.'));
     for (const item of state.cart) {
       const row = node('div', 'list-item'), info = node('div'), actions = node('div', 'item-actions');
-      info.append(node('strong', '', item.name), node('p', 'muted', formatINR(item.price) + ' each'));
+      info.append(node('strong', '', item.name), node('p', 'muted',
+        formatINR(item.price) + ' each · ' + item.stock + ' available'));
+      if (item.quantity > item.stock) info.appendChild(node('p', 'stock-out', 'Quantity exceeds available stock.'));
       const minus = btn('−', () => setQuantity(item.productId, item.quantity - 1));
       minus.setAttribute('aria-label', 'Decrease ' + item.name);
       const plus = btn('+', () => setQuantity(item.productId, item.quantity + 1));
@@ -331,27 +463,141 @@
     const totals = state.summary;
     const summary = $('cartSummary'); summary.replaceChildren();
     if (!totals) return;
+    const shippingFee = totals.total >= 999 ? 0 : 59;
     for (const [label, amount] of [
       ['MRP (' + totals.itemCount + ' items)', totals.mrpTotal],
       ['Product discount', -totals.productDiscount],
       ['Subtotal', totals.subtotal],
       ['Coupon', -totals.couponDiscount],
-      ['Demo total', totals.total]
+      ['Delivery fee', shippingFee],
+      ['Amount at checkout', totals.total + shippingFee]
     ]) {
-      const line = node('div', 'summary-row' + (label === 'Demo total' ? ' total' : ''));
+      const line = node('div', 'summary-row' + (label === 'Amount at checkout' ? ' total' : ''));
       line.append(node('span', '', label), node('strong', '', formatINR(amount)));
       summary.appendChild(line);
     }
-    $('voucherHelp').textContent = totals.couponApplied ? 'SHOP50 applied successfully.' : 'SHOP50 gives ₹50 off (up to the subtotal).';
-    $('checkoutForm').querySelector('button').disabled = !state.cart.length;
+    $('voucherHelp').textContent = totals.couponApplied ?
+      'SHOP50 applied. Delivery is free on payable products of ₹999 or more.' :
+      'SHOP50 gives ₹50 off. Delivery: ₹59 or free for product total ₹999+.';
+    $('checkoutButton').disabled = !state.cart.length || state.cart.some(i => i.quantity > i.stock);
   }
-  async function demoCheckout(e) {
-    e.preventDefault();
+  async function refreshGatewayConfig() {
+    const selected = $('checkoutMethod');
+    const option = selected.querySelector('option[value="razorpay"]');
+    try {
+      const config = await api('/payments/config');
+      option.disabled = !config.enabled;
+      option.textContent = config.enabled ?
+        'UPI / scan QR with Razorpay (' + config.mode + ' mode)' :
+        'UPI / QR — merchant gateway not configured';
+      $('paymentGatewayNote').textContent = config.enabled ?
+        'Razorpay handles UPI Intent (mobile) and eligible desktop QR payments. The order is confirmed only after server-side captured-payment verification.' :
+        'Real UPI/QR payments are disabled until a verified merchant gateway is configured. Demo and COD simulation do not transfer money.';
+    } catch (error) {
+      option.disabled = true;
+      selected.value = 'demo';
+    }
+  }
+  function shippingAddress() {
+    return {
+      fullName: $('deliverName').value.trim(),
+      phone: $('deliverPhone').value.trim(),
+      addressLine1: $('deliverLine1').value.trim(),
+      addressLine2: $('deliverLine2').value.trim(),
+      city: $('deliverCity').value.trim(),
+      state: $('deliverState').value.trim(),
+      pincode: $('deliverPincode').value.trim()
+    };
+  }
+  function loadCheckoutScript() {
+    if (window.Razorpay) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.async = true;
+      script.onload = () => window.Razorpay ? resolve() : reject(Error('Payment checkout failed to load.'));
+      script.onerror = () => reject(Error('Payment provider is unavailable. Your order is pending payment.'));
+      document.head.appendChild(script);
+    });
+  }
+  async function payUsingGateway(gateway, shopOrderId) {
+    await loadCheckoutScript();
+    return new Promise(resolve => {
+      const checkout = new window.Razorpay({
+        key: gateway.keyId,
+        order_id: gateway.orderId,
+        amount: gateway.amount,
+        currency: gateway.currency,
+        name: 'ShopWithMe',
+        description: 'Online store purchase',
+        handler: async payment => {
+          try {
+            const verified = await api('/payments/verify', {
+              method: 'POST',
+              body: {
+                shopOrderId,
+                razorpay_order_id: payment.razorpay_order_id,
+                razorpay_payment_id: payment.razorpay_payment_id,
+                razorpay_signature: payment.razorpay_signature
+              }
+            });
+            if (!verified.verified) throw Error('The transaction is not confirmed.');
+            $('checkoutStatus').textContent = 'Captured payment verified. Your order is confirmed.';
+            state.checkoutToken = null;
+            await Promise.all([refreshCart(), refreshOrders()]);
+            openTab('orders');
+            resolve(true);
+          } catch (error) {
+            $('checkoutStatus').textContent = error.message + ' Check your payment status before trying again.';
+            resolve(false);
+          }
+        },
+        modal: { ondismiss: () => {
+          $('checkoutStatus').textContent = 'Payment window closed. Order is awaiting verified payment. Do not pay twice without checking Orders.';
+          resolve(false);
+        } }
+      });
+      checkout.on('payment.failed', () => {
+        $('checkoutStatus').textContent = 'Payment was not confirmed. Check your Orders and gateway payment status.';
+        resolve(false);
+      });
+      checkout.open();
+    });
+  }
+  async function placeCheckout(event) {
+    event.preventDefault();
     if (!state.cart.length) return;
-    await api('/cart/demo-checkout', { method: 'POST', body: { coupon: $('voucher').value.trim() } });
-    $('voucher').value = '';
-    await Promise.all([refreshCart(), refreshOrders()]);
-    openTab('orders');
+    const button = $('checkoutButton'), status = $('checkoutStatus');
+    button.disabled = true;
+    status.textContent = 'Checking stock and submitting order…';
+    if (!state.checkoutToken) state.checkoutToken = crypto.randomUUID();
+    try {
+      const result = await api('/cart/checkout', {
+        method: 'POST',
+        body: {
+          checkoutToken: state.checkoutToken,
+          address: shippingAddress(),
+          paymentMethod: $('checkoutMethod').value,
+          coupon: $('voucher').value.trim()
+        }
+      });
+      await Promise.all([refreshCart(), refreshOrders()]);
+      if (result.gateway) {
+        status.textContent = 'Order created. Complete payment through the secure Razorpay window.';
+        await payUsingGateway(result.gateway, result.order.id);
+        return;
+      }
+      state.checkoutToken = null;
+      $('voucher').value = '';
+      status.textContent = 'Demo order created. No real payment or courier booking has occurred.';
+      await refreshOrders();
+      openTab('orders');
+    } catch (error) {
+      status.textContent = error.message + ' If checkout was already submitted, check your Orders before retrying.';
+      await refreshCart().catch(() => {});
+    } finally {
+      button.disabled = !state.cart.length || state.cart.some(item => item.quantity > item.stock);
+    }
   }
   async function refreshOrders() {
     const data = await api('/orders');
@@ -360,77 +606,56 @@
   }
   function renderOrders() {
     const box = $('orderStatus'); box.replaceChildren();
-    box.appendChild(node('p', 'muted', 'Demo orders only. No real payment or shipment takes place.'));
-    if (!state.orders.length) box.appendChild(node('p', '', 'No demo orders yet.'));
+    box.appendChild(node('p', 'muted', 'ShopWithMe records payment and delivery stages. Shipping is staff-managed; courier pickup and delivery estimates are not automated.'));
+    if (!state.orders.length) box.appendChild(node('p', '', 'No orders placed yet.'));
     for (const order of state.orders) {
-      const row = node('div', 'list-item'), info = node('div');
-      info.append(node('strong', '', 'Demo order ' + order.id.slice(-6)), node('p', 'muted', order.items.length + ' products · ' + new Date(order.createdAt).toLocaleDateString()));
-      row.append(info, node('strong', '', formatINR(order.total))); box.appendChild(row);
+      const card = node('article', 'order-tracking-card');
+      const title = node('div', 'order-tracking-head');
+      title.append(node('strong', '', 'Order #' + order.id.slice(-8)), node('strong', '', formatINR(order.total)));
+      card.appendChild(title);
+      const payment = order.paymentStatus === 'paid' ? 'Paid — verified' :
+        order.paymentStatus === 'pending' && order.paymentMethod === 'razorpay' ? 'Awaiting verified online payment' :
+        order.paymentMethod === 'cod_demo' ? 'COD simulation' : 'Demo (no money charged)';
+      card.append(
+        node('p', 'muted', order.items.length + ' different products · ' + new Date(order.createdAt).toLocaleDateString('en-IN')),
+        node('p', '', 'Payment: ' + payment),
+        node('p', 'order-stage', 'Delivery stage: ' + String(order.status).replaceAll('_', ' '))
+      );
+      if (order.shippingAddress) {
+        card.appendChild(node('p', 'muted',
+          'Deliver to: ' + order.shippingAddress.fullName + ' · ' +
+          order.shippingAddress.city + ', ' + order.shippingAddress.state + ' ' + order.shippingAddress.pincode));
+      }
+      if (order.trackingNumber && order.courierName) {
+        card.appendChild(node('p', 'tracking-ref', 'Courier: ' + order.courierName + ' · Tracking: ' + order.trackingNumber));
+      } else {
+        card.appendChild(node('p', 'muted', 'Courier tracking not yet provided.'));
+      }
+      if (order.statusHistory?.length) {
+        const events = node('ol', 'delivery-timeline');
+        for (const event of order.statusHistory) {
+          const li = node('li', '',
+            String(event.status).replaceAll('_', ' ') + ' · ' +
+            new Date(event.at).toLocaleString('en-IN') + (event.note ? ' · ' + event.note : ''));
+          events.appendChild(li);
+        }
+        card.appendChild(events);
+      }
+      if (order.paymentMethod === 'razorpay' && order.paymentStatus === 'pending') {
+        const feedback = node('p', 'muted', 'Payment is still pending. Do not initiate a second unrelated order.');
+        const retry = btn('Continue UPI / scan QR payment', async () => {
+          retry.disabled = true;
+          try {
+            const details = await api('/orders/' + encodeURIComponent(order.id) + '/pay');
+            const paid = await payUsingGateway(details.gateway, details.shopOrderId);
+            if (!paid) feedback.textContent = 'Payment not confirmed. Check bank and order status before attempting again.';
+          } catch (error) { feedback.textContent = error.message; }
+          finally { retry.disabled = false; }
+        }, 'btn-primary');
+        card.append(retry, feedback);
+      }
+      box.appendChild(card);
     }
-  }
-  async function refreshAdmin() {
-    if (state.user.role !== 'admin') return;
-    const result = await api('/admin/stats');
-    const box = $('adminStats'); box.replaceChildren();
-    for (const [key, label] of [['users', 'Users'], ['products', 'Total products'], ['activeProducts', 'Active products'], ['demoOrders', 'Demo orders']]) {
-      const item = node('div', 'panel');
-      item.append(node('strong', 'stat-number', result[key]), node('p', 'muted', label)); box.appendChild(item);
-    }
-    renderAdminProducts();
-  }
-  function fillAdminForm(p) {
-    $('adminProductId').value = p.id;
-    $('newProductName').value = p.name;
-    $('newProductBrand').value = p.brand;
-    $('newProductCategory').value = p.category;
-    $('newProductImage').value = p.image;
-    $('newProductPrice').value = p.price;
-    $('newProductMrp').value = p.mrp;
-    $('newProductStock').value = p.stock;
-    $('newProductDescription').value = p.description || '';
-    $('productFormTitle').textContent = 'Edit product';
-    $('adminProductForm').scrollIntoView({ behavior: 'smooth' });
-  }
-  function resetAdminForm() {
-    $('adminProductForm').reset();
-    $('adminProductId').value = '';
-    $('productFormTitle').textContent = 'Create product';
-  }
-  function renderAdminProducts() {
-    const box = $('adminProducts'); box.replaceChildren();
-    if (!state.products.length) box.appendChild(node('p', 'empty-state', 'No products yet. Create your first item.'));
-    for (const p of state.products) {
-      const row = node('div', 'list-item'), info = node('div'), actions = node('div', 'item-actions');
-      info.append(node('strong', '', p.name), node('p', 'muted', formatINR(p.price) + ' · Stock ' + p.stock));
-      actions.append(btn('Edit', () => fillAdminForm(p)), btn('Deactivate', async () => {
-        if (!window.confirm('Deactivate ' + p.name + '?')) return;
-        await api('/products/' + p.id, { method: 'DELETE' });
-        await reloadProducts();
-      }));
-      row.append(info, actions); box.appendChild(row);
-    }
-  }
-  async function reloadProducts() {
-    showSkeleton(true);
-    try {
-      state.products = (await api('/products')).products;
-      renderProducts(); renderAdminProducts(); await refreshCart(); await refreshAdmin();
-      if (state.selectedProductId) renderProductDetails();
-    } finally { showSkeleton(false); }
-  }
-  async function saveProduct(e) {
-    e.preventDefault();
-    if (state.user.role !== 'admin') throw Error('Admin only.');
-    const body = {
-      name: $('newProductName').value.trim(), brand: $('newProductBrand').value.trim(),
-      category: $('newProductCategory').value, image: $('newProductImage').value,
-      description: $('newProductDescription').value.trim(),
-      price: Number($('newProductPrice').value), mrp: Number($('newProductMrp').value),
-      stock: Number($('newProductStock').value)
-    };
-    const id = $('adminProductId').value;
-    await api('/products' + (id ? '/' + id : ''), { method: id ? 'PUT' : 'POST', body });
-    resetAdminForm(); await reloadProducts();
   }
   function sendMessage(e) {
     e.preventDefault();
@@ -455,7 +680,7 @@
   $('headerSearch').addEventListener('input', () => {
     state.visibleLimit = PAGE_SIZE;
     $('searchBox').value = $('headerSearch').value;
-    if (state.user) openTab('home');
+    openTab('home');
     renderProducts();
   });
   document.querySelectorAll('[data-header-tab]').forEach(item =>
@@ -481,6 +706,7 @@
   });
   $('clearFilters').addEventListener('click', () => { resetCatalogFilters(); renderProducts(); });
   $('detailBack').addEventListener('click', () => openTab('home'));
+  $('priceHistoryRange').addEventListener('change', renderPriceHistory);
   $('detailAdd').addEventListener('click', () => {
     if (state.selectedProductId) addToCart(state.selectedProductId).catch(showError);
   });
@@ -488,15 +714,16 @@
     if (state.selectedProductId) toggleWishlist(state.selectedProductId);
   });
   $('voucher').addEventListener('input', () => refreshCart().catch(showError));
-  $('checkoutForm').addEventListener('submit', e => demoCheckout(e).catch(showError));
-  $('adminProductForm').addEventListener('submit', e => saveProduct(e).catch(showError));
-  $('cancelProductEdit').addEventListener('click', resetAdminForm);
+  $('checkoutForm').addEventListener('submit', placeCheckout);
   $('chatForm').addEventListener('submit', sendMessage);
   $('darkToggle').addEventListener('click', darkToggle);
+  $('headerAccountButton').addEventListener('click', () => state.user ? openTab('profile') : openBuyerLogin());
+  $('loginClose').addEventListener('click', closeBuyerLogin);
+  $('login').addEventListener('click', event => { if (event.target === $('login')) closeBuyerLogin(); });
   document.querySelectorAll('.nav-button[data-tab]').forEach(n => n.addEventListener('click', () => openTab(n.dataset.tab)));
   $('mobileMoreToggle').addEventListener('click', toggleMobileMore);
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') closeMobileMore();
+    if (event.key === 'Escape') { closeMobileMore(); closeBuyerLogin(); }
   });
   document.addEventListener('click', event => {
     if (!$('navBar').contains(event.target)) closeMobileMore();
@@ -510,8 +737,9 @@
     try {
       state.csrf = (await api('/auth/csrf')).csrfToken;
       const data = await api('/auth/me');
-      if (data.user) { state.user = data.user; signedIn(); await refreshAll(); }
-      else signedOut();
+      if (data.user?.role === 'admin') { window.location.assign('/admin'); return; }
+      if (data.user?.role === 'buyer') { state.user = data.user; signedIn(); await refreshAll(); }
+      else { signedOut(); await refreshPublicCatalog(); }
     } catch (err) { $('authError').textContent = 'Cannot reach server. ' + err.message; }
   })();
 })();

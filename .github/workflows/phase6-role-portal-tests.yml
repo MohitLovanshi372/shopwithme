@@ -1,0 +1,29 @@
+name: Phase 6 buyer and admin separation tests
+on:
+  push:
+    branches:
+      - phase6-separate-buyer-admin-portals
+  pull_request:
+    branches:
+      - main
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7.0
+        ports:
+          - 27017:27017
+    env:
+      NODE_ENV: test
+      SESSION_SECRET: test-session-secret-for-ci-only-2026-123456
+      MONGODB_URI: mongodb://127.0.0.1:27017/shopwithme_phase6_roles_ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run regression, API and catalog tests
+        run: npm test

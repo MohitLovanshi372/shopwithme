@@ -7,8 +7,8 @@ const items = require('../data/demo-products');
 const { CATEGORY_LABELS, CATEGORY_ICONS, filterAndSort } = require('../catalog');
 const { seedProducts } = require('../scripts/seed-products');
 
-test('124 illustrated demo product entries with complete fields and no duplicates', () => {
-  assert.equal(items.length, 124);
+test('244 illustrated demo product entries with complete fields and no duplicates', () => {
+  assert.equal(items.length, 244);
   const signatures = new Set();
   for (const p of items) {
     assert.ok(productInput(p), 'API validation rejects ' + p.name);
@@ -33,9 +33,9 @@ test('every category is represented and has a display label and icon', () => {
 
 test('all expanded categories work with search, price and stock filters', () => {
   const mobile = filterAndSort(items, { category: 'mobiles' });
-  assert.equal(mobile.length, 10);
+  assert.equal(mobile.length, 18);
   assert.ok(mobile.some(p => p.stock === 0));
-  assert.equal(filterAndSort(items, { category: 'mobiles', inStockOnly: true }).length, 9);
+  assert.equal(filterAndSort(items, { category: 'mobiles', inStockOnly: true }).length, mobile.filter(p => p.stock > 0).length);
   assert.ok(filterAndSort(items, { query: 'python' }).some(p => p.category === 'books'));
   assert.ok(filterAndSort(items, { category: 'gaming', sortBy: 'priceAsc' }).length >= 5);
   assert.ok(filterAndSort(items, { priceRange: 'under500' }).every(p => p.price <= 499));
@@ -55,8 +55,8 @@ test('bulk seed is repeatable and preserves edits to existing rows', { skip: !pr
     await connection.dropDatabase();
     const TestProduct = connection.model('SeedProduct', Product.schema);
     const first = await seedProducts(TestProduct);
-    assert.equal(first.inserted, 124);
-    assert.equal(await TestProduct.countDocuments(), 124);
+    assert.equal(first.inserted, 244);
+    assert.equal(await TestProduct.countDocuments(), 244);
     const second = await seedProducts(TestProduct);
     assert.equal(second.inserted, 0);
     const original = items[0];
@@ -64,7 +64,7 @@ test('bulk seed is repeatable and preserves edits to existing rows', { skip: !pr
     await seedProducts(TestProduct);
     const preserved = await TestProduct.findOne({ name: original.name, brand: original.brand }).lean();
     assert.equal(preserved.price, 1123, 'Seed overwrote an existing edit');
-    assert.equal(await TestProduct.countDocuments(), 124);
+    assert.equal(await TestProduct.countDocuments(), 244);
   } finally {
     await connection.dropDatabase();
     await connection.close();
@@ -85,7 +85,7 @@ test('catalog markup and code expose pagination, category and placeholder contro
 
 
 test('40 newly appended products expand all 15 categories without disturbing earlier listings', () => {
-  const newItems = items.slice(84);
+  const newItems = items.slice(84, 124);
   assert.equal(newItems.length, 40);
   assert.equal(items[83].name, 'Reusable Shopping Tote');
   const expected = {
@@ -102,4 +102,22 @@ test('40 newly appended products expand all 15 categories without disturbing ear
   assert.deepEqual(actual, expected);
   assert.ok(filterAndSort(items, { query: 'Travel Light Ultrabook' }).some(p => p.category === 'laptops'));
   assert.ok(filterAndSort(items, { category: 'beauty', sortBy: 'priceAsc' }).length >= 8);
+});
+
+test('120 additional products extend catalog to 244 with 8 new items in each of 15 categories', () => {
+  const added = items.slice(124);
+  assert.equal(added.length, 120);
+  assert.equal(items[123].name, 'Reusable Writing Notebook Set');
+  const counts = {};
+  for (const p of added) {
+    counts[p.category] = (counts[p.category] || 0) + 1;
+    assert.equal(p.image, '');
+    assert.ok(productInput(p));
+    assert.ok(p.stock >= 0);
+  }
+  const allCategories = Object.keys(CATEGORY_LABELS).filter(k => k !== 'all');
+  assert.equal(allCategories.length, 15);
+  for (const c of allCategories) assert.equal(counts[c], 8, c);
+  assert.equal(filterAndSort(items, { category: 'mobiles' }).length, 18);
+  assert.ok(added.some(p => p.stock === 0), 'Out-of-stock behavior can be tested');
 });

@@ -1,4 +1,142 @@
-# ShopWithMe — 124 Demo Products (Phase 5)
+# ShopWithMe Phase 9 — Admin Photo Upload & Real Product Data
+
+This feature branch extends the Phase 8 premium 2D buyer storefront, separate admin console, 244 demo products, inventory-aware checkout and price graph. **No real supplier inventory is inferred from public product listings.**
+
+## Upload product photos (Admin only)
+
+1. Start with configured MongoDB and session settings, sign in at `/admin`.
+2. Select **Products & Stock** → **Add product** or **Edit**.
+3. Pick JPEG, PNG or WebP (up to 3 MB), click **Upload & use image**.
+4. The backend validates image bytes (not just file extension), rejects oversized/corrupt files, rotates/resizes safely to at most 900×900 and stores an optimized, opaque-name WebP image. The product form shows a preview.
+5. Save the product. The image appears on buyer product cards and on its detail screen.
+6. Buyer/customer accounts cannot upload or import images. Uploaded file URLs use a restricted `/uploads/p-<32hex>.webp` form; arbitrary paths and uploaded scripts cannot be served.
+
+**Permissions:** Only upload photographs that the seller owns or is authorized to use. Do not copy images from other e-commerce sites without the owner's permission.
+
+**Storage limitation:** Photos are kept under `uploads/`, or the directory in `PRODUCT_IMAGE_DIR`. This directory is gitignored. Production deployment needs durable shared storage, backups, retention policies and preferably S3/Cloudinary or equivalent; ephemeral hosting may lose image files on redeploy. Previously uploaded files are not automatically garbage-collected when unused.
+
+## Import a real grocery product with its packaging photo (Admin only)
+
+1. In admin Products & Stock, find **Import a grocery item using its barcode**.
+2. Enter an 8–14 digit barcode (documentation example: `3017620422003`) and click **Find product**.
+3. ShopWithMe performs a **server-side lookup** against the Open Food Facts product API. A preview displays name, brand, package description, original source link and an approved source photo.
+4. Admin must enter **their own selling price, MRP and actual verified stock**. Public databases do not supply your shop's inventory, sale price or permission to sell.
+5. Click **Import product into my catalog**. Server fetches the image only from `images.openfoodfacts.org` (no arbitrary URLs), validates it, stores it locally as WebP, and records the product in MongoDB with its barcode and source attribution.
+6. The buyer detail page shows the source link and the image license. Duplicate barcodes are blocked.
+
+**Licensing:** Open Food Facts data has ODbL/DbCL terms; contributed photographs use CC BY-SA. Attribute Open Food Facts contributors, respect share-alike and database reuse obligations, and independently review trademarks and permission for commercial product imagery. See https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/ . The integration uses a supported legacy API v2 read endpoint for barcode lookup; the source recommends v3 for newer integrations. Set an identifying `OPENFOODFACTS_USER_AGENT` containing your own contact details in deployment; respect API rate limits.
+
+**Scope:** This imports **grocery products by barcode**, not Amazon/Flipkart listings, prices or vendor stock. It requires Open Food Facts to have a photo and valid product name/brand. It may not find every barcode. Additional supplier catalog integrations need legitimate vendor authorization or licensed feeds.
+
+## Validation and deployment
+
+- `npm install` installs `multer` and `sharp` (Node.js 20+).
+- `npm test` requires a **disposable test MongoDB** with `NODE_ENV=test`; CI workflow runs with a MongoDB service.
+- Tests cover valid and invalid uploads, CSRF and admin role enforcement, safe image paths, media processing and source import (mocked remote API), attribution and duplicates.
+- Do not treat this feature branch as deployed or live until merged, database setup completed and real browser tests performed.
+
+---
+
+## Phase 8 foundation: premium e-commerce prototype
+
+**Branch:** `phase8-expanded-store-checkout-delivery` (based on Phase 6/7). This branch extends the separate buyer/admin site and the day-wise price graph.
+
+## New catalog: 244 sample products
+- Preserves the existing 124 listings and adds **120 new demo listings**: 8 in each of 15 categories.
+- Each item has an illustrative price, MRP, category, description and stock. Only the original 6 photographic listings have actual local photos; the other products use category illustration placeholders.
+- Product API now returns up to 400 active listings instead of silently truncating at 200.
+- Run `npm run seed` with configured MongoDB to insert missing products. This command uses upserts and **does not overwrite existing admin edits**.
+- No manufacturer affiliation, verified product availability or live market prices are implied.
+
+## Buyer checkout and stock
+- Buyers can browse without login, but cart/order/checkout requires buyer login.
+- New checkout form validates delivery name, phone, address, city, state and **6-digit Indian PIN**.
+- Delivery quote: ₹59 below ₹999 after coupon; free for ₹999+ payable product subtotal. No courier serviceability or estimated arrival is promised.
+- Checkout totals are calculated **from database prices**, not supplied amounts.
+- Stock is checked and decremented with MongoDB conditional updates before order creation, preventing a single item being oversold by racing requests.
+- Checkout requests carry a unique token; retrying the same token reuses the stored order rather than charging/ordering twice.
+- Orders store item snapshots, buyer address, payment state, delivery stage and stage change history.
+- **Prototype caveat:** Multi-item stock reservation uses compensating writes; production needs MongoDB replica-set transactions, durable reservation expiration/cancellation, reconciliation and operational monitoring before accepting money. Abandoned pending gateway orders can still hold stock; do not deploy this for live sales without fixing this limitation.
+
+## UPI / QR gateway
+- `GET /api/payments/config` reports whether Razorpay Checkout is configured.
+- Optional credentials `RAZORPAY_KEY_ID` + `RAZORPAY_KEY_SECRET` (server-side). **Never commit secrets.** Begin with test-mode credentials and complete legitimate merchant onboarding before considering live mode.
+- Only a verified merchant should configure live credentials. Live keys are **disabled by default** unless `ENABLE_LIVE_PAYMENTS=true` is explicitly set.
+- Server creates a Razorpay order; buyer opens official Razorpay Standard Checkout with UPI Intent on supported mobile devices or eligible desktop QR scanning.
+- Server validates checkout HMAC signature **and** independently fetches payment status from Razorpay, requiring `captured`, the expected order id, INR currency and exact amount.
+- Signed `payment.captured` webhook at `/api/payments/webhook` uses raw-body HMAC `RAZORPAY_WEBHOOK_SECRET`, with idempotent updates. Configure this webhook in the Razorpay dashboard.
+- No fake QR, no manually entered UPI collect ID, no accepting screenshots as payment proof. UPI Collect is deprecated.
+- When unconfigured, online checkout is disabled; **Demo** and **COD simulation** do not collect money or create real shipments.
+
+## Orders / delivery
+- Buyer order page shows placed / awaiting payment / packed / shipped / delivered stages, order amount, destination city/PIN and courier reference if provided.
+- Admin sees buyer orders and can advance **Placed → Packed → Shipped → Delivered**. For `shipped` the admin must supply an **actual** courier name and tracking/AWB reference. Online orders cannot dispatch before captured payment verification.
+- **No courier is automatically booked**. Live shipping / courier tracking sync requires separate Shiprocket or carrier integration, a legitimate courier account and further testing. Manually marked `delivered` reflects staff input, not carrier-confirmed delivery.
+
+## Run / test
+1. Configure `.env` with MongoDB connection, strong session secret and your own administrator credentials, following `.env.example`.
+2. `npm install`; `npm run seed`; `npm run create-admin`; `npm run dev` for env loading, or `npm start` when environment variables already exist.
+3. Buyer: `http://localhost:3000/`; admin: `http://localhost:3000/admin`.
+4. `npm test` in a **disposable** MongoDB database with `NODE_ENV=test`; tests drop their test database.
+5. Review security, payment refunds, returns, taxes/GST, shipping serviceability, privacy policies, admin audit logs, accessible mobile UI and production merchant verification before a genuine launch.
+
+---
+
+## Earlier Phase 7: Day-wise Price History
+
+This branch adds a buyer-visible price-history graph to the separated buyer/admin experience from Phase 6. It does not modify `main` and is intended to be reviewed as a PR against Phase 6.
+
+## How it works
+
+- Every newly created admin product records its initial selling price and creation timestamp.
+- When an admin **actually changes the selling price**, the server atomically records the previous price, new price and timestamp in the Product MongoDB document.
+- Changes to stock, MRP, description and other fields **without a selling-price change** do not create history entries.
+- The history is bounded to the most recent 180 entries per product. There is no claim of having old market prices.
+- The read-only endpoint `GET /api/products/:id/price-history` returns the product's recorded events (up to 180), current price and `Asia/Kolkata` timezone. Inactive or non-existent products return 404.
+- Buyers and guests can see the graph in the product details page. The graph has 7-, 30- and 90-day views, prices plotted by day in IST and a timestamped table of raises and drops.
+- Days between real recorded events carry forward the last recorded price. **Days before the first event never receive fabricated history**.
+- For previously seeded sample products, the graph remains empty until the first recorded admin price update. Seed data are illustrative, not verified live price feeds.
+
+## Test and local setup
+
+1. Configure MongoDB and a strong `SESSION_SECRET` from `.env.example` (and admin setup separately).
+2. Run `npm install` and `npm test` with `NODE_ENV=test` and a disposable `MONGODB_URI`; CI handles this with a MongoDB service.
+3. Run `npm run seed` to populate products in your configured database, then `npm start` / `npm run dev`.
+4. Create/edit a product in `/admin`, modify its selling price, and open the same product details from `/`. The graph shows only recorded updates and their day-wise changes.
+
+## Limitations
+
+This is ShopWithMe's own recorded listing-price history, **not** real Amazon/Flipkart price tracking. No past data is invented, no scheduled external product scraping occurs, and chart values are only as reliable as the administrator's recorded price edits. This is still a demo shop with no real payment/shipping integration.
+
+---
+## Phase 6 buyer and admin foundation
+
+This branch fixes mixed buyer/admin UI by separating the two role-based interfaces. It extends the existing 124-product demo and protects privileged APIs on the server.
+
+## Buyer website — `/`
+
+Visitors can browse the homepage, 15 product categories, search/filter/sort, 124 sample listings and product details **without logging in**. Clicking wishlist/cart/order/account actions prompts buyer login or signup. Buyer registration always creates the `buyer` role. Signed-in buyers can add to their MongoDB-backed cart, manage wishlist on the current device, place **demo-only** orders, see their own demo orders and access sample support.
+
+## Administrator website — `/admin`
+
+The admin has a **separate HTML page, CSS, JavaScript and navigation**. Only pre-provisioned administrator accounts can access the dashboard data. Admin features include live MongoDB counts, product creation/editing/deactivation, category inventory search, and **read-only** views of the latest 50 demo orders and 50 registered accounts. Admin accounts cannot call buyer-only cart or order-history endpoints. Buyer accounts cannot call admin APIs.
+
+**Never select Admin during buyer signup:** that option is deliberately unavailable. Provision an admin using `.env` with `ADMIN_EMAIL`, `ADMIN_PASSWORD` and MongoDB connection, then `npm run create-admin`. Remove bootstrap credentials from `.env` after setup. Do not commit credentials or use demo passwords.
+
+## Running locally
+
+1. Install Node.js 20+ and MongoDB and configure `.env` using `.env.example` (`MONGODB_URI`, strong `SESSION_SECRET`).
+2. Run `npm install`, `npm run seed`, then `npm start` (or `npm run dev` to load `.env`).
+3. Open `http://localhost:3000/` to browse as guest or buyer; open `http://localhost:3000/admin` for the admin login.
+
+Buyer/admin are separated in the UI **and** API. Admin page source and styles are public static assets; all privileged data is delivered only after a role-checked API request. No real payments, shipping, order fulfillment or production-grade inventory reservation are provided. A real browser/device visual pass and accessibility audit are still required.
+
+## GitHub
+
+Phase 6 development branch: `phase6-separate-buyer-admin-portals`; base: `main`. PR should remain a draft until CI and UI review are complete.
+
+---
+## Phase 5 catalog foundation
 
 This branch adds **40 new sample products** to the previous catalog of 84, for **124 example listings across 15 categories**, preserving the original six photographed listings and all prior sample entries.
 

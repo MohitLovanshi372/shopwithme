@@ -4,11 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#5b36da">
-  <meta name="description" content="ShopWithMe — responsive shopping storefront with account-based carts, wishlists, product discovery and an admin preview.">
-  <title>ShopWithMe | Shopping Demo</title>
+  <meta name="description" content="ShopWithMe — browse products across categories, discover savings, save wishlists and place demo orders with your buyer account.">
+  <title>ShopWithMe | Browse, Discover & Shop</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="shop-utils.js"></script>
   <script defer src="catalog.js"></script>
+  <script defer src="price-history.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -21,14 +22,16 @@
         <button type="button" class="header-action" data-header-tab="wishlist" aria-label="Open wishlist">♡ <span>Wishlist</span></button>
         <button type="button" class="header-action" data-header-tab="cart" aria-label="Open cart">🛒 <span>Cart</span></button>
       </div>
+      <button id="headerAccountButton" class="header-account-button" type="button" aria-label="Sign in to buyer account">👤 Sign in</button>
       <button id="darkToggle" class="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">🌙</button>
     </header>
 
-    <section id="login" class="login-panel">
+    <section id="login" class="login-panel" role="dialog" aria-modal="true" aria-labelledby="loginTitle" hidden>
   <div class="login-card">
-    <p class="eyebrow">ShopWithMe</p>
-    <h1>Welcome to your shopping account.</h1>
-    <p class="muted">Sign in or create a buyer account. Your cart is stored with your account in MongoDB.</p>
+    <button id="loginClose" type="button" class="login-close" aria-label="Close buyer sign-in">✕</button>
+    <p class="eyebrow">BUYER ACCOUNT</p>
+    <h1 id="loginTitle">Sign in to shop</h1>
+    <p class="muted">Browse products without signing in. Create a buyer account to save your cart, wishlist and demo orders.</p>
     <form id="authForm">
       <label for="authMode">Choose an action</label>
       <select id="authMode"><option value="login">Sign in</option><option value="register">Create account</option></select>
@@ -50,12 +53,10 @@
         <button class="nav-button" data-tab="orders" type="button">📦 <span>Orders</span></button>
         <button class="nav-button" data-tab="chat" type="button">💬 <span>Support</span></button>
         <button class="nav-button" data-tab="profile" type="button">👤 <span>Profile</span></button>
-        <button class="nav-button" data-tab="admin" type="button" id="adminNav" hidden>⚙️ <span>Admin</span></button>
         <button class="nav-button mobile-more-toggle" id="mobileMoreToggle" type="button" aria-expanded="false" aria-controls="mobileMoreMenu" aria-label="More navigation options">☰ <span>More</span></button>
         <div class="mobile-more-menu" id="mobileMoreMenu" hidden>
           <button class="nav-button" data-tab="chat" type="button">💬 <span>Support</span></button>
           <button class="nav-button" data-tab="profile" type="button">👤 <span>Profile</span></button>
-          <button class="nav-button" data-tab="admin" type="button" id="adminMoreNav" hidden>⚙️ <span>Admin dashboard</span></button>
         </div>
       </nav>
       <main class="pages">
@@ -126,6 +127,7 @@
               <p class="muted" id="detailBrand">Brand</p>
               <div class="detail-prices"><strong id="detailPrice"></strong><span id="detailMrp" class="mrp"></span><span id="detailDiscount" class="discount-pill"></span></div>
               <p id="detailStock" class="detail-stock"></p>
+              <p id="detailSourceCredit" class="product-photo-credit" hidden>Product information: <a id="detailSourceLink" target="_blank" rel="noopener noreferrer">Open Food Facts</a><span id="detailSourceLicense"></span></p>
               <div class="detail-description"><h2>Product overview</h2><p id="detailDescription"></p></div>
               <div class="detail-actions">
                 <button class="btn-primary" id="detailAdd" type="button">Add to cart</button>
@@ -134,6 +136,35 @@
               <div class="detail-assurance">✓ Secure account session <span>·</span> Demo checkout only — no real payment or delivery</div>
             </div>
           </div>
+          <section class="price-history-panel" aria-labelledby="priceHistoryHeading">
+            <div class="price-history-header">
+              <div>
+                <p class="eyebrow">BUY SMARTER</p>
+                <h2 id="priceHistoryHeading">Day-wise price history</h2>
+                <p class="muted">See when this product's selling price increased or decreased. Dates shown in IST.</p>
+              </div>
+              <div class="history-range-control">
+                <label for="priceHistoryRange">Period</label>
+                <select id="priceHistoryRange">
+                  <option value="7">Last 7 days</option>
+                  <option value="30" selected>Last 30 days</option>
+                  <option value="90">Last 90 days</option>
+                </select>
+              </div>
+            </div>
+            <p id="priceHistoryStatus" class="price-history-status" role="status" aria-live="polite">Open a product to view its price history.</p>
+            <div id="priceHistoryChart" class="price-history-chart" aria-label="Daily product price graph" hidden></div>
+            <div id="priceHistoryTable" class="price-history-events" hidden>
+              <h3>When did the price change?</h3>
+              <div class="price-history-table-scroll">
+                <table>
+                  <thead><tr><th>Date (IST)</th><th>Old price</th><th>New price</th><th>Difference</th></tr></thead>
+                  <tbody id="priceHistoryChanges"></tbody>
+                </table>
+              </div>
+            </div>
+            <p class="price-history-footnote">History is recorded from actual ShopWithMe admin updates. Older prices are not available for previously seeded products. This is a demo marketplace.</p>
+          </section>
           <div class="section-heading"><div><p class="eyebrow">DISCOVER MORE</p><h2>Related products</h2></div></div>
           <div id="relatedProducts" class="product-grid" aria-label="Related products"></div>
         </section>
@@ -154,17 +185,37 @@
               <label for="voucher">Coupon</label>
               <input id="voucher" maxlength="20" placeholder="Try SHOP50">
               <p id="voucherHelp" class="helper">SHOP50 gives ₹50 off your demo cart.</p>
-              <h3>Demo checkout</h3>
-              <p class="helper">Real payment, shipping and inventory reservation are not implemented. This saves a demo-only order.</p>
-              <form id="checkoutForm">
-                <button type="submit" class="btn-primary">Place demo order</button>
+              <div class="checkout-heading"><h3><icon aria-hidden="true">📦</icon> Delivery & secure checkout</h3><p class="muted">Prices and stock are confirmed again by our server before checkout.</p></div>
+              <form id="checkoutForm" class="checkout-form">
+                <fieldset>
+                  <legend>Delivery address</legend>
+                  <div class="checkout-address-grid">
+                    <div><label for="deliverName">Full name</label><input id="deliverName" name="fullName" autocomplete="shipping name" maxlength="80" minlength="2" required></div>
+                    <div><label for="deliverPhone">Mobile number</label><input id="deliverPhone" name="phone" inputmode="numeric" autocomplete="shipping tel-national" pattern="[6-9][0-9]{9}" maxlength="10" required></div>
+                    <div class="checkout-wide"><label for="deliverLine1">House number, street, area</label><input id="deliverLine1" name="addressLine1" autocomplete="shipping address-line1" maxlength="180" minlength="8" required></div>
+                    <div class="checkout-wide"><label for="deliverLine2">Landmark / apartment (optional)</label><input id="deliverLine2" name="addressLine2" autocomplete="shipping address-line2" maxlength="160"></div>
+                    <div><label for="deliverCity">City</label><input id="deliverCity" name="city" autocomplete="shipping address-level2" maxlength="80" required></div>
+                    <div><label for="deliverState">State</label><input id="deliverState" name="state" autocomplete="shipping address-level1" maxlength="80" required></div>
+                    <div><label for="deliverPincode">6-digit PIN code</label><input id="deliverPincode" name="pincode" inputmode="numeric" autocomplete="shipping postal-code" maxlength="6" pattern="[1-9][0-9]{5}" required></div>
+                  </div>
+                </fieldset>
+                <label for="checkoutMethod">Payment option</label>
+                <select id="checkoutMethod" required>
+                  <option value="demo">Demo checkout — no money charged</option>
+                  <option value="cod_demo">Cash on delivery — simulation only</option>
+                  <option value="razorpay" disabled>UPI / QR — merchant gateway not configured</option>
+                </select>
+                <p id="paymentGatewayNote" class="helper">UPI Intent on mobile and QR scanning on desktop are provided by the payment gateway after merchant configuration. Never treat a screenshot as proof of payment.</p>
+                <p class="helper">Delivery tracking is updated manually by the admin after a real courier booking. Live courier pickup and guaranteed delivery estimates are not enabled.</p>
+                <p id="checkoutStatus" role="status" aria-live="polite"></p>
+                <button type="submit" id="checkoutButton" class="btn-primary">Confirm checkout</button>
               </form>
             </div>
           </div>
         </section>
 
-        <section id="orders" class="tab" aria-label="Demo orders">
-          <div class="section-heading"><h2>Demo orders</h2></div>
+        <section id="orders" class="tab" aria-label="Order and delivery tracking">
+          <div class="section-heading"><h2>My orders & delivery tracking</h2></div>
           <div id="orderStatus" class="panel" aria-live="polite">No demo orders yet.</div>
           <div id="feedbackBox" class="panel" hidden>
             <h3>Rate this demo</h3>
@@ -197,28 +248,6 @@
           <div class="panel"><h3>Developer team</h3><p>Mohit Lovanshi · Mayank Soni</p></div>
         </section>
       
-        <section id="admin" class="tab" aria-label="Admin dashboard">
-          <div class="section-heading"><h2>Admin dashboard</h2></div>
-          <p class="muted">Only administrator accounts can manage products. Changes are saved in MongoDB.</p>
-          <div id="adminStats" class="stats-grid"></div>
-          <div class="panel">
-            <h3 id="productFormTitle">Create product</h3>
-            <form id="adminProductForm" class="seller-fields">
-              <input id="adminProductId" type="hidden">
-              <div><label for="newProductName">Product name</label><input id="newProductName" maxlength="80" minlength="2" required></div>
-              <div><label for="newProductBrand">Brand</label><input id="newProductBrand" maxlength="60" required></div>
-              <div><label for="newProductCategory">Category</label><select id="newProductCategory"><option value="watch">Watch</option><option value="accessories">Accessories</option><option value="fashion">Fashion</option><option value="electronics">Electronics</option><option value="other">Other</option></select></div>
-              <div><label for="newProductImage">Image</label><select id="newProductImage"><option value="">No image</option><option value="Screenshot_2025_1128_194841.png">Watch</option><option value="Screenshot_2025_1128_195235.png">Earbuds</option><option value="19784636_1200_A.jpg">Fashion</option><option value="download.jpeg">Keyboard</option><option value="Screenshot_2025_1128_200458.png">Mobile cover</option><option value="Screenshot_2025_1128_201134.png">Laptop</option></select></div>
-              <div><label for="newProductPrice">Price ₹</label><input id="newProductPrice" type="number" min="1" max="10000000" step="1" required></div>
-              <div><label for="newProductMrp">MRP ₹</label><input id="newProductMrp" type="number" min="1" max="10000000" step="1" required></div>
-              <div><label for="newProductStock">Available stock</label><input id="newProductStock" type="number" min="0" max="100000" step="1" required></div>
-              <div><label for="newProductDescription">Description</label><textarea id="newProductDescription" maxlength="500" rows="2"></textarea></div>
-              <button class="btn-primary" type="submit">Save product</button>
-              <button id="cancelProductEdit" type="button">Cancel edit</button>
-            </form>
-          </div>
-          <div class="panel"><h3>Active inventory</h3><div id="adminProducts" class="stack"></div></div>
-        </section>
       </main>
       <footer class="site-footer"><span>🛍️ <strong>ShopWithMe</strong> — designed for every screen</span><span>Demo storefront · No real payments or shipping</span></footer>
     </div>
