@@ -48,10 +48,8 @@
     const points = [];
     let cursor = 0;
     let knownPrice = null;
-    for (let day = firstRecordedDay; day < begin; day = shiftDay(day, 1)) {
-      while (cursor < events.length && dayKey(events[cursor].date) <= day) {
-        knownPrice = events[cursor++].price;
-      }
+    while (cursor < events.length && dayKey(events[cursor].date) < begin) {
+      knownPrice = events[cursor++].price;
     }
     for (let day = begin; day <= today; day = shiftDay(day, 1)) {
       while (cursor < events.length && dayKey(events[cursor].date) <= day) {
