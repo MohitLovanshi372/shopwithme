@@ -1,6 +1,13 @@
 const mongoose = require('mongoose');
 const { CATEGORY_LABELS } = require('../catalog');
 const allowedCategories = Object.keys(CATEGORY_LABELS).filter(c => c !== 'all');
+// Embedded, bounded audit trail. Recorded only on genuine price updates.
+const priceChangeSchema = new mongoose.Schema({
+  previousPrice: { type: Number, default: null, min: 1, max: 10000000 },
+  price: { type: Number, required: true, min: 1, max: 10000000 },
+  priceHistory: { type: [priceChangeSchema], default: [] },
+  changedAt: { type: Date, required: true }
+}, { _id: false });
 const schema = new mongoose.Schema({
   name: { type: String, required: true, trim: true, maxlength: 80 },
   brand: { type: String, required: true, trim: true, maxlength: 60 },
