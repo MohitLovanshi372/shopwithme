@@ -4,7 +4,7 @@
   const { formatINR } = window.ShopUtils;
   const { filterAndSort, discountPercent, CATEGORY_LABELS, CATEGORY_ICONS } = window.ShopCatalog;
   const PAGE_SIZE = 16;
-  const tabs = new Set(['home', 'productDetails', 'wishlist', 'cart', 'orders', 'chat', 'profile', 'admin']);
+  const tabs = new Set(['home', 'productDetails', 'wishlist', 'cart', 'orders', 'chat', 'profile']);
   const state = { user: null, csrf: '', products: [], cart: [], summary: null, orders: [], wishlist: new Set(), category: 'all', selectedProductId: null, visibleLimit: PAGE_SIZE, filteredCount: 0 };
 
   function node(tag, className = '', text) {
@@ -42,28 +42,45 @@
   function saveWishlist() {
     try { localStorage.setItem(wishlistKey(), JSON.stringify([...state.wishlist])); } catch (_) { /* private browsing */ }
   }
-  function signedIn() {
+  function openBuyerLogin() {
+    if (state.user) return openTab('profile');
+    $('login').hidden = false;
+    $('authError').textContent = '';
+    $('email').focus();
+  }
+  function closeBuyerLogin() {
     $('login').hidden = true;
+    $('authError').textContent = '';
+  }
+  function signedIn() {
+    if (state.user?.role !== 'buyer') {
+      window.location.assign('/admin');
+      return;
+    }
+    closeBuyerLogin();
     $('workspace').hidden = false;
-    $('adminNav').hidden = state.user.role !== 'admin';
-    $('adminMoreNav').hidden = state.user.role !== 'admin';
     $('headerTools').hidden = false;
+    $('headerAccountButton').textContent = '👤 My account';
+    $('headerAccountButton').setAttribute('aria-label', 'Open buyer profile');
     $('profileName').textContent = 'Name: ' + state.user.name;
-    $('profileRole').textContent = 'Role: ' + state.user.role + ' · ' + state.user.email;
+    $('profileRole').textContent = 'Buyer · ' + state.user.email;
     loadWishlist();
     renderCounts();
     openTab('home');
   }
   function signedOut() {
-    state.user = null; state.products = []; state.cart = []; state.orders = []; state.wishlist.clear();
-    $('workspace').hidden = true;
-    $('headerTools').hidden = true;
+    state.user = null; state.cart = []; state.orders = []; state.summary = null; state.wishlist.clear();
+    $('workspace').hidden = false;
+    $('headerTools').hidden = false;
+    $('headerAccountButton').textContent = '👤 Sign in';
+    $('headerAccountButton').setAttribute('aria-label', 'Sign in to buyer account');
     state.selectedProductId = null;
     resetCatalogFilters();
     closeMobileMore();
-    $('login').hidden = false;
-    $('authError').textContent = '';
+    closeBuyerLogin();
     $('password').value = '';
+    renderCounts();
+    openTab('home');
   }
   function authMode() {
     const register = $('authMode').value === 'register';
@@ -83,6 +100,7 @@
       const result = await api('/auth/' + (mode === 'register' ? 'register' : 'login'), { method: 'POST', body });
       state.user = result.user; state.csrf = result.csrfToken;
       $('password').value = '';
+      if (state.user.role !== 'buyer') { window.location.assign('/admin'); return; }
       signedIn();
       await refreshAll();
     } catch (err) { $('authError').textContent = err.message; }
@@ -93,6 +111,7 @@
     signedOut();
     const r = await api('/auth/csrf');
     state.csrf = r.csrfToken;
+    await refreshPublicCatalog();
   }
   async function refreshAll() {
     showSkeleton(true);
@@ -104,7 +123,14 @@
       await Promise.all([refreshCart(), refreshOrders()]);
       renderProducts();
       renderWishlist();
-      if (state.user.role === 'admin') await refreshAdmin();
+      // Buyer portal never fetches administrator data.
+    } finally { showSkeleton(false); }
+  }
+  async function refreshPublicCatalog() {
+    showSkeleton(true);
+    try {
+      state.products = (await api('/products')).products || [];
+      renderProducts();
     } finally { showSkeleton(false); }
   }
   function closeMobileMore() {
@@ -117,7 +143,8 @@
     $('mobileMoreToggle').setAttribute('aria-expanded', String(willOpen));
   }
   function openTab(id) {
-    if (!state.user || !tabs.has(id) || (id === 'admin' && state.user.role !== 'admin')) return;
+    if (!tabs.has(id)) return;
+    if (!state.user && !['home', 'productDetails'].includes(id)) return openBuyerLogin();
     document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab.id === id));
     document.querySelectorAll('.nav-button').forEach(link => {
       const selected = link.dataset.tab === (id === 'productDetails' ? 'home' : id);
@@ -125,11 +152,10 @@
       if (selected) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
     });
     closeMobileMore();
-    $('mobileMoreToggle').classList.toggle('active', ['chat', 'profile', 'admin'].includes(id));
+    $('mobileMoreToggle').classList.toggle('active', ['chat', 'profile'].includes(id));
     if (id === 'cart') renderCart();
     if (id === 'orders') renderOrders();
     if (id === 'wishlist') renderWishlist();
-    if (id === 'admin') refreshAdmin().catch(showError);
     window.scrollTo(0, 0);
   }
   function renderCounts() {
@@ -168,19 +194,12 @@
   function setupCategoryControls() {
     const box = $('categoryFilters');
     box.replaceChildren();
-    const adminSelect = $('newProductCategory');
-    adminSelect.replaceChildren();
     for (const [id, label] of Object.entries(CATEGORY_LABELS)) {
       const chip = node('button', 'category-chip' + (id === 'all' ? ' active' : ''), (CATEGORY_ICONS[id] || '✦') + ' ' + (id === 'all' ? 'All' : label));
       chip.type = 'button';
       chip.dataset.category = id;
       chip.setAttribute('aria-pressed', String(id === 'all'));
       box.appendChild(chip);
-      if (id !== 'all') {
-        const option = node('option', '', label);
-        option.value = id;
-        adminSelect.appendChild(option);
-      }
     }
   }
   function makePlaceholder(category) {
@@ -250,7 +269,7 @@
   }
   function renderProductDetails() {
     const p = state.products.find(item => item.id === state.selectedProductId);
-    if (!p) { if (state.user) openTab('home'); return; }
+    if (!p) { openTab('home'); return; }
     $('detailBreadcrumbName').textContent = p.name;
     $('detailCategory').textContent = CATEGORY_LABELS[p.category] || 'COLLECTION';
     $('detailTitle').textContent = p.name;
@@ -278,6 +297,7 @@
     suggestions.slice(0, 4).forEach(item => related.appendChild(makeProductCard(item)));
   }
   function toggleWishlist(id) {
+    if (!state.user) return openBuyerLogin();
     if (state.wishlist.has(id)) state.wishlist.delete(id); else state.wishlist.add(id);
     saveWishlist(); renderWishlist(); renderProducts(); renderCounts();
     if (state.selectedProductId === id) renderProductDetails();
@@ -310,6 +330,7 @@
     await refreshCart();
   }
   async function addToCart(id) {
+    if (!state.user) return openBuyerLogin();
     const item = state.cart.find(i => i.productId === id);
     if (item && item.quantity >= 99) throw Error('Maximum quantity is 99.');
     await setQuantity(id, (item?.quantity || 0) + 1);
@@ -368,70 +389,6 @@
       row.append(info, node('strong', '', formatINR(order.total))); box.appendChild(row);
     }
   }
-  async function refreshAdmin() {
-    if (state.user.role !== 'admin') return;
-    const result = await api('/admin/stats');
-    const box = $('adminStats'); box.replaceChildren();
-    for (const [key, label] of [['users', 'Users'], ['products', 'Total products'], ['activeProducts', 'Active products'], ['demoOrders', 'Demo orders']]) {
-      const item = node('div', 'panel');
-      item.append(node('strong', 'stat-number', result[key]), node('p', 'muted', label)); box.appendChild(item);
-    }
-    renderAdminProducts();
-  }
-  function fillAdminForm(p) {
-    $('adminProductId').value = p.id;
-    $('newProductName').value = p.name;
-    $('newProductBrand').value = p.brand;
-    $('newProductCategory').value = p.category;
-    $('newProductImage').value = p.image;
-    $('newProductPrice').value = p.price;
-    $('newProductMrp').value = p.mrp;
-    $('newProductStock').value = p.stock;
-    $('newProductDescription').value = p.description || '';
-    $('productFormTitle').textContent = 'Edit product';
-    $('adminProductForm').scrollIntoView({ behavior: 'smooth' });
-  }
-  function resetAdminForm() {
-    $('adminProductForm').reset();
-    $('adminProductId').value = '';
-    $('productFormTitle').textContent = 'Create product';
-  }
-  function renderAdminProducts() {
-    const box = $('adminProducts'); box.replaceChildren();
-    if (!state.products.length) box.appendChild(node('p', 'empty-state', 'No products yet. Create your first item.'));
-    for (const p of state.products) {
-      const row = node('div', 'list-item'), info = node('div'), actions = node('div', 'item-actions');
-      info.append(node('strong', '', p.name), node('p', 'muted', formatINR(p.price) + ' · Stock ' + p.stock));
-      actions.append(btn('Edit', () => fillAdminForm(p)), btn('Deactivate', async () => {
-        if (!window.confirm('Deactivate ' + p.name + '?')) return;
-        await api('/products/' + p.id, { method: 'DELETE' });
-        await reloadProducts();
-      }));
-      row.append(info, actions); box.appendChild(row);
-    }
-  }
-  async function reloadProducts() {
-    showSkeleton(true);
-    try {
-      state.products = (await api('/products')).products;
-      renderProducts(); renderAdminProducts(); await refreshCart(); await refreshAdmin();
-      if (state.selectedProductId) renderProductDetails();
-    } finally { showSkeleton(false); }
-  }
-  async function saveProduct(e) {
-    e.preventDefault();
-    if (state.user.role !== 'admin') throw Error('Admin only.');
-    const body = {
-      name: $('newProductName').value.trim(), brand: $('newProductBrand').value.trim(),
-      category: $('newProductCategory').value, image: $('newProductImage').value,
-      description: $('newProductDescription').value.trim(),
-      price: Number($('newProductPrice').value), mrp: Number($('newProductMrp').value),
-      stock: Number($('newProductStock').value)
-    };
-    const id = $('adminProductId').value;
-    await api('/products' + (id ? '/' + id : ''), { method: id ? 'PUT' : 'POST', body });
-    resetAdminForm(); await reloadProducts();
-  }
   function sendMessage(e) {
     e.preventDefault();
     const input = $('msg'), message = input.value.trim();
@@ -455,7 +412,7 @@
   $('headerSearch').addEventListener('input', () => {
     state.visibleLimit = PAGE_SIZE;
     $('searchBox').value = $('headerSearch').value;
-    if (state.user) openTab('home');
+    openTab('home');
     renderProducts();
   });
   document.querySelectorAll('[data-header-tab]').forEach(item =>
@@ -489,14 +446,15 @@
   });
   $('voucher').addEventListener('input', () => refreshCart().catch(showError));
   $('checkoutForm').addEventListener('submit', e => demoCheckout(e).catch(showError));
-  $('adminProductForm').addEventListener('submit', e => saveProduct(e).catch(showError));
-  $('cancelProductEdit').addEventListener('click', resetAdminForm);
   $('chatForm').addEventListener('submit', sendMessage);
   $('darkToggle').addEventListener('click', darkToggle);
+  $('headerAccountButton').addEventListener('click', () => state.user ? openTab('profile') : openBuyerLogin());
+  $('loginClose').addEventListener('click', closeBuyerLogin);
+  $('login').addEventListener('click', event => { if (event.target === $('login')) closeBuyerLogin(); });
   document.querySelectorAll('.nav-button[data-tab]').forEach(n => n.addEventListener('click', () => openTab(n.dataset.tab)));
   $('mobileMoreToggle').addEventListener('click', toggleMobileMore);
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') closeMobileMore();
+    if (event.key === 'Escape') { closeMobileMore(); closeBuyerLogin(); }
   });
   document.addEventListener('click', event => {
     if (!$('navBar').contains(event.target)) closeMobileMore();
@@ -510,8 +468,9 @@
     try {
       state.csrf = (await api('/auth/csrf')).csrfToken;
       const data = await api('/auth/me');
-      if (data.user) { state.user = data.user; signedIn(); await refreshAll(); }
-      else signedOut();
+      if (data.user?.role === 'admin') { window.location.assign('/admin'); return; }
+      if (data.user?.role === 'buyer') { state.user = data.user; signedIn(); await refreshAll(); }
+      else { signedOut(); await refreshPublicCatalog(); }
     } catch (err) { $('authError').textContent = 'Cannot reach server. ' + err.message; }
   })();
 })();
