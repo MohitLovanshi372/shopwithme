@@ -1,4 +1,49 @@
-# ShopWithMe — Day-Wise Price History (Phase 7)
+# ShopWithMe — Phase 8 Premium E-commerce Prototype
+
+**Branch:** `phase8-expanded-store-checkout-delivery` (based on Phase 6/7). This branch extends the separate buyer/admin site and the day-wise price graph.
+
+## New catalog: 244 sample products
+- Preserves the existing 124 listings and adds **120 new demo listings**: 8 in each of 15 categories.
+- Each item has an illustrative price, MRP, category, description and stock. Only the original 6 photographic listings have actual local photos; the other products use category illustration placeholders.
+- Product API now returns up to 400 active listings instead of silently truncating at 200.
+- Run `npm run seed` with configured MongoDB to insert missing products. This command uses upserts and **does not overwrite existing admin edits**.
+- No manufacturer affiliation, verified product availability or live market prices are implied.
+
+## Buyer checkout and stock
+- Buyers can browse without login, but cart/order/checkout requires buyer login.
+- New checkout form validates delivery name, phone, address, city, state and **6-digit Indian PIN**.
+- Delivery quote: ₹59 below ₹999 after coupon; free for ₹999+ payable product subtotal. No courier serviceability or estimated arrival is promised.
+- Checkout totals are calculated **from database prices**, not supplied amounts.
+- Stock is checked and decremented with MongoDB conditional updates before order creation, preventing a single item being oversold by racing requests.
+- Checkout requests carry a unique token; retrying the same token reuses the stored order rather than charging/ordering twice.
+- Orders store item snapshots, buyer address, payment state, delivery stage and stage change history.
+- **Prototype caveat:** Multi-item stock reservation uses compensating writes; production needs MongoDB replica-set transactions, durable reservation expiration/cancellation, reconciliation and operational monitoring before accepting money. Abandoned pending gateway orders can still hold stock; do not deploy this for live sales without fixing this limitation.
+
+## UPI / QR gateway
+- `GET /api/payments/config` reports whether Razorpay Checkout is configured.
+- Optional credentials `RAZORPAY_KEY_ID` + `RAZORPAY_KEY_SECRET` (server-side). **Never commit secrets.** Begin with test-mode credentials and complete legitimate merchant onboarding before considering live mode.
+- Only a verified merchant should configure live credentials. Live keys are **disabled by default** unless `ENABLE_LIVE_PAYMENTS=true` is explicitly set.
+- Server creates a Razorpay order; buyer opens official Razorpay Standard Checkout with UPI Intent on supported mobile devices or eligible desktop QR scanning.
+- Server validates checkout HMAC signature **and** independently fetches payment status from Razorpay, requiring `captured`, the expected order id, INR currency and exact amount.
+- Signed `payment.captured` webhook at `/api/payments/webhook` uses raw-body HMAC `RAZORPAY_WEBHOOK_SECRET`, with idempotent updates. Configure this webhook in the Razorpay dashboard.
+- No fake QR, no manually entered UPI collect ID, no accepting screenshots as payment proof. UPI Collect is deprecated.
+- When unconfigured, online checkout is disabled; **Demo** and **COD simulation** do not collect money or create real shipments.
+
+## Orders / delivery
+- Buyer order page shows placed / awaiting payment / packed / shipped / delivered stages, order amount, destination city/PIN and courier reference if provided.
+- Admin sees buyer orders and can advance **Placed → Packed → Shipped → Delivered**. For `shipped` the admin must supply an **actual** courier name and tracking/AWB reference. Online orders cannot dispatch before captured payment verification.
+- **No courier is automatically booked**. Live shipping / courier tracking sync requires separate Shiprocket or carrier integration, a legitimate courier account and further testing. Manually marked `delivered` reflects staff input, not carrier-confirmed delivery.
+
+## Run / test
+1. Configure `.env` with MongoDB connection, strong session secret and your own administrator credentials, following `.env.example`.
+2. `npm install`; `npm run seed`; `npm run create-admin`; `npm run dev` for env loading, or `npm start` when environment variables already exist.
+3. Buyer: `http://localhost:3000/`; admin: `http://localhost:3000/admin`.
+4. `npm test` in a **disposable** MongoDB database with `NODE_ENV=test`; tests drop their test database.
+5. Review security, payment refunds, returns, taxes/GST, shipping serviceability, privacy policies, admin audit logs, accessible mobile UI and production merchant verification before a genuine launch.
+
+---
+
+## Earlier Phase 7: Day-wise Price History
 
 This branch adds a buyer-visible price-history graph to the separated buyer/admin experience from Phase 6. It does not modify `main` and is intended to be reviewed as a PR against Phase 6.
 
