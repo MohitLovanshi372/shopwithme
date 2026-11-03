@@ -23,12 +23,18 @@ function createApp() {
   app.use(helmet({
     contentSecurityPolicy: {
       directives: {
-        defaultSrc: ["'self'"], scriptSrc: ["'self'"], styleSrc: ["'self'"],
-        imgSrc: ["'self'", 'data:'], objectSrc: ["'none'"], baseUri: ["'self'"],
-        formAction: ["'self'"], frameAncestors: ["'none'"]
+        defaultSrc: ["'self'"], scriptSrc: ["'self'", 'https://checkout.razorpay.com'], styleSrc: ["'self'"],
+        imgSrc: ["'self'", 'data:', 'https://*.razorpay.com'],
+        connectSrc: ["'self'", 'https://api.razorpay.com', 'https://checkout.razorpay.com'],
+        frameSrc: ['https://api.razorpay.com', 'https://checkout.razorpay.com'],
+        objectSrc: ["'none'"], baseUri: ["'self'"],
+        formAction: ["'self'", 'https://api.razorpay.com'], frameAncestors: ["'none'"]
       }
     }
   }));
+  // Razorpay signs raw webhook bytes. Never parse JSON or demand session CSRF first.
+  app.post('/api/payments/webhook', express.raw({ type: 'application/json', limit: '64kb' }),
+    require('./routes/payments').webhook);
   app.use(express.json({ limit: '20kb' }));
   app.use(session({
     name: 'shopwithme.sid',
@@ -49,6 +55,7 @@ function createApp() {
   app.use('/api/cart', require('./routes/cart'));
   app.use('/api/orders', require('./routes/orders'));
   app.use('/api/admin', require('./routes/admin'));
+  app.use('/api/payments', require('./routes/payments').router);
   app.get(['/','/index.html'], (_req, res) => res.sendFile(path.join(__dirname, 'index.html')));
   // The public admin login shell contains no privileged data; every admin API is role-protected.
   app.get(['/admin', '/admin/'], (_req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
