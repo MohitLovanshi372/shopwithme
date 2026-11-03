@@ -109,11 +109,49 @@
     cell(tr, '#' + order.id.slice(-8));
     const who = cell(tr, order.buyerName || 'Buyer');
     who.append(node('span', 'subline', order.buyerEmail || ''));
+    if (!recent && order.shippingAddress) {
+      who.append(node('span', 'subline', order.shippingAddress.city + ' · ' + order.shippingAddress.pincode));
+    }
     cell(tr, order.itemCount ?? 0);
     cell(tr, money(order.total));
     const status = cell(tr, '');
-    status.appendChild(node('span', 'status-demo', 'Demo only'));
-    if (!recent) cell(tr, new Date(order.createdAt).toLocaleDateString('en-IN'));
+    status.appendChild(node('span', 'status-demo', String(order.status || 'placed').replaceAll('_', ' ')));
+    if (!recent) {
+      status.append(node('span', 'subline', 'Payment: ' + (order.paymentStatus || 'demo')));
+      if (order.trackingNumber) status.append(node('span', 'subline',
+        (order.courierName || 'Courier') + ' · ' + order.trackingNumber));
+      cell(tr, new Date(order.createdAt).toLocaleDateString('en-IN'));
+      const actions = cell(tr, '');
+      const next = { placed: 'packed', packed: 'shipped', shipped: 'delivered' }[order.status];
+      if (next && order.shippingAddress && (order.paymentMethod !== 'razorpay' || order.paymentStatus === 'paid')) {
+        const button = node('button', '', 'Mark ' + next);
+        button.type = 'button';
+        button.setAttribute('aria-label', 'Mark order ' + order.id.slice(-8) + ' as ' + next);
+        button.addEventListener('click', async () => {
+          let courierName = '', trackingNumber = '';
+          if (next === 'shipped') {
+            courierName = window.prompt('Enter the actual courier name (not a demo carrier):') || '';
+            if (!courierName) return;
+            trackingNumber = window.prompt('Enter the actual courier tracking reference / AWB:') || '';
+            if (!trackingNumber) return;
+          }
+          if (!window.confirm('Confirm ' + next + ' for order #' + order.id.slice(-8) + '?')) return;
+          button.disabled = true;
+          try {
+            await api('/admin/orders/' + encodeURIComponent(order.id) + '/fulfillment', {
+              method: 'PUT', body: { status: next, courierName, trackingNumber }
+            });
+            await loadDashboard();
+            showMessage('Order updated to ' + next + '.');
+          } catch (error) { renderError(error); }
+          finally { button.disabled = false; }
+        });
+        actions.appendChild(button);
+      } else {
+        actions.appendChild(node('span', 'muted small',
+          order.paymentMethod === 'razorpay' && order.paymentStatus !== 'paid' ? 'Awaiting payment' : '—'));
+      }
+    }
     return tr;
   }
   function renderOrders() {
@@ -123,7 +161,7 @@
       if (!list.length) {
         const tr = node('tr');
         const td = cell(tr, 'No demo orders recorded yet.', 'empty-row');
-        td.colSpan = id === 'recentOrders' ? 5 : 6;
+        td.colSpan = id === 'recentOrders' ? 5 : 7;
         body.appendChild(tr);
       } else list.forEach(order => body.appendChild(orderRow(order, id === 'recentOrders')));
     }
