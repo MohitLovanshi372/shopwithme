@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#5b36da">
-  <meta name="description" content="ShopWithMe — responsive shopping storefront with account-based carts, wishlists, product discovery and an admin preview.">
-  <title>ShopWithMe | Shopping Demo</title>
+  <meta name="description" content="ShopWithMe — browse products across categories, discover savings, save wishlists and place demo orders with your buyer account.">
+  <title>ShopWithMe | Browse, Discover & Shop</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="shop-utils.js"></script>
   <script defer src="catalog.js"></script>
@@ -21,14 +21,16 @@
         <button type="button" class="header-action" data-header-tab="wishlist" aria-label="Open wishlist">♡ <span>Wishlist</span></button>
         <button type="button" class="header-action" data-header-tab="cart" aria-label="Open cart">🛒 <span>Cart</span></button>
       </div>
+      <button id="headerAccountButton" class="header-account-button" type="button" aria-label="Sign in to buyer account">👤 Sign in</button>
       <button id="darkToggle" class="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">🌙</button>
     </header>
 
-    <section id="login" class="login-panel">
+    <section id="login" class="login-panel" role="dialog" aria-modal="true" aria-labelledby="loginTitle" hidden>
   <div class="login-card">
-    <p class="eyebrow">ShopWithMe</p>
-    <h1>Welcome to your shopping account.</h1>
-    <p class="muted">Sign in or create a buyer account. Your cart is stored with your account in MongoDB.</p>
+    <button id="loginClose" type="button" class="login-close" aria-label="Close buyer sign-in">✕</button>
+    <p class="eyebrow">BUYER ACCOUNT</p>
+    <h1 id="loginTitle">Sign in to shop</h1>
+    <p class="muted">Browse products without signing in. Create a buyer account to save your cart, wishlist and demo orders.</p>
     <form id="authForm">
       <label for="authMode">Choose an action</label>
       <select id="authMode"><option value="login">Sign in</option><option value="register">Create account</option></select>
@@ -50,12 +52,10 @@
         <button class="nav-button" data-tab="orders" type="button">📦 <span>Orders</span></button>
         <button class="nav-button" data-tab="chat" type="button">💬 <span>Support</span></button>
         <button class="nav-button" data-tab="profile" type="button">👤 <span>Profile</span></button>
-        <button class="nav-button" data-tab="admin" type="button" id="adminNav" hidden>⚙️ <span>Admin</span></button>
         <button class="nav-button mobile-more-toggle" id="mobileMoreToggle" type="button" aria-expanded="false" aria-controls="mobileMoreMenu" aria-label="More navigation options">☰ <span>More</span></button>
         <div class="mobile-more-menu" id="mobileMoreMenu" hidden>
           <button class="nav-button" data-tab="chat" type="button">💬 <span>Support</span></button>
           <button class="nav-button" data-tab="profile" type="button">👤 <span>Profile</span></button>
-          <button class="nav-button" data-tab="admin" type="button" id="adminMoreNav" hidden>⚙️ <span>Admin dashboard</span></button>
         </div>
       </nav>
       <main class="pages">
@@ -197,28 +197,6 @@
           <div class="panel"><h3>Developer team</h3><p>Mohit Lovanshi · Mayank Soni</p></div>
         </section>
       
-        <section id="admin" class="tab" aria-label="Admin dashboard">
-          <div class="section-heading"><h2>Admin dashboard</h2></div>
-          <p class="muted">Only administrator accounts can manage products. Changes are saved in MongoDB.</p>
-          <div id="adminStats" class="stats-grid"></div>
-          <div class="panel">
-            <h3 id="productFormTitle">Create product</h3>
-            <form id="adminProductForm" class="seller-fields">
-              <input id="adminProductId" type="hidden">
-              <div><label for="newProductName">Product name</label><input id="newProductName" maxlength="80" minlength="2" required></div>
-              <div><label for="newProductBrand">Brand</label><input id="newProductBrand" maxlength="60" required></div>
-              <div><label for="newProductCategory">Category</label><select id="newProductCategory"><option value="watch">Watch</option><option value="accessories">Accessories</option><option value="fashion">Fashion</option><option value="electronics">Electronics</option><option value="other">Other</option></select></div>
-              <div><label for="newProductImage">Image</label><select id="newProductImage"><option value="">No image</option><option value="Screenshot_2025_1128_194841.png">Watch</option><option value="Screenshot_2025_1128_195235.png">Earbuds</option><option value="19784636_1200_A.jpg">Fashion</option><option value="download.jpeg">Keyboard</option><option value="Screenshot_2025_1128_200458.png">Mobile cover</option><option value="Screenshot_2025_1128_201134.png">Laptop</option></select></div>
-              <div><label for="newProductPrice">Price ₹</label><input id="newProductPrice" type="number" min="1" max="10000000" step="1" required></div>
-              <div><label for="newProductMrp">MRP ₹</label><input id="newProductMrp" type="number" min="1" max="10000000" step="1" required></div>
-              <div><label for="newProductStock">Available stock</label><input id="newProductStock" type="number" min="0" max="100000" step="1" required></div>
-              <div><label for="newProductDescription">Description</label><textarea id="newProductDescription" maxlength="500" rows="2"></textarea></div>
-              <button class="btn-primary" type="submit">Save product</button>
-              <button id="cancelProductEdit" type="button">Cancel edit</button>
-            </form>
-          </div>
-          <div class="panel"><h3>Active inventory</h3><div id="adminProducts" class="stack"></div></div>
-        </section>
       </main>
       <footer class="site-footer"><span>🛍️ <strong>ShopWithMe</strong> — designed for every screen</span><span>Demo storefront · No real payments or shipping</span></footer>
     </div>
