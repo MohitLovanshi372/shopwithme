@@ -164,7 +164,13 @@ router.post('/checkout', async (req, res, next) => {
       await restoreStock(reserved);
       if (error?.code === 11000) {
         const existing = await Order.findOne({ user: req.currentUser.id, checkoutToken: token });
-        if (existing) return res.json({ order: buyerOrderView(existing), demo: existing.paymentMethod !== 'razorpay' });
+        if (existing) return res.json({
+          order: buyerOrderView(existing), demo: existing.paymentMethod !== 'razorpay',
+          ...(existing.paymentMethod === 'razorpay' && paymentConfig() ? {
+            gateway: { keyId: paymentConfig().keyId, orderId: existing.gatewayOrderId,
+              amount: existing.total * 100, currency: 'INR' }
+          } : {})
+        });
       }
       throw error;
     }
