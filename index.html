@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="style.css">
   <script defer src="shop-utils.js"></script>
   <script defer src="catalog.js"></script>
+  <script defer src="price-history.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -134,6 +135,35 @@
               <div class="detail-assurance">✓ Secure account session <span>·</span> Demo checkout only — no real payment or delivery</div>
             </div>
           </div>
+          <section class="price-history-panel" aria-labelledby="priceHistoryHeading">
+            <div class="price-history-header">
+              <div>
+                <p class="eyebrow">BUY SMARTER</p>
+                <h2 id="priceHistoryHeading">Day-wise price history</h2>
+                <p class="muted">See when this product's selling price increased or decreased. Dates shown in IST.</p>
+              </div>
+              <div class="history-range-control">
+                <label for="priceHistoryRange">Period</label>
+                <select id="priceHistoryRange">
+                  <option value="7">Last 7 days</option>
+                  <option value="30" selected>Last 30 days</option>
+                  <option value="90">Last 90 days</option>
+                </select>
+              </div>
+            </div>
+            <p id="priceHistoryStatus" class="price-history-status" role="status" aria-live="polite">Open a product to view its price history.</p>
+            <div id="priceHistoryChart" class="price-history-chart" aria-label="Daily product price graph" hidden></div>
+            <div id="priceHistoryTable" class="price-history-events" hidden>
+              <h3>When did the price change?</h3>
+              <div class="price-history-table-scroll">
+                <table>
+                  <thead><tr><th>Date (IST)</th><th>Old price</th><th>New price</th><th>Difference</th></tr></thead>
+                  <tbody id="priceHistoryChanges"></tbody>
+                </table>
+              </div>
+            </div>
+            <p class="price-history-footnote">History is recorded from actual ShopWithMe admin updates. Older prices are not available for previously seeded products. This is a demo marketplace.</p>
+          </section>
           <div class="section-heading"><div><p class="eyebrow">DISCOVER MORE</p><h2>Related products</h2></div></div>
           <div id="relatedProducts" class="product-grid" aria-label="Related products"></div>
         </section>
