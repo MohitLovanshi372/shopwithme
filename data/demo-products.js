@@ -840,6 +840,406 @@ const products = [
     "stock": 41,
     "image": "",
     "description": "Lightweight tote bag for carrying everyday items."
+  },
+  {
+    "name": "Aero Compact 5G Phone",
+    "brand": "SWM Mobile",
+    "category": "mobiles",
+    "price": 10999,
+    "mrp": 13999,
+    "stock": 15,
+    "image": "",
+    "description": "Compact 5G phone concept for everyday communication."
+  },
+  {
+    "name": "Orbit Max 256GB Phone",
+    "brand": "SWM Mobile",
+    "category": "mobiles",
+    "price": 23999,
+    "mrp": 28999,
+    "stock": 8,
+    "image": "",
+    "description": "Sample smartphone listing with spacious built-in storage."
+  },
+  {
+    "name": "City View Smartphone",
+    "brand": "SWM Mobile",
+    "category": "mobiles",
+    "price": 14999,
+    "mrp": 17999,
+    "stock": 21,
+    "image": "",
+    "description": "Modern smartphone concept with a bright everyday display."
+  },
+  {
+    "name": "Campus 14 Notebook",
+    "brand": "SWM Computing",
+    "category": "laptops",
+    "price": 37999,
+    "mrp": 45999,
+    "stock": 12,
+    "image": "",
+    "description": "Portable notebook concept for students and remote learning."
+  },
+  {
+    "name": "Developer 16 Laptop",
+    "brand": "SWM Computing",
+    "category": "laptops",
+    "price": 72999,
+    "mrp": 86999,
+    "stock": 6,
+    "image": "",
+    "description": "Workstation-style laptop sample for coding and multitasking."
+  },
+  {
+    "name": "Travel Light Ultrabook",
+    "brand": "SWM Computing",
+    "category": "laptops",
+    "price": 55999,
+    "mrp": 66999,
+    "stock": 9,
+    "image": "",
+    "description": "Slim lightweight notebook concept for everyday portability."
+  },
+  {
+    "name": "Portable SSD 512GB",
+    "brand": "SWM Tech",
+    "category": "electronics",
+    "price": 3299,
+    "mrp": 4499,
+    "stock": 17,
+    "image": "",
+    "description": "External solid-state storage accessory for compatible computers."
+  },
+  {
+    "name": "Noise-Isolating Headphones",
+    "brand": "SWM Tech",
+    "category": "electronics",
+    "price": 2199,
+    "mrp": 2999,
+    "stock": 18,
+    "image": "",
+    "description": "Over-ear listening headphones for personal entertainment."
+  },
+  {
+    "name": "Smart Desk Plug",
+    "brand": "SWM Tech",
+    "category": "electronics",
+    "price": 999,
+    "mrp": 1499,
+    "stock": 25,
+    "image": "",
+    "description": "Sample connected power accessory for compatible home setups."
+  },
+  {
+    "name": "Oversized Cotton Tee",
+    "brand": "SWM Studio",
+    "category": "fashion",
+    "price": 799,
+    "mrp": 1199,
+    "stock": 35,
+    "image": "",
+    "description": "Relaxed cotton t-shirt for casual daily wear."
+  },
+  {
+    "name": "Casual Linen Trousers",
+    "brand": "SWM Studio",
+    "category": "fashion",
+    "price": 1699,
+    "mrp": 2299,
+    "stock": 21,
+    "image": "",
+    "description": "Comfortable linen-look trousers for everyday outfits."
+  },
+  {
+    "name": "Denim Layer Jacket",
+    "brand": "SWM Studio",
+    "category": "fashion",
+    "price": 2499,
+    "mrp": 3499,
+    "stock": 13,
+    "image": "",
+    "description": "Classic denim-style jacket for casual layering."
+  },
+  {
+    "name": "Lightweight Slip-On Sandals",
+    "brand": "SWM Steps",
+    "category": "footwear",
+    "price": 849,
+    "mrp": 1299,
+    "stock": 26,
+    "image": "",
+    "description": "Convenient casual sandals for daily errands."
+  },
+  {
+    "name": "Urban Canvas Trainers",
+    "brand": "SWM Steps",
+    "category": "footwear",
+    "price": 1599,
+    "mrp": 2199,
+    "stock": 24,
+    "image": "",
+    "description": "Versatile low-profile trainers for everyday use."
+  },
+  {
+    "name": "Cushioned Sports Socks Pack",
+    "brand": "SWM Steps",
+    "category": "footwear",
+    "price": 399,
+    "mrp": 649,
+    "stock": 48,
+    "image": "",
+    "description": "Pack of soft socks designed for everyday footwear comfort."
+  },
+  {
+    "name": "Retro Digital Wristwatch",
+    "brand": "SWM Time",
+    "category": "watch",
+    "price": 1199,
+    "mrp": 1699,
+    "stock": 18,
+    "image": "",
+    "description": "Digital wristwatch with a vintage-inspired look."
+  },
+  {
+    "name": "Classic Leather Strap Watch",
+    "brand": "SWM Time",
+    "category": "watch",
+    "price": 2199,
+    "mrp": 2999,
+    "stock": 14,
+    "image": "",
+    "description": "Analog watch concept with classic strap styling."
+  },
+  {
+    "name": "Fitness Activity Watch",
+    "brand": "SWM Time",
+    "category": "watch",
+    "price": 2699,
+    "mrp": 3599,
+    "stock": 11,
+    "image": "",
+    "description": "Sporty wristwatch concept for everyday activity viewing."
+  },
+  {
+    "name": "Braided USB-C Cable",
+    "brand": "SWM Gear",
+    "category": "accessories",
+    "price": 329,
+    "mrp": 499,
+    "stock": 44,
+    "image": "",
+    "description": "Braided charging cable for compatible USB-C devices."
+  },
+  {
+    "name": "Travel Tech Organizer Pouch",
+    "brand": "SWM Gear",
+    "category": "accessories",
+    "price": 899,
+    "mrp": 1399,
+    "stock": 29,
+    "image": "",
+    "description": "Compact zipped pouch for storing everyday tech accessories."
+  },
+  {
+    "name": "Laptop Cooling Stand",
+    "brand": "SWM Gear",
+    "category": "accessories",
+    "price": 1199,
+    "mrp": 1799,
+    "stock": 19,
+    "image": "",
+    "description": "Elevated laptop stand designed for desk organization."
+  },
+  {
+    "name": "Stainless Lunch Box Set",
+    "brand": "SWM Living",
+    "category": "home",
+    "price": 1099,
+    "mrp": 1599,
+    "stock": 22,
+    "image": "",
+    "description": "Reusable lunch containers for daily meal packing."
+  },
+  {
+    "name": "Cozy Throw Blanket",
+    "brand": "SWM Living",
+    "category": "home",
+    "price": 1499,
+    "mrp": 2099,
+    "stock": 16,
+    "image": "",
+    "description": "Soft decorative blanket for living spaces."
+  },
+  {
+    "name": "Minimal Table Plant Pot",
+    "brand": "SWM Living",
+    "category": "home",
+    "price": 499,
+    "mrp": 799,
+    "stock": 31,
+    "image": "",
+    "description": "Modern tabletop planter for home decor."
+  },
+  {
+    "name": "Aloe Moisture Gel",
+    "brand": "SWM Care",
+    "category": "beauty",
+    "price": 349,
+    "mrp": 549,
+    "stock": 33,
+    "image": "",
+    "description": "Lightweight cosmetic gel for everyday skincare routines."
+  },
+  {
+    "name": "Daily Hair Conditioner",
+    "brand": "SWM Care",
+    "category": "beauty",
+    "price": 399,
+    "mrp": 599,
+    "stock": 27,
+    "image": "",
+    "description": "Hair care conditioner for regular grooming."
+  },
+  {
+    "name": "Gentle Face Moisturizer",
+    "brand": "SWM Care",
+    "category": "beauty",
+    "price": 449,
+    "mrp": 699,
+    "stock": 30,
+    "image": "",
+    "description": "Basic facial moisturizer for a daily skincare routine."
+  },
+  {
+    "name": "Data Structures Practice Guide",
+    "brand": "SWM Reads",
+    "category": "books",
+    "price": 649,
+    "mrp": 949,
+    "stock": 24,
+    "image": "",
+    "description": "Beginner-friendly practice material for data structures."
+  },
+  {
+    "name": "Modern CSS Handbook",
+    "brand": "SWM Reads",
+    "category": "books",
+    "price": 599,
+    "mrp": 899,
+    "stock": 22,
+    "image": "",
+    "description": "Reference guide covering responsive layout and web styling."
+  },
+  {
+    "name": "Creative Sketching Journal",
+    "brand": "SWM Reads",
+    "category": "books",
+    "price": 379,
+    "mrp": 599,
+    "stock": 38,
+    "image": "",
+    "description": "Blank journal pages for sketches and creative ideas."
+  },
+  {
+    "name": "Wooden Shape Puzzle",
+    "brand": "SWM Play",
+    "category": "toys",
+    "price": 649,
+    "mrp": 949,
+    "stock": 29,
+    "image": "",
+    "description": "Shape matching puzzle set for recreational play."
+  },
+  {
+    "name": "Memory Matching Cards",
+    "brand": "SWM Play",
+    "category": "toys",
+    "price": 349,
+    "mrp": 549,
+    "stock": 35,
+    "image": "",
+    "description": "Matching cards for an easy tabletop memory game."
+  },
+  {
+    "name": "Soft Training Ball",
+    "brand": "SWM Active",
+    "category": "sports",
+    "price": 499,
+    "mrp": 799,
+    "stock": 22,
+    "image": "",
+    "description": "Lightweight ball for relaxed recreational sports."
+  },
+  {
+    "name": "Yoga Stretching Strap",
+    "brand": "SWM Active",
+    "category": "sports",
+    "price": 349,
+    "mrp": 549,
+    "stock": 32,
+    "image": "",
+    "description": "Stretching strap accessory for general flexibility routines."
+  },
+  {
+    "name": "Mixed Trail Snack Pack",
+    "brand": "SWM Pantry",
+    "category": "grocery",
+    "price": 429,
+    "mrp": 629,
+    "stock": 31,
+    "image": "",
+    "description": "Sample assortment of dried fruit and nuts for snacking."
+  },
+  {
+    "name": "Millet Breakfast Porridge",
+    "brand": "SWM Pantry",
+    "category": "grocery",
+    "price": 289,
+    "mrp": 449,
+    "stock": 38,
+    "image": "",
+    "description": "Sample breakfast porridge mix for convenient morning meals."
+  },
+  {
+    "name": "RGB Desk Light Bar",
+    "brand": "SWM PlayTech",
+    "category": "gaming",
+    "price": 1799,
+    "mrp": 2499,
+    "stock": 16,
+    "image": "",
+    "description": "Colorful ambient desk lighting for a gaming-style setup."
+  },
+  {
+    "name": "Wired USB Game Controller",
+    "brand": "SWM PlayTech",
+    "category": "gaming",
+    "price": 1999,
+    "mrp": 2799,
+    "stock": 20,
+    "image": "",
+    "description": "USB controller concept for compatible computer games."
+  },
+  {
+    "name": "Travel Packing Cube Set",
+    "brand": "SWM Essentials",
+    "category": "other",
+    "price": 1099,
+    "mrp": 1599,
+    "stock": 25,
+    "image": "",
+    "description": "Organizing cubes for suitcase packing and travel."
+  },
+  {
+    "name": "Reusable Writing Notebook Set",
+    "brand": "SWM Essentials",
+    "category": "other",
+    "price": 499,
+    "mrp": 749,
+    "stock": 33,
+    "image": "",
+    "description": "Set of notebooks for schoolwork and everyday notes."
   }
 ];
 module.exports = Object.freeze(products.map(item => Object.freeze(item)));
