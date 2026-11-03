@@ -25,7 +25,7 @@ function createApp() {
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"], scriptSrc: ["'self'", 'https://checkout.razorpay.com'], styleSrc: ["'self'"],
-        imgSrc: ["'self'", 'data:', 'https://*.razorpay.com'],
+        imgSrc: ["'self'", 'data:', 'https://*.razorpay.com', 'https://images.openfoodfacts.org'],
         connectSrc: ["'self'", 'https://api.razorpay.com', 'https://checkout.razorpay.com'],
         frameSrc: ['https://api.razorpay.com', 'https://checkout.razorpay.com'],
         objectSrc: ["'none'"], baseUri: ["'self'"],
