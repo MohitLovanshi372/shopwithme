@@ -385,3 +385,68 @@ body.dark .detail-placeholder { background: linear-gradient(140deg,#302a4c,#2424
   .load-more-wrap { margin-top: 18px; }
   .load-more-button { width: min(100%,320px); }
 }
+
+
+/* Phase 6: independent buyer storefront; admin has its own /admin portal */
+:root {
+  --primary: #3d55c7;
+  --primary-hover: #3046ab;
+  --accent: #ecf1ff;
+}
+.header { background: linear-gradient(105deg, #172b55, #243e75 60%, #354b97); gap: 10px; }
+.header .brand { flex-shrink: 0; }
+.header .header-tools { margin: 0 clamp(10px,2vw,26px); max-width: none; }
+.header-account-button { background: #fff; border: 1px solid rgba(255,255,255,.3); color: #182b55; font-size: .85rem; font-weight: 850; padding: 10px 13px; min-height: 44px; white-space: nowrap; flex-shrink: 0; }
+.header-account-button:hover { background: #eef3ff; filter: none; }
+.header-action { background: rgba(255,255,255,.1); }
+.header-tools #headerSearch { min-width: 130px; }
+.hero { background: #182b55; }
+.hero::after { background: linear-gradient(95deg,rgba(16,33,73,.93),rgba(27,55,107,.7) 54%,rgba(48,77,117,.1)); }
+.hero-content h1 em { color: #ffcf9a; }
+.hero-link { background: #ffcd73; color: #19294b; }
+.hero-link:hover { background: #ffe0a4; }
+.site-footer { background: #f5f7fc; }
+.login-panel:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  min-height: 100dvh;
+  max-height: 100dvh;
+  overflow-y: auto;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(12,23,45,.72);
+  backdrop-filter: blur(5px);
+}
+.login-panel .login-card { position: relative; width: min(100%, 480px); background: var(--surface); }
+.login-close { position: absolute; top: 15px; right: 15px; border-radius: 50%; width: 42px; height: 42px; display: grid; place-items: center; padding: 0; font-weight: 900; font-size: 1rem; background: var(--surface-muted); }
+.login-panel h1 { padding-right: 33px; }
+.nav { background: #fff; }
+.nav-button.active { color: #3049ac; background: #edf1ff; }
+.product-card:hover { border-color: #c0cee9; }
+body.dark { --primary: #a4b7ff; --primary-hover: #8b9df4; --accent: #303e5a; }
+body.dark .header-account-button { color: #16284c; }
+body.dark .nav { background: var(--surface); }
+body.dark .nav-button.active { color: #b7c3ff; background: #303e5a; }
+body.dark .site-footer { background: var(--surface-muted); }
+@media (max-width: 720px) {
+  .header-account-button { font-size: .76rem; padding: 8px 10px; }
+  .header { gap: 6px; }
+  .header-tools .header-action { padding: 9px; }
+}
+@media (max-width: 560px) {
+  .header { padding: 10px 12px; min-height: 62px; }
+  .header .brand { font-size: 1.07rem; }
+  .header .brand small { display: none; }
+  .header-account-button { min-height: 42px; padding: 7px 10px; }
+  .login-panel .login-card { padding: 22px 18px; }
+}
+@media (max-width: 360px) {
+  .header .brand { font-size: .99rem; }
+  .header-account-button { font-size: .71rem; padding: 7px 8px; }
+  .theme-toggle { min-width: 37px; padding: 7px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .login-panel { backdrop-filter: none; }
+}
