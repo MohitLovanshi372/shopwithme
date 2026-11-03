@@ -1,8 +1,8 @@
 const express = require('express');
 const Order = require('../models/Order');
-const { requireLogin } = require('../lib/security');
+const { requireLogin, requireBuyer } = require('../lib/security');
 const router = express.Router();
-router.get('/', requireLogin, async (req, res, next) => {
+router.get('/', requireLogin, requireBuyer, async (req, res, next) => {
   try {
     const orders = await Order.find({ user: req.currentUser.id }).sort({ createdAt: -1 }).limit(30).lean();
     res.json({ orders: orders.map(o => ({
