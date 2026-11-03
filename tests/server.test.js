@@ -28,6 +28,7 @@ test('static assets are allowlisted and protected by headers', async () => {
   assert.match(index.headers['content-security-policy'], /script-src 'self'/);
   assert.equal(index.headers['x-content-type-options'], 'nosniff');
   assert.equal((await request(app).get('/shop-utils.js')).status, 200);
+  assert.equal((await request(app).get('/price-history.js')).status, 200);
   const adminShell = await request(app).get('/admin');
   assert.equal(adminShell.status, 200);
   assert.match(adminShell.text, /Admin Console/);
@@ -115,8 +116,45 @@ test('auth roles, admin CRUD, per-user persistent cart, CSRF and demo receipts',
   assert.equal(adminOrders.status, 200);
   assert.equal(adminOrders.body.orders.length, 1);
   assert.equal(adminOrders.body.orders[0].buyerEmail, 'buyer1@test.example');
+  // Only genuine admin selling-price edits create audit entries.
+  const originalHistory = await request(app).get('/api/products/' + id + '/price-history');
+  assert.equal(originalHistory.status, 200);
+  assert.equal(originalHistory.body.currentPrice, 100);
+  assert.equal(originalHistory.body.timezone, 'Asia/Kolkata');
+  assert.equal(originalHistory.body.changes.length, 1, 'Stock-only update must not create price entry.');
+  assert.equal(originalHistory.body.changes[0].previousPrice, null);
+  assert.equal(originalHistory.body.changes[0].price, 100);
+  assert.equal((await request(app).get('/api/products/invalid/price-history')).status, 400);
+
+  const raised = await admin.put('/api/products/' + id).set('X-CSRF-Token', adminToken)
+    .send({ ...payload, price: 130, stock: 8 });
+  assert.equal(raised.status, 200, JSON.stringify(raised.body));
+  const afterRise = await buyer.get('/api/products/' + id + '/price-history');
+  assert.equal(afterRise.status, 200);
+  assert.equal(afterRise.body.changes.length, 2);
+  assert.equal(afterRise.body.changes[1].previousPrice, 100);
+  assert.equal(afterRise.body.changes[1].price, 130);
+  assert.ok(Number.isFinite(Date.parse(afterRise.body.changes[1].changedAt)));
+
+  const unchanged = await admin.put('/api/products/' + id).set('X-CSRF-Token', adminToken)
+    .send({ ...payload, price: 130, stock: 10 });
+  assert.equal(unchanged.status, 200);
+  assert.equal((await request(app).get('/api/products/' + id + '/price-history')).body.changes.length, 2);
+
+  const lowered = await admin.put('/api/products/' + id).set('X-CSRF-Token', adminToken)
+    .send({ ...payload, price: 120, stock: 10 });
+  assert.equal(lowered.status, 200);
+  const afterFall = await request(app).get('/api/products/' + id + '/price-history');
+  assert.equal(afterFall.body.changes.length, 3);
+  assert.equal(afterFall.body.changes[2].previousPrice, 130);
+  assert.equal(afterFall.body.changes[2].price, 120);
+  assert.equal(afterFall.body.currentPrice, 120);
+  assert.equal((await buyer.put('/api/products/' + id).set('X-CSRF-Token', buyerToken)
+    .send({ ...payload, price: 145 })).status, 403);
+
   assert.equal((await admin.delete('/api/products/' + id).set('X-CSRF-Token', adminToken)).status, 200);
   assert.equal((await request(app).get('/api/products')).body.products.length, 0);
+  assert.equal((await request(app).get('/api/products/' + id + '/price-history')).status, 404);
 });
 
 test('product validation rejects injection-like fields and bad values', () => {
