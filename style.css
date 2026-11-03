@@ -539,3 +539,9 @@ body.dark #checkoutButton{color:#162b4c}
 @media(max-width:850px){.cart-layout{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.checkout-form fieldset{padding:11px}.checkout-address-grid{grid-template-columns:1fr;gap:10px}.checkout-address-grid .checkout-wide{grid-column:1/-1}.order-tracking-card{padding:12px}.order-tracking-head{gap:5px}}
 @media(prefers-reduced-motion:reduce){.order-tracking-card,.checkout-form *{animation:none!important;transition:none!important}}
+
+
+/* Attributed images from approved open-data sources. */
+.product-photo-credit{color:var(--muted);font-size:.75rem;line-height:1.5;margin:11px 0 15px}
+.product-photo-credit a{color:var(--primary);text-decoration:underline}
+.product-photo-credit[hidden]{display:none}
