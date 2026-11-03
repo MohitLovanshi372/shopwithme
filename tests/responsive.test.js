@@ -21,13 +21,17 @@ test('accessible mobile More menu includes support and profile', () => {
   assert.match(html, /id="mobileMoreToggle"/);
   assert.match(html, /aria-expanded="false"/);
   assert.match(html, /id="mobileMoreMenu" hidden/);
-  assert.match(html, /id="adminMoreNav" hidden/);
+  assert.doesNotMatch(html, /id="adminMoreNav"/);
+  assert.match(html, /id="headerAccountButton"/);
+  assert.match(html, /id="loginClose"/);
   assert.match(html, /<meta name="viewport"/);
 });
 
-test('mobile menu is keyboard dismissible and admin links are role restricted', () => {
+test('mobile menu is keyboard dismissible with no embedded admin links', () => {
   const js = read('app.js');
   assert.match(js, /function closeMobileMore/);
   assert.match(js, /event\.key === 'Escape'/);
-  assert.match(js, /adminMoreNav'\)\.hidden = state\.user\.role !== 'admin'/);
+  assert.match(js, /function openBuyerLogin/);
+  assert.match(js, /window\.location\.assign\('\/admin'\)/);
+  assert.doesNotMatch(js, /refreshAdmin\(/);
 });
