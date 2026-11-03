@@ -28,6 +28,12 @@ test('static assets are allowlisted and protected by headers', async () => {
   assert.match(index.headers['content-security-policy'], /script-src 'self'/);
   assert.equal(index.headers['x-content-type-options'], 'nosniff');
   assert.equal((await request(app).get('/shop-utils.js')).status, 200);
+  const adminShell = await request(app).get('/admin');
+  assert.equal(adminShell.status, 200);
+  assert.match(adminShell.text, /Admin Console/);
+  assert.equal((await request(app).get('/admin.js')).status, 200);
+  assert.equal((await request(app).get('/admin.css')).status, 200);
+  assert.doesNotMatch(index.text, /id="adminProductForm"/);
   for (const file of ['/server.js', '/package.json', '/metadata.json', '/.env', '/models/User.js']) {
     assert.equal((await request(app).get(file)).status, 404, file);
   }
@@ -47,6 +53,8 @@ test('auth roles, admin CRUD, per-user persistent cart, CSRF and demo receipts',
   let buyerToken = registered.body.csrfToken;
   assert.equal((await buyer.get('/api/auth/me')).body.user.email, 'buyer1@test.example');
   assert.equal((await buyer.get('/api/admin/stats')).status, 403);
+  assert.equal((await buyer.get('/api/admin/orders')).status, 403);
+  assert.equal((await buyer.get('/api/admin/users')).status, 403);
 
   const payload = { name: 'Test Watch', brand: 'Demo', category: 'watch', price: 100, mrp: 150, stock: 5, description: 'Great', image: '' };
   assert.equal((await buyer.post('/api/products').set('X-CSRF-Token', buyerToken).send(payload)).status, 403);
@@ -67,6 +75,12 @@ test('auth roles, admin CRUD, per-user persistent cart, CSRF and demo receipts',
   const stats = await admin.get('/api/admin/stats');
   assert.equal(stats.status, 200);
   assert.equal(stats.body.activeProducts, 1);
+  assert.equal((await admin.get('/api/cart')).status, 403);
+  assert.equal((await admin.get('/api/orders')).status, 403);
+  const customers = await admin.get('/api/admin/users');
+  assert.equal(customers.status, 200);
+  assert.ok(customers.body.users.some(u => u.email === 'buyer1@test.example' && u.role === 'buyer'));
+  assert.equal(JSON.stringify(customers.body).includes('passwordHash'), false);
   assert.equal((await admin.put('/api/products/' + id).send(payload)).status, 403);
   assert.equal((await admin.post('/api/products').set('X-CSRF-Token', adminToken).send({ ...payload, image: 'https://bad.example/img.png' })).status, 400);
 
@@ -97,6 +111,10 @@ test('auth roles, admin CRUD, per-user persistent cart, CSRF and demo receipts',
   assert.equal((await buyer.get('/api/cart')).body.items.length, 0);
   assert.equal((await buyer.get('/api/orders')).body.orders.length, 1);
   assert.equal((await second.get('/api/orders')).body.orders.length, 0);
+  const adminOrders = await admin.get('/api/admin/orders');
+  assert.equal(adminOrders.status, 200);
+  assert.equal(adminOrders.body.orders.length, 1);
+  assert.equal(adminOrders.body.orders[0].buyerEmail, 'buyer1@test.example');
   assert.equal((await admin.delete('/api/products/' + id).set('X-CSRF-Token', adminToken)).status, 200);
   assert.equal((await request(app).get('/api/products')).body.products.length, 0);
 });
