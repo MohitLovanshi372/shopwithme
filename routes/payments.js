@@ -34,8 +34,10 @@ router.post('/verify', requireLogin, requireBuyer, async (req, res, next) => {
   try {
     const { shopOrderId, razorpay_order_id: gatewayOrderId, razorpay_payment_id: paymentId, razorpay_signature: signature } = req.body || {};
     if (!shopOrderId || !gatewayOrderId || !paymentId || !signature) return res.status(400).json({ error: 'Incomplete payment details.' });
+    if (typeof shopOrderId !== 'string' || !/^[a-f0-9]{24}$/i.test(shopOrderId))
+      return res.status(400).json({ error: 'Invalid shop order identifier.' });
     const order = await Order.findOne({
-      _id: /^[a-f0-9]{24}$/i.test(shopOrderId) ? shopOrderId : undefined,
+      _id: shopOrderId,
       user: req.currentUser.id,
       gatewayOrderId, paymentMethod: 'razorpay'
     });
