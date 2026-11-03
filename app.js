@@ -587,7 +587,7 @@
       status.textContent = error.message + ' If checkout was already submitted, check your Orders before retrying.';
       await refreshCart().catch(() => {});
     } finally {
-      button.disabled = !state.cart.length;
+      button.disabled = !state.cart.length || state.cart.some(item => item.quantity > item.stock);
     }
   }
   async function refreshOrders() {
