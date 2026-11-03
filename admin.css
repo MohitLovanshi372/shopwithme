@@ -93,3 +93,22 @@ td .row-actions button{padding:8px 10px;font-size:.74rem;font-weight:700;white-s
 @media(max-width:700px){.admin-layout{display:block}.sidebar{position:sticky;top:0;height:auto;z-index:25;padding:11px 13px;gap:8px}.sidebar .admin-brand{font-size:.9rem}.sidebar-caption,.sidebar-note{display:none}.sidebar #adminNavigation{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}.side-link{flex:0 0 auto;font-size:.72rem;padding:8px 11px;white-space:nowrap}.side-link span{width:auto;font-size:1rem}.admin-topbar{padding:16px;align-items:flex-start}.topbar-actions{flex-wrap:wrap;justify-content:flex-end}.admin-avatar{font-size:.71rem;max-width:120px}.admin-topbar h1{font-size:1.4rem}.content{padding:13px}.stat-grid{gap:10px}.stat-card{padding:16px}.toolbar{grid-template-columns:1fr 1fr}.toolbar>div:first-child,.toolbar-action{grid-column:1/-1}.toolbar-action button{width:100%}table{min-width:550px}.product-form{grid-template-columns:1fr}}
 @media(max-width:360px){.stat-grid{grid-template-columns:1fr}.admin-topbar{flex-direction:column}.topbar-actions{width:100%;justify-content:space-between}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* Phase 9: Admin-owned images and barcode imports */
+.file-upload-label{margin:14px 0 7px;color:var(--ink)}
+#productPhotoFile{min-height:49px;padding:10px;background:#f9faff}
+#uploadPhotoButton{margin-top:8px;min-height:44px;border-color:#c1b7f4;color:#513cbb;font-weight:760}
+.admin-photo-preview{display:block;object-fit:contain;width:min(100%,190px);height:145px;border:1px solid var(--line);border-radius:12px;margin:12px 0;background:#fff}
+.admin-photo-preview[hidden]{display:none}
+.imported-product-panel{display:grid;gap:6px}
+.import-lookup{display:grid;grid-template-columns:minmax(160px,1fr) auto;align-items:end;gap:12px}
+.import-lookup button{min-height:44px;background:#eeebff;border-color:#d7cdfc;color:#4537ae;font-weight:750}
+.import-preview-panel{display:grid;grid-template-columns:160px minmax(0,1fr);gap:19px;align-items:start;background:#fafbff;border:1px solid var(--line);border-radius:15px;padding:16px}
+.import-preview-panel>img{height:165px;width:160px;object-fit:contain;background:white;border:1px solid var(--line);border-radius:12px}
+.import-preview-panel h3{font-size:1.15rem;margin:0 0 7px}
+.import-preview-panel p{margin:6px 0}
+#importForm{margin-top:16px;display:grid;gap:11px}
+.import-financials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#importForm button{justify-self:start}
+@media(max-width:720px){.import-preview-panel{grid-template-columns:1fr}.import-financials{grid-template-columns:1fr}.import-lookup{grid-template-columns:1fr}.import-lookup button{justify-self:stretch}}
