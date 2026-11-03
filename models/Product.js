@@ -17,6 +17,10 @@ const schema = new mongoose.Schema({
   mrp: { type: Number, required: true, min: 1, max: 10000000 },
   stock: { type: Number, default: 0, min: 0, max: 100000 },
   image: { type: String, default: '' },
+  sourceBarcode: { type: String, default: undefined },
+  sourceUrl: { type: String, default: '' },
+  imageCredit: { type: String, default: '' },
+  imageLicense: { type: String, default: '' },
   active: { type: Boolean, default: true }
 }, { timestamps: true });
 module.exports = mongoose.model('Product', schema);
