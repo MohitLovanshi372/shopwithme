@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="ShopWithMe administrator console. Restricted to authorized administrators.">
+  <title>ShopWithMe — Admin Console</title>
+  <link rel="stylesheet" href="/admin.css">
+  <script src="/catalog.js" defer></script>
+  <script src="/admin.js" defer></script>
+</head>
+<body>
+  <section id="adminLogin" class="auth-screen" aria-label="Administrator login">
+    <div class="auth-card">
+      <div class="admin-brand"><span aria-hidden="true">◆</span> ShopWithMe <span class="admin-tag">ADMIN</span></div>
+      <p class="eyebrow">SECURE MANAGEMENT PORTAL</p>
+      <h1>Welcome back, Administrator</h1>
+      <p class="muted">This dashboard is separate from the customer shopping website. Only accounts provisioned as admins can sign in here.</p>
+      <form id="adminLoginForm">
+        <label for="adminEmail">Admin email</label>
+        <input id="adminEmail" type="email" autocomplete="username" maxlength="254" required>
+        <label for="adminPassword">Password</label>
+        <input id="adminPassword" type="password" autocomplete="current-password" required>
+        <p id="adminLoginError" class="error" role="alert"></p>
+        <button type="submit" id="adminSignIn" class="primary full">Sign in to admin</button>
+      </form>
+      <a class="store-link" href="/">← Return to buyer website</a>
+    </div>
+  </section>
+
+  <section id="adminDenied" class="auth-screen" hidden aria-label="Access denied">
+    <div class="auth-card">
+      <p class="eyebrow">RESTRICTED AREA</p>
+      <h1>Admin access required</h1>
+      <p class="muted">Your signed-in account is a buyer. Product management and customer information are available to administrators only.</p>
+      <a class="primary link-primary" href="/">Go to shopping website</a>
+      <button id="adminSwitchAccount" type="button">Sign out and use a different account</button>
+    </div>
+  </section>
+
+  <div id="adminWorkspace" class="admin-layout" hidden>
+    <aside class="sidebar" aria-label="Admin navigation">
+      <div class="admin-brand"><span aria-hidden="true">◆</span> ShopWithMe <span class="admin-tag">ADMIN</span></div>
+      <p class="sidebar-caption">MANAGEMENT</p>
+      <nav id="adminNavigation">
+        <button type="button" data-view="overview" class="side-link active" aria-current="page"><span aria-hidden="true">▦</span> Overview</button>
+        <button type="button" data-view="products" class="side-link"><span aria-hidden="true">◈</span> Products & Stock</button>
+        <button type="button" data-view="orders" class="side-link"><span aria-hidden="true">▤</span> Demo Orders</button>
+        <button type="button" data-view="customers" class="side-link"><span aria-hidden="true">♙</span> Customers</button>
+      </nav>
+      <div class="sidebar-note">
+        <strong>Demo environment</strong>
+        <span>No real payments, shipping or order fulfillment.</span>
+      </div>
+    </aside>
+    <div class="work-area">
+      <header class="admin-topbar">
+        <div><p class="eyebrow">OPERATIONS CENTER</p><h1 id="viewTitle">Dashboard overview</h1></div>
+        <div class="topbar-actions"><span class="admin-avatar" id="adminIdentity">Admin</span><button id="adminLogout" type="button">Sign out</button></div>
+      </header>
+      <main class="content">
+        <p class="flash" id="adminMessage" role="status" aria-live="polite"></p>
+        <section id="overviewView" class="admin-view active" aria-label="Dashboard overview">
+          <div id="adminStats" class="stat-grid" aria-label="Store statistics"></div>
+          <div class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">ACTIVITY</p><h2>Recent demo orders</h2></div><button data-view="orders" type="button" class="text-action">View all orders</button></div>
+            <div class="table-scroll"><table><thead><tr><th>Order</th><th>Buyer</th><th>Items</th><th>Total</th><th>Status</th></tr></thead><tbody id="recentOrders"></tbody></table></div>
+          </div>
+        </section>
+
+        <section id="productsView" class="admin-view" aria-label="Products and inventory">
+          <div class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">CATALOG MANAGEMENT</p><h2>Products and stock</h2></div><span id="adminProductCount" class="pill"></span></div>
+            <div class="toolbar">
+              <div><label for="adminSearch">Search inventory</label><input id="adminSearch" type="search" placeholder="Search by product or brand"></div>
+              <div><label for="adminCategoryFilter">Category</label><select id="adminCategoryFilter"><option value="all">All categories</option></select></div>
+              <div class="toolbar-action"><button id="newProductButton" class="primary" type="button">+ Add product</button></div>
+            </div>
+            <div class="table-scroll"><table><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead><tbody id="adminProducts"></tbody></table></div>
+            <p class="muted small" id="inventoryNote">Displaying active products from your configured MongoDB database.</p>
+          </div>
+          <div id="adminEditorPanel" class="panel editor-panel" hidden>
+            <div class="panel-heading"><h2 id="productFormTitle">Add product</h2><button id="cancelProductEdit" type="button">Close</button></div>
+            <form id="adminProductForm" class="product-form">
+              <input id="adminProductId" type="hidden">
+              <div><label for="newProductName">Product name</label><input id="newProductName" minlength="2" maxlength="80" required></div>
+              <div><label for="newProductBrand">Brand</label><input id="newProductBrand" maxlength="60" required></div>
+              <div><label for="newProductCategory">Category</label><select id="newProductCategory" required></select></div>
+              <div><label for="newProductImage">Product photo (approved local file)</label><select id="newProductImage">
+                <option value="">Category placeholder</option>
+                <option value="Screenshot_2025_1128_194841.png">Watch</option>
+                <option value="Screenshot_2025_1128_195235.png">Earbuds</option>
+                <option value="19784636_1200_A.jpg">Fashion</option>
+                <option value="download.jpeg">Keyboard</option>
+                <option value="Screenshot_2025_1128_200458.png">Mobile cover</option>
+                <option value="Screenshot_2025_1128_201134.png">Laptop</option>
+              </select></div>
+              <div><label for="newProductPrice">Selling price (₹)</label><input id="newProductPrice" type="number" min="1" max="10000000" step="1" required></div>
+              <div><label for="newProductMrp">MRP (₹)</label><input id="newProductMrp" type="number" min="1" max="10000000" step="1" required></div>
+              <div><label for="newProductStock">Available stock</label><input id="newProductStock" type="number" min="0" max="100000" step="1" required></div>
+              <div class="wide"><label for="newProductDescription">Description</label><textarea id="newProductDescription" maxlength="500" rows="3"></textarea></div>
+              <div class="wide form-actions"><button class="primary" type="submit" id="saveProduct">Save product</button><button type="button" id="resetProductForm">Clear form</button></div>
+            </form>
+          </div>
+        </section>
+
+        <section id="ordersView" class="admin-view" aria-label="Demo order management">
+          <div class="panel"><div class="panel-heading"><div><p class="eyebrow">ORDERS</p><h2>Demo order overview</h2></div><span class="pill">Read only</span></div>
+            <p class="muted small">Recent 50 demo orders only. No real payment or shipping activity is recorded.</p>
+            <div class="table-scroll"><table><thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th></tr></thead><tbody id="adminOrders"></tbody></table></div>
+          </div>
+        </section>
+        <section id="customersView" class="admin-view" aria-label="Customer overview">
+          <div class="panel"><div class="panel-heading"><div><p class="eyebrow">USERS</p><h2>Registered accounts</h2></div><span class="pill">Read only</span></div>
+            <p class="muted small">Recent 50 accounts. No passwords or private cart contents are exposed here.</p>
+            <div class="table-scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th></tr></thead><tbody id="adminCustomers"></tbody></table></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
