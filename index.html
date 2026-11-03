@@ -184,17 +184,37 @@
               <label for="voucher">Coupon</label>
               <input id="voucher" maxlength="20" placeholder="Try SHOP50">
               <p id="voucherHelp" class="helper">SHOP50 gives ₹50 off your demo cart.</p>
-              <h3>Demo checkout</h3>
-              <p class="helper">Real payment, shipping and inventory reservation are not implemented. This saves a demo-only order.</p>
-              <form id="checkoutForm">
-                <button type="submit" class="btn-primary">Place demo order</button>
+              <div class="checkout-heading"><h3><icon aria-hidden="true">📦</icon> Delivery & secure checkout</h3><p class="muted">Prices and stock are confirmed again by our server before checkout.</p></div>
+              <form id="checkoutForm" class="checkout-form">
+                <fieldset>
+                  <legend>Delivery address</legend>
+                  <div class="checkout-address-grid">
+                    <div><label for="deliverName">Full name</label><input id="deliverName" name="fullName" autocomplete="shipping name" maxlength="80" minlength="2" required></div>
+                    <div><label for="deliverPhone">Mobile number</label><input id="deliverPhone" name="phone" inputmode="numeric" autocomplete="shipping tel-national" pattern="[6-9][0-9]{9}" maxlength="10" required></div>
+                    <div class="checkout-wide"><label for="deliverLine1">House number, street, area</label><input id="deliverLine1" name="addressLine1" autocomplete="shipping address-line1" maxlength="180" minlength="8" required></div>
+                    <div class="checkout-wide"><label for="deliverLine2">Landmark / apartment (optional)</label><input id="deliverLine2" name="addressLine2" autocomplete="shipping address-line2" maxlength="160"></div>
+                    <div><label for="deliverCity">City</label><input id="deliverCity" name="city" autocomplete="shipping address-level2" maxlength="80" required></div>
+                    <div><label for="deliverState">State</label><input id="deliverState" name="state" autocomplete="shipping address-level1" maxlength="80" required></div>
+                    <div><label for="deliverPincode">6-digit PIN code</label><input id="deliverPincode" name="pincode" inputmode="numeric" autocomplete="shipping postal-code" maxlength="6" pattern="[1-9][0-9]{5}" required></div>
+                  </div>
+                </fieldset>
+                <label for="checkoutMethod">Payment option</label>
+                <select id="checkoutMethod" required>
+                  <option value="demo">Demo checkout — no money charged</option>
+                  <option value="cod_demo">Cash on delivery — simulation only</option>
+                  <option value="razorpay" disabled>UPI / QR — merchant gateway not configured</option>
+                </select>
+                <p id="paymentGatewayNote" class="helper">UPI Intent on mobile and QR scanning on desktop are provided by the payment gateway after merchant configuration. Never treat a screenshot as proof of payment.</p>
+                <p class="helper">Delivery tracking is updated manually by the admin after a real courier booking. Live courier pickup and guaranteed delivery estimates are not enabled.</p>
+                <p id="checkoutStatus" role="status" aria-live="polite"></p>
+                <button type="submit" id="checkoutButton" class="btn-primary">Confirm checkout</button>
               </form>
             </div>
           </div>
         </section>
 
-        <section id="orders" class="tab" aria-label="Demo orders">
-          <div class="section-heading"><h2>Demo orders</h2></div>
+        <section id="orders" class="tab" aria-label="Order and delivery tracking">
+          <div class="section-heading"><h2>My orders & delivery tracking</h2></div>
           <div id="orderStatus" class="panel" aria-live="polite">No demo orders yet.</div>
           <div id="feedbackBox" class="panel" hidden>
             <h3>Rate this demo</h3>
