@@ -4,8 +4,9 @@
   const { formatINR } = window.ShopUtils;
   const { filterAndSort, discountPercent, CATEGORY_LABELS, CATEGORY_ICONS } = window.ShopCatalog;
   const PAGE_SIZE = 16;
+  const { buildPriceTimeline } = window.ShopPriceHistory;
   const tabs = new Set(['home', 'productDetails', 'wishlist', 'cart', 'orders', 'chat', 'profile']);
-  const state = { user: null, csrf: '', products: [], cart: [], summary: null, orders: [], wishlist: new Set(), category: 'all', selectedProductId: null, visibleLimit: PAGE_SIZE, filteredCount: 0 };
+  const state = { user: null, csrf: '', products: [], cart: [], summary: null, orders: [], wishlist: new Set(), category: 'all', selectedProductId: null, visibleLimit: PAGE_SIZE, filteredCount: 0, priceHistory: null };
 
   function node(tag, className = '', text) {
     const n = document.createElement(tag);
@@ -75,6 +76,7 @@
     $('headerAccountButton').textContent = '👤 Sign in';
     $('headerAccountButton').setAttribute('aria-label', 'Sign in to buyer account');
     state.selectedProductId = null;
+    state.priceHistory = null;
     resetCatalogFilters();
     closeMobileMore();
     closeBuyerLogin();
@@ -264,8 +266,17 @@
   function openProduct(id) {
     if (!state.products.some(p => p.id === id)) return;
     state.selectedProductId = id;
+    state.priceHistory = null;
+    $('priceHistoryChart').hidden = true;
+    $('priceHistoryTable').hidden = true;
+    $('priceHistoryStatus').textContent = 'Loading recorded prices…';
     renderProductDetails();
     openTab('productDetails');
+    loadProductPriceHistory(id).catch(error => {
+      if (state.selectedProductId === id) {
+        $('priceHistoryStatus').textContent = 'Could not load price history. ' + error.message;
+      }
+    });
   }
   function renderProductDetails() {
     const p = state.products.find(item => item.id === state.selectedProductId);
@@ -295,6 +306,93 @@
     const suggestions = state.products.filter(item => item.id !== p.id && item.category === p.category);
     if (suggestions.length < 4) suggestions.push(...state.products.filter(item => item.id !== p.id && item.category !== p.category).slice(0, 4 - suggestions.length));
     suggestions.slice(0, 4).forEach(item => related.appendChild(makeProductCard(item)));
+  }
+
+  async function loadProductPriceHistory(id) {
+    const result = await api('/products/' + encodeURIComponent(id) + '/price-history');
+    if (state.selectedProductId !== id) return;
+    state.priceHistory = result.changes || [];
+    renderPriceHistory();
+  }
+  function priceSvgNode(tag, attributes = {}, content) {
+    const item = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key, value] of Object.entries(attributes)) item.setAttribute(key, String(value));
+    if (content !== undefined) item.textContent = String(content);
+    return item;
+  }
+  function drawPriceHistoryGraph(points) {
+    const chart = $('priceHistoryChart');
+    chart.replaceChildren();
+    const width = 720, height = 260;
+    const left = 73, right = 18, top = 24, bottom = 52;
+    const chartWidth = width - left - right, chartHeight = height - top - bottom;
+    const prices = points.map(p => p.price);
+    const min = Math.min(...prices), max = Math.max(...prices);
+    const pad = Math.max(5, (max - min) * .18, min * .015);
+    const low = Math.max(0, min - pad), high = max + pad;
+    const yAt = value => top + ((high - value) / (high - low)) * chartHeight;
+    const xAt = index => left + (points.length === 1 ? chartWidth / 2 : index / (points.length - 1) * chartWidth);
+    const svg = priceSvgNode('svg', {
+      viewBox: '0 0 ' + width + ' ' + height,
+      role: 'img',
+      'aria-labelledby': 'historyGraphTitle',
+      preserveAspectRatio: 'xMidYMid meet'
+    });
+    svg.appendChild(priceSvgNode('title', { id: 'historyGraphTitle' }, 'Daily recorded product price in Indian rupees, IST'));
+    for (let i = 0; i <= 3; i++) {
+      const value = low + (high - low) * i / 3;
+      const y = yAt(value);
+      svg.appendChild(priceSvgNode('line', { x1: left, x2: width - right, y1: y, y2: y, class: 'history-grid-line' }));
+      svg.appendChild(priceSvgNode('text', { x: left - 9, y: y + 4, class: 'history-axis-text', 'text-anchor': 'end' }, formatINR(Math.round(value))));
+    }
+    const plotPoints = points.map((point, index) => xAt(index) + ',' + yAt(point.price)).join(' ');
+    if (points.length > 1) {
+      svg.appendChild(priceSvgNode('polyline', { points: plotPoints, class: 'history-price-line' }));
+    }
+    const tickEvery = Math.max(1, Math.ceil(points.length / 6));
+    points.forEach((point, index) => {
+      const x = xAt(index), y = yAt(point.price);
+      const circle = priceSvgNode('circle', { cx: x, cy: y, r: points.length > 16 && index !== points.length - 1 ? 2.8 : 4, class: 'history-price-dot' });
+      circle.appendChild(priceSvgNode('title', {}, point.day + ': ' + formatINR(point.price)));
+      svg.appendChild(circle);
+      if (index % tickEvery === 0 || index === points.length - 1) {
+        const date = new Date(point.day + 'T00:00:00Z');
+        const label = new Intl.DateTimeFormat('en-IN', { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(date);
+        svg.appendChild(priceSvgNode('text', {
+          x, y: height - 20, class: 'history-axis-text', 'text-anchor': 'middle'
+        }, label));
+      }
+    });
+    chart.appendChild(svg);
+    chart.hidden = false;
+  }
+  function renderPriceHistory() {
+    if (!state.priceHistory) return;
+    const period = Number($('priceHistoryRange').value);
+    const data = buildPriceTimeline(state.priceHistory, new Date(), period);
+    const chart = $('priceHistoryChart'), table = $('priceHistoryTable');
+    chart.hidden = true; table.hidden = true;
+    chart.replaceChildren();
+    const rows = $('priceHistoryChanges'); rows.replaceChildren();
+    if (!data.points.length) {
+      $('priceHistoryStatus').textContent = 'No recorded price history yet. Graph will appear after an administrator makes a genuine price change. Earlier prices are not guessed.';
+      return;
+    }
+    drawPriceHistoryGraph(data.points);
+    $('priceHistoryStatus').textContent = 'Daily closing price based on recorded changes. Unchanged days carry forward the last known price; no data before tracking began.';
+    if (!data.changes.length) return;
+    for (const change of data.changes) {
+      const tr = node('tr');
+      const date = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(change.changedAt));
+      const priceDiff = (change.difference > 0 ? '+' : '−') + formatINR(Math.abs(change.difference));
+      for (const value of [date, formatINR(change.oldPrice), formatINR(change.newPrice)]) {
+        tr.appendChild(node('td', '', value));
+      }
+      const indicator = node('td', change.direction === 'up' ? 'history-rise' : 'history-fall', (change.direction === 'up' ? '↑ ' : '↓ ') + priceDiff);
+      tr.appendChild(indicator);
+      rows.appendChild(tr);
+    }
+    table.hidden = false;
   }
   function toggleWishlist(id) {
     if (!state.user) return openBuyerLogin();
@@ -438,6 +536,7 @@
   });
   $('clearFilters').addEventListener('click', () => { resetCatalogFilters(); renderProducts(); });
   $('detailBack').addEventListener('click', () => openTab('home'));
+  $('priceHistoryRange').addEventListener('change', renderPriceHistory);
   $('detailAdd').addEventListener('click', () => {
     if (state.selectedProductId) addToCart(state.selectedProductId).catch(showError);
   });
