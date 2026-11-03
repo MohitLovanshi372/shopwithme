@@ -4,6 +4,7 @@ const session = require('express-session');
 const MongoStore = require('connect-mongo');
 const mongoose = require('mongoose');
 const path = require('node:path');
+const { mediaPath } = require('./lib/product-media');
 const { requireCsrf, loadUser } = require('./lib/security');
 
 const staticAssets = new Set([
@@ -59,6 +60,14 @@ function createApp() {
   app.get(['/','/index.html'], (_req, res) => res.sendFile(path.join(__dirname, 'index.html')));
   // The public admin login shell contains no privileged data; every admin API is role-protected.
   app.get(['/admin', '/admin/'], (_req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
+  // Only generated, opaque WebP names can be served; no directory browsing or traversal.
+  app.get('/uploads/:filename', (req, res) => {
+    const file = mediaPath(req.params.filename);
+    if (!file) return res.sendStatus(404);
+    return res.type('webp').sendFile(file, { headers: { 'Cache-Control': 'public, max-age=604800, immutable' } }, error => {
+      if (error && !res.headersSent) res.sendStatus(error.status === 404 ? 404 : 500);
+    });
+  });
   app.get('/:asset', (req, res) => {
     if (!staticAssets.has(req.params.asset)) return res.sendStatus(404);
     return res.sendFile(path.join(__dirname, req.params.asset));
