@@ -80,6 +80,35 @@
             <div class="table-scroll"><table><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead><tbody id="adminProducts"></tbody></table></div>
             <p class="muted small" id="inventoryNote">Displaying active products from your configured MongoDB database.</p>
           </div>
+          <div class="panel imported-product-panel" id="onlineImportPanel">
+            <div class="panel-heading">
+              <div><p class="eyebrow">REAL PRODUCT INFORMATION</p><h2>Import a grocery item using its barcode</h2></div>
+              <span class="pill">Open Food Facts</span>
+            </div>
+            <p class="muted small">Find a real packaged grocery listing from Open Food Facts, preview the source image, then enter your own verified stock and selling price. Source images require attribution; this does not establish seller authorization or physical inventory.</p>
+            <div class="import-lookup">
+              <div><label for="importBarcode">Product barcode (8–14 digits)</label><input id="importBarcode" type="text" inputmode="numeric" pattern="[0-9]{8,14}" maxlength="14" placeholder="Example: 3017620422003"></div>
+              <button id="lookupBarcodeButton" type="button">Find product</button>
+            </div>
+            <p id="importStatus" class="muted small" role="status" aria-live="polite"></p>
+            <div id="importPreviewPanel" class="import-preview-panel" hidden>
+              <img id="importPhoto" alt="Source product package photo" referrerpolicy="no-referrer" hidden>
+              <div>
+                <h3 id="importProductName">Product</h3>
+                <p class="muted" id="importProductBrand"></p>
+                <p class="muted small" id="importProductDescription"></p>
+                <p class="muted small">Data: Open Food Facts (ODbL); photograph: Open Food Facts contributors (CC BY-SA). Check <a id="importSourceLink" href="https://world.openfoodfacts.org/" target="_blank" rel="noopener noreferrer">original listing</a>.</p>
+                <form id="importForm">
+                  <div class="import-financials">
+                    <div><label for="importPrice">Your selling price (₹)</label><input id="importPrice" type="number" min="1" max="10000000" step="1" required></div>
+                    <div><label for="importMrp">Your MRP (₹)</label><input id="importMrp" type="number" min="1" max="10000000" step="1" required></div>
+                    <div><label for="importStock">Your verified stock quantity</label><input id="importStock" type="number" min="0" max="100000" step="1" value="0" required></div>
+                  </div>
+                  <button id="confirmImportButton" class="primary" type="submit">Import product into my catalog</button>
+                </form>
+              </div>
+            </div>
+          </div>
           <div id="adminEditorPanel" class="panel editor-panel" hidden>
             <div class="panel-heading"><h2 id="productFormTitle">Add product</h2><button id="cancelProductEdit" type="button">Close</button></div>
             <form id="adminProductForm" class="product-form">
@@ -95,7 +124,13 @@
                 <option value="download.jpeg">Keyboard</option>
                 <option value="Screenshot_2025_1128_200458.png">Mobile cover</option>
                 <option value="Screenshot_2025_1128_201134.png">Laptop</option>
-              </select></div>
+              </select>
+                <label for="productPhotoFile" class="file-upload-label">Upload your own product photo (JPEG, PNG or WebP, max 3 MB)</label>
+                <input id="productPhotoFile" type="file" accept="image/jpeg,image/png,image/webp">
+                <button id="uploadPhotoButton" type="button">Upload & use image</button>
+                <img id="productPhotoPreview" class="admin-photo-preview" alt="Selected product image" hidden>
+                <p id="photoUploadStatus" class="muted small" role="status" aria-live="polite">Only upload images you own or are permitted to use.</p>
+              </div>
               <div><label for="newProductPrice">Selling price (₹)</label><input id="newProductPrice" type="number" min="1" max="10000000" step="1" required></div>
               <div><label for="newProductMrp">MRP (₹)</label><input id="newProductMrp" type="number" min="1" max="10000000" step="1" required></div>
               <div><label for="newProductStock">Available stock</label><input id="newProductStock" type="number" min="0" max="100000" step="1" required></div>
