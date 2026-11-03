@@ -4,7 +4,7 @@ const mongoose = require('mongoose');
 const Product = require('../models/Product');
 const products = require('../data/demo-products');
 
-async function seedProducts() {
+async function seedProducts(ProductModel = Product) {
   const operations = products.map(p => ({
     updateOne: {
       filter: { name: p.name, brand: p.brand },
@@ -13,7 +13,7 @@ async function seedProducts() {
     }
   }));
   // Existing listings are preserved; only missing examples are inserted.
-  const result = await Product.bulkWrite(operations, { ordered: true });
+  const result = await ProductModel.bulkWrite(operations, { ordered: true });
   return { count: products.length, inserted: result.upsertedCount };
 }
 
