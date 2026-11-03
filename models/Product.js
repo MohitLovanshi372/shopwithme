@@ -5,7 +5,6 @@ const allowedCategories = Object.keys(CATEGORY_LABELS).filter(c => c !== 'all');
 const priceChangeSchema = new mongoose.Schema({
   previousPrice: { type: Number, default: null, min: 1, max: 10000000 },
   price: { type: Number, required: true, min: 1, max: 10000000 },
-  priceHistory: { type: [priceChangeSchema], default: [] },
   changedAt: { type: Date, required: true }
 }, { _id: false });
 const schema = new mongoose.Schema({
@@ -14,6 +13,7 @@ const schema = new mongoose.Schema({
   category: { type: String, enum: allowedCategories, required: true },
   description: { type: String, default: '', maxlength: 500 },
   price: { type: Number, required: true, min: 1, max: 10000000 },
+  priceHistory: { type: [priceChangeSchema], default: [] },
   mrp: { type: Number, required: true, min: 1, max: 10000000 },
   stock: { type: Number, default: 0, min: 0, max: 100000 },
   image: { type: String, default: '' },
