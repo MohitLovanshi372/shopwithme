@@ -363,3 +363,25 @@ body.dark .header-tools #headerSearch { background: #fff; color: #24213e; }
   .skeleton-picture, .skeleton-line { animation: none; }
   html { scroll-behavior: auto; }
 }
+
+
+/* Phase 4: polished placeholders, scalable product catalog and pagination */
+.product-image { position: relative; }
+.product-placeholder { width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; padding: 20px; background: radial-gradient(circle at 20% 20%, #e9e3ff, transparent 50%), linear-gradient(140deg,#f7f4ff,#efeefe); color: #423475; text-align: center; }
+.product-placeholder .placeholder-icon { font-size: clamp(2.8rem,5vw,4.8rem); line-height: 1.15; filter: drop-shadow(0 6px 8px rgb(75 48 114 / 11%)); }
+.product-placeholder .placeholder-label { display: block; font-size: .72rem; line-height: 1.3; font-weight: 800; text-transform: uppercase; letter-spacing: .09em; color: #67538e; overflow-wrap: anywhere; }
+.detail-placeholder { background: radial-gradient(circle at 30% 20%, #e8e1ff, transparent 60%), linear-gradient(135deg,#f7f2ff,#efebff); color: #493a87; }
+.load-more-wrap { display: flex; justify-content: center; margin: 26px 0 8px; }
+.load-more-button { border: 1.5px solid var(--primary); background: var(--surface); color: var(--primary); font-size: .92rem; font-weight: 800; padding: 13px 22px; min-height: 48px; border-radius: 14px; }
+.load-more-button:hover { background: var(--accent); filter: none; }
+.demo-catalog-note { font-size: .75rem; color: var(--muted); margin: 14px 0 6px; text-align: center; line-height: 1.6; }
+body.dark .product-placeholder { background: linear-gradient(140deg,#302a4c,#25243b); color: #d0c4ff; }
+body.dark .placeholder-label { color: #c2b4f3; }
+body.dark .detail-placeholder { background: linear-gradient(140deg,#302a4c,#24243b); }
+@media (max-width: 560px) {
+  .product-placeholder { gap: 6px; padding: 11px; }
+  .product-placeholder .placeholder-icon { font-size: clamp(2.4rem,10vw,3.6rem); }
+  .product-placeholder .placeholder-label { font-size: .64rem; }
+  .load-more-wrap { margin-top: 18px; }
+  .load-more-button { width: min(100%,320px); }
+}

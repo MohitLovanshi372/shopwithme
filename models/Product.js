@@ -1,8 +1,10 @@
 const mongoose = require('mongoose');
+const { CATEGORY_LABELS } = require('../catalog');
+const allowedCategories = Object.keys(CATEGORY_LABELS).filter(c => c !== 'all');
 const schema = new mongoose.Schema({
   name: { type: String, required: true, trim: true, maxlength: 80 },
   brand: { type: String, required: true, trim: true, maxlength: 60 },
-  category: { type: String, enum: ['watch', 'accessories', 'fashion', 'electronics', 'other'], required: true },
+  category: { type: String, enum: allowedCategories, required: true },
   description: { type: String, default: '', maxlength: 500 },
   price: { type: Number, required: true, min: 1, max: 10000000 },
   mrp: { type: Number, required: true, min: 1, max: 10000000 },

@@ -1,4 +1,72 @@
-# ShopWithMe — Phase 3 Premium Storefront
+# ShopWithMe — 124 Demo Products (Phase 5)
+
+This branch adds **40 new sample products** to the previous catalog of 84, for **124 example listings across 15 categories**, preserving the original six photographed listings and all prior sample entries.
+
+### What's new
+
+- 40 distinct example listings across mobiles, laptops, electronics, fashion, footwear, watches, accessories, home, beauty, books, toys, sports, groceries, gaming and other items.
+- Each new item includes a name, sample brand, illustrative price, MRP, quantity, category and description.
+- No images were invented or borrowed for new listings; the existing category-specific illustration placeholders remain available.
+- The existing storefront filters, product details, sorting and 16-item **Show more** pagination already support the expanded catalog.
+- Tests now verify 124 total items, 40 new listings, all categories, pricing and duplicate prevention, plus repeatable MongoDB seeding.
+
+### Add the 40 items to your running site
+
+The code is committed, but it **does not automatically change an existing MongoDB database**. After checking out this branch and configuring `.env`, run:
+
+```bash
+npm install
+npm run seed
+npm start
+```
+
+`npm run seed` inserts missing catalog entries based on the name-and-brand pair; it does not overwrite existing prices or stock. If the earlier 84 items were already seeded with matching names and brands, the command should insert only the missing 40. This is a demo: listing prices and inventory are **illustrative**, not verified real offers.
+
+### Git workflow
+
+Branch: `phase5-add-40-more-demo-products`, based on `phase4-expanded-demo-catalog`. Changes are proposed through a draft PR and are not merged into `main`.
+
+---
+## Phase 4 — 84 item foundation (previous branch)
+
+This branch extends the Phase 3 storefront with **84 sample products across 15 categories**, keeping the original six photo-backed entries. It does not change the repository's `main` branch.
+
+## Add the sample products to your database
+
+Run this from the project folder with a working MongoDB connection:
+
+```bash
+npm install
+# Configure .env from .env.example with MONGODB_URI and SESSION_SECRET
+npm run seed
+npm start
+```
+
+The catalog lives in `data/demo-products.js`. `npm run seed` inserts missing demo entries into the MongoDB database specified by `MONGODB_URI`. **Committing files does not automatically populate your running database**; re-run the seed command for an existing installation. Repeat runs do not overwrite records matched by exact name and brand. Existing records are intentionally preserved.
+
+### Categories
+
+Mobiles, Laptops, Electronics, Fashion, Footwear, Watches, Accessories, Home & Living, Beauty & Care, Books & Stationery, Toys & Games, Sports & Fitness, Groceries, Gaming and Other.
+
+### Catalog UX
+
+- The website shows 16 products initially, with a **Show more products** button to browse the rest.
+- Category chips and administrator category options are generated from shared catalog labels.
+- Product search, price filtering, stock filtering, sorting and details work across the expanded catalog.
+- New demo products use relevant category placeholders when no product photo exists; original product photos remain unchanged.
+- Prices, brands, product descriptions and stock quantities for the newly added sample entries are illustrative, **not real offers or verified inventory**.
+- Product CRUD remains admin-only; these are demo products, not a live e-commerce marketplace.
+
+### Automated checks
+
+`tests/demo-products.test.js` checks category counts, duplicate names, validation, filter behavior, correct images, and idempotent MongoDB seeding. GitHub Actions runs the whole test suite with a MongoDB service.
+
+### Remaining work
+
+Replace placeholders with licensed product images and accurate catalog data before any real launch; support product image uploads securely, server-side pagination for large catalogs, real seller inventory and legitimate checkout before accepting real orders.
+
+---
+## Phase 3 foundation
 
 Phase 3 builds on the Phase 2 development branch without modifying main. It upgrades the premium homepage, catalog discovery and adds a dedicated in-app product detail screen.
 

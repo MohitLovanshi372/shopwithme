@@ -1,0 +1,29 @@
+name: Phase 4 expanded catalog tests
+on:
+  push:
+    branches:
+      - phase4-expanded-demo-catalog
+  pull_request:
+    branches:
+      - phase3-premium-storefront
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7.0
+        ports:
+          - 27017:27017
+    env:
+      NODE_ENV: test
+      SESSION_SECRET: phase4-ci-test-secret-not-for-deployment-123456
+      MONGODB_URI: mongodb://127.0.0.1:27017/shopwithme_phase4_ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install Node dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run catalog, API and validation tests
+        run: npm test
