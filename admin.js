@@ -5,7 +5,7 @@
   const $ = id => document.getElementById(id);
   const { CATEGORY_LABELS } = window.ShopCatalog;
   const money = amount => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Number(amount) || 0);
-  const state = { csrf: '', user: null, products: [], orders: [], customers: [], stats: null };
+  const state = { csrf: '', user: null, products: [], orders: [], customers: [], stats: null, importPreview: null };
   const views = Object.freeze({ overview: 'Dashboard overview', products: 'Products & inventory', orders: 'Demo orders', customers: 'Registered customers' });
 
   function node(tag, className = '', value) {
@@ -238,6 +238,9 @@
     $('adminProductForm').reset();
     $('adminProductId').value = '';
     $('productFormTitle').textContent = 'Add product';
+    $('productPhotoFile').value = '';
+    $('photoUploadStatus').textContent = 'Only upload images you own or are permitted to use.';
+    updatePhotoPreview();
   }
   function showEditor() {
     $('adminEditorPanel').hidden = false;
@@ -252,7 +255,7 @@
     $('newProductName').value = p.name;
     $('newProductBrand').value = p.brand;
     $('newProductCategory').value = p.category;
-    $('newProductImage').value = p.image || '';
+    selectPhoto(p.image || '');
     $('newProductPrice').value = p.price;
     $('newProductMrp').value = p.mrp;
     $('newProductStock').value = p.stock;
@@ -269,6 +272,97 @@
         $(id).appendChild(option);
       }
     }
+  }
+  function selectPhoto(value) {
+    const select = $('newProductImage');
+    if (value && !Array.from(select.options).some(option => option.value === value)) {
+      const option = node('option', '', 'Uploaded: ' + value.split('/').pop().slice(0, 16));
+      option.value = value;
+      select.appendChild(option);
+    }
+    select.value = value || '';
+    updatePhotoPreview();
+  }
+  function updatePhotoPreview() {
+    const img = $('productPhotoPreview'), value = $('newProductImage').value;
+    img.hidden = !value;
+    if (value) img.src = '/' + value;
+    else img.removeAttribute('src');
+  }
+  async function uploadProductPhoto() {
+    const image = $('productPhotoFile').files[0];
+    if (!image) return $('photoUploadStatus').textContent = 'Choose a product photo first.';
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(image.type) || image.size > 3 * 1024 * 1024)
+      return $('photoUploadStatus').textContent = 'Use a JPEG, PNG or WebP under 3 MB.';
+    const form = new FormData();
+    form.append('image', image);
+    const button = $('uploadPhotoButton');
+    button.disabled = true;
+    $('photoUploadStatus').textContent = 'Uploading and optimizing photo…';
+    try {
+      const response = await fetch('/api/admin/product-images', {
+        method: 'POST', body: form, credentials: 'same-origin',
+        headers: { 'X-CSRF-Token': state.csrf }
+      });
+      const data = await response.json();
+      if (!response.ok) throw Error(data.error || 'Image upload failed.');
+      selectPhoto(data.image);
+      $('photoUploadStatus').textContent = 'Photo uploaded. Save this product to use it on the buyer website.';
+    } catch (error) {
+      $('photoUploadStatus').textContent = error.message;
+    } finally { button.disabled = false; }
+  }
+  async function lookupImport() {
+    const barcode = $('importBarcode').value.trim();
+    if (!/^[0-9]{8,14}$/.test(barcode)) {
+      $('importStatus').textContent = 'Enter an 8–14 digit product barcode.';
+      return;
+    }
+    const button = $('lookupBarcodeButton');
+    button.disabled = true;
+    state.importPreview = null;
+    $('importPreviewPanel').hidden = true;
+    $('importStatus').textContent = 'Checking Open Food Facts product data…';
+    try {
+      const result = await api('/admin/import/openfoodfacts/' + barcode);
+      state.importPreview = result.product;
+      $('importProductName').textContent = result.product.name;
+      $('importProductBrand').textContent = result.product.brand;
+      $('importProductDescription').textContent = result.product.description;
+      $('importSourceLink').href = result.product.sourceUrl;
+      $('importPhoto').src = result.product.imageUrl;
+      $('importPhoto').hidden = false;
+      $('importPreviewPanel').hidden = false;
+      $('importStatus').textContent = 'Product found. Verify that you stock this item, then enter your own actual stock, price and MRP.';
+    } catch (error) { $('importStatus').textContent = error.message; }
+    finally { button.disabled = false; }
+  }
+  async function importProduct(event) {
+    event.preventDefault();
+    const item = state.importPreview;
+    if (!item || item.barcode !== $('importBarcode').value.trim())
+      return $('importStatus').textContent = 'Look up the barcode again before importing.';
+    const body = {
+      price: Number($('importPrice').value),
+      mrp: Number($('importMrp').value),
+      stock: Number($('importStock').value)
+    };
+    if (body.mrp < body.price) return $('importStatus').textContent = 'MRP must not be less than selling price.';
+    const button = $('confirmImportButton');
+    button.disabled = true;
+    $('importStatus').textContent = 'Importing licensed source photo and product details…';
+    try {
+      const result = await api('/admin/import/openfoodfacts/' + item.barcode, { method: 'POST', body });
+      state.importPreview = null;
+      $('importPreviewPanel').hidden = true;
+      $('importForm').reset();
+      await loadDashboard();
+      $('adminCategoryFilter').value = 'grocery';
+      renderProducts();
+      $('importStatus').textContent = 'Imported: ' + result.product.name + '. Your own store price and stock are now used.';
+      showMessage('Product with credited source image added to the catalog.');
+    } catch (error) { $('importStatus').textContent = error.message; }
+    finally { button.disabled = false; }
   }
   async function saveProduct(event) {
     event.preventDefault();
@@ -350,6 +444,10 @@
   $('cancelProductEdit').addEventListener('click', closeEditor);
   $('resetProductForm').addEventListener('click', resetForm);
   $('adminProductForm').addEventListener('submit', saveProduct);
+  $('newProductImage').addEventListener('change', updatePhotoPreview);
+  $('uploadPhotoButton').addEventListener('click', uploadProductPhoto);
+  $('lookupBarcodeButton').addEventListener('click', lookupImport);
+  $('importForm').addEventListener('submit', importProduct);
   $('adminLogout').addEventListener('click', () => logout().catch(renderError));
   $('adminSwitchAccount').addEventListener('click', async () => {
     try { await logout(); } catch (error) { $('adminLoginError').textContent = error.message; }
