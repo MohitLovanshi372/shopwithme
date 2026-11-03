@@ -110,7 +110,14 @@
     const who = cell(tr, order.buyerName || 'Buyer');
     who.append(node('span', 'subline', order.buyerEmail || ''));
     if (!recent && order.shippingAddress) {
-      who.append(node('span', 'subline', order.shippingAddress.city + ' · ' + order.shippingAddress.pincode));
+      const address = order.shippingAddress;
+      const detail = node('details', 'delivery-address-details');
+      const summary = node('summary', '', 'View delivery address');
+      const addressLine = [address.addressLine1, address.addressLine2, address.city,
+        address.state, address.pincode].filter(Boolean).join(', ');
+      detail.append(summary, node('span', 'subline', addressLine),
+        node('span', 'subline', 'Phone: ' + (address.phone || 'Not provided')));
+      who.appendChild(detail);
     }
     cell(tr, order.itemCount ?? 0);
     cell(tr, money(order.total));
