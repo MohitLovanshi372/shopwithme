@@ -7,12 +7,16 @@ const User = require('../models/User');
 const { createApp } = require('../server');
 const { productInput } = require('../lib/validation');
 
+const { resetMemoryDb } = require('../lib/memory-db');
+
 let app;
 before(async () => {
-  assert.ok(process.env.MONGODB_URI, 'Set a disposable test MONGODB_URI.');
-  assert.ok(process.env.NODE_ENV === 'test', 'NODE_ENV=test is required for integration tests.');
-  await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 15000 });
-  await mongoose.connection.dropDatabase();
+  if (process.env.MONGODB_URI) {
+    await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 15000 });
+    await mongoose.connection.dropDatabase();
+  } else {
+    resetMemoryDb();
+  }
   app = createApp();
 });
 after(async () => {

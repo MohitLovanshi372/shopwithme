@@ -24,23 +24,98 @@
       <button id="darkToggle" class="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">🌙</button>
     </header>
 
-    <section id="login" class="login-panel">
-  <div class="login-card">
-    <p class="eyebrow">ShopWithMe</p>
-    <h1>Welcome to your shopping account.</h1>
-    <p class="muted">Sign in or create a buyer account. Your cart is stored with your account in MongoDB.</p>
-    <form id="authForm">
-      <label for="authMode">Choose an action</label>
-      <select id="authMode"><option value="login">Sign in</option><option value="register">Create account</option></select>
-      <div id="registerNameRow" hidden><label for="username">Display name</label><input id="username" maxlength="60" autocomplete="name"></div>
-      <label for="email">Email</label><input id="email" type="email" autocomplete="email" maxlength="254" required>
-      <label for="password">Password</label><input id="password" type="password" minlength="12" autocomplete="current-password" required>
-      <p class="helper">For registration, choose at least 12 characters. Never reuse an important password in a demo project.</p>
-      <p id="authError" class="error-text" role="alert"></p>
-      <button class="btn-primary" type="submit" id="authSubmit">Sign in</button>
-    </form>
-  </div>
-</section>
+    <div id="toastBanner" class="toast-banner" role="status" aria-live="polite" hidden></div>
+
+    <section id="login" class="login-panel" aria-label="Account sign in and registration">
+      <div class="login-layout">
+        <div class="login-showcase">
+          <span class="showcase-badge">✦ CURATED MARKETPLACE DEMO</span>
+          <h2>Your everyday shopping store, elevated.</h2>
+          <p class="showcase-lead">Discover curated watches, audio gear, fashion, and workspace essentials with persistent account carts, wishlists, and instant demo checkout.</p>
+          <ul class="showcase-features" aria-label="Platform highlights">
+            <li>
+              <span class="feature-icon" aria-hidden="true">🛍️</span>
+              <div>
+                <strong>120+ Curated Products</strong>
+                <span>Filter by category, price, discount, and live stock availability.</span>
+              </div>
+            </li>
+            <li>
+              <span class="feature-icon" aria-hidden="true">🔒</span>
+              <div>
+                <strong>Persistent Account Cart &amp; Wishlist</strong>
+                <span>Create a personal buyer account or explore immediately with 1-click demo profiles.</span>
+              </div>
+            </li>
+            <li>
+              <span class="feature-icon" aria-hidden="true">⚙️</span>
+              <div>
+                <strong>Admin Inventory &amp; Analytics</strong>
+                <span>Switch to the Admin demo account anytime to create, edit, or manage store products.</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="login-card">
+          <div class="login-card-header">
+            <p class="eyebrow">ShopWithMe Account</p>
+            <h1 id="authHeading">Welcome back</h1>
+            <p class="muted" id="authSubheading">Sign in to access your saved cart, wishlist, and demo orders, or create a new buyer account in seconds.</p>
+          </div>
+
+          <div class="auth-mode-tabs" role="tablist" aria-label="Authentication mode">
+            <button type="button" class="auth-tab active" id="authTabLogin" data-auth-mode="login" role="tab" aria-selected="true">Sign In</button>
+            <button type="button" class="auth-tab" id="authTabRegister" data-auth-mode="register" role="tab" aria-selected="false">Create Account</button>
+          </div>
+
+          <form id="authForm" novalidate>
+            <div class="visually-hidden">
+              <label for="authMode">Choose an action</label>
+              <select id="authMode"><option value="login">Sign in</option><option value="register">Create account</option></select>
+            </div>
+
+            <div id="registerNameRow" class="form-field" hidden>
+              <label for="username">Full name</label>
+              <input id="username" type="text" maxlength="60" autocomplete="name" placeholder="e.g. Aarav Sharma">
+            </div>
+
+            <div class="form-field">
+              <label for="email">Email address</label>
+              <input id="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required>
+            </div>
+
+            <div class="form-field">
+              <div class="label-row">
+                <label for="password">Password</label>
+                <button type="button" id="togglePassword" class="password-toggle" aria-label="Show password">Show</button>
+              </div>
+              <input id="password" type="password" minlength="6" maxlength="72" autocomplete="current-password" placeholder="At least 6 characters" required>
+            </div>
+
+            <p class="helper" id="passwordHelper">Use at least 6 characters. Never reuse a real banking password in a demo store.</p>
+            <p id="authError" class="error-text" role="alert"></p>
+            <button class="btn-primary auth-submit-btn" type="submit" id="authSubmit">Sign in to ShopWithMe</button>
+
+            <div class="demo-login-presets">
+              <div class="demo-divider"><span>Or try instant 1-click demo access</span></div>
+              <div class="demo-buttons-grid">
+                <button type="button" id="demoBuyerBtn" class="demo-preset-btn">
+                  <span class="demo-role-tag">Buyer</span>
+                  <strong>Demo Buyer</strong>
+                  <small>Shop, wishlist &amp; checkout</small>
+                </button>
+                <button type="button" id="demoAdminBtn" class="demo-preset-btn">
+                  <span class="demo-role-tag admin">Admin</span>
+                  <strong>Demo Admin</strong>
+                  <small>Manage inventory &amp; stats</small>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
 
     <div id="workspace" class="workspace" hidden>
       <nav id="navBar" class="nav" aria-label="Shop navigation">
@@ -208,7 +283,24 @@
               <div><label for="newProductName">Product name</label><input id="newProductName" maxlength="80" minlength="2" required></div>
               <div><label for="newProductBrand">Brand</label><input id="newProductBrand" maxlength="60" required></div>
               <div><label for="newProductCategory">Category</label><select id="newProductCategory"><option value="watch">Watch</option><option value="accessories">Accessories</option><option value="fashion">Fashion</option><option value="electronics">Electronics</option><option value="other">Other</option></select></div>
-              <div><label for="newProductImage">Image</label><select id="newProductImage"><option value="">No image</option><option value="Screenshot_2025_1128_194841.png">Watch</option><option value="Screenshot_2025_1128_195235.png">Earbuds</option><option value="19784636_1200_A.jpg">Fashion</option><option value="download.jpeg">Keyboard</option><option value="Screenshot_2025_1128_200458.png">Mobile cover</option><option value="Screenshot_2025_1128_201134.png">Laptop</option></select></div>
+              <div><label for="newProductImage">Product image</label><select id="newProductImage">
+                <option value="flagship-smartphone.jpg">Flagship 5G Smartphone (Studio)</option>
+                <option value="ultrabook-laptop.jpg">Ultrabook Laptop Pro (Studio)</option>
+                <option value="running-sneakers.jpg">Athletic Running Sneakers (Studio)</option>
+                <option value="chronograph-watch.jpg">Luxury Chronograph Watch (Studio)</option>
+                <option value="Screenshot_2025_1128_194841.png">Fire-Boltt Smart Watch</option>
+                <option value="Screenshot_2025_1128_195235.png">boAt Wireless Earbuds</option>
+                <option value="19784636_1200_A.jpg">Puma Cotton T-Shirt</option>
+                <option value="download.jpeg">HP Wired Keyboard</option>
+                <option value="Screenshot_2025_1128_200458.png">Spigen Mobile Cover</option>
+                <option value="Screenshot_2025_1128_201134.png">ASUS Gaming V16 Laptop</option>
+                <option value="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80">Sony Wireless Headphones</option>
+                <option value="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80">Red Trail Running Trainers</option>
+                <option value="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80">Minimalist Sports Watch</option>
+                <option value="https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=800&q=80">Skincare Daily Cleanser</option>
+                <option value="https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=800&q=80">Programming Guide Book</option>
+                <option value="">Category illustration placeholder</option>
+              </select></div>
               <div><label for="newProductPrice">Price ₹</label><input id="newProductPrice" type="number" min="1" max="10000000" step="1" required></div>
               <div><label for="newProductMrp">MRP ₹</label><input id="newProductMrp" type="number" min="1" max="10000000" step="1" required></div>
               <div><label for="newProductStock">Available stock</label><input id="newProductStock" type="number" min="0" max="100000" step="1" required></div>

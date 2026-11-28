@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const { CATEGORY_LABELS } = require('../catalog');
+const { createHybridModel, makeProductDoc } = require('../lib/memory-db');
 const allowedCategories = Object.keys(CATEGORY_LABELS).filter(c => c !== 'all');
 const schema = new mongoose.Schema({
   name: { type: String, required: true, trim: true, maxlength: 80 },
@@ -12,4 +13,5 @@ const schema = new mongoose.Schema({
   image: { type: String, default: '' },
   active: { type: Boolean, default: true }
 }, { timestamps: true });
-module.exports = mongoose.model('Product', schema);
+const MongooseProduct = mongoose.models.Product || mongoose.model('Product', schema);
+module.exports = createHybridModel(MongooseProduct, 'products', makeProductDoc);

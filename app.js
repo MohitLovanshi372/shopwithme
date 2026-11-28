@@ -5,7 +5,44 @@
   const { filterAndSort, discountPercent, CATEGORY_LABELS, CATEGORY_ICONS } = window.ShopCatalog;
   const PAGE_SIZE = 16;
   const tabs = new Set(['home', 'productDetails', 'wishlist', 'cart', 'orders', 'chat', 'profile', 'admin']);
-  const state = { user: null, csrf: '', products: [], cart: [], summary: null, orders: [], wishlist: new Set(), category: 'all', selectedProductId: null, visibleLimit: PAGE_SIZE, filteredCount: 0 };
+  const state = {
+    user: null,
+    csrf: '',
+    authToken: '',
+    products: [],
+    cart: [],
+    summary: null,
+    orders: [],
+    wishlist: new Set(),
+    category: 'all',
+    selectedProductId: null,
+    visibleLimit: PAGE_SIZE,
+    filteredCount: 0
+  };
+  try {
+    state.authToken = sessionStorage.getItem('shopwithme.authToken') || '';
+  } catch (_) { /* ignore storage errors */ }
+
+  function saveAuthToken(token) {
+    state.authToken = token || '';
+    try {
+      if (state.authToken) sessionStorage.setItem('shopwithme.authToken', state.authToken);
+      else sessionStorage.removeItem('shopwithme.authToken');
+    } catch (_) { /* ignore storage errors */ }
+  }
+
+  let toastTimer = null;
+  function showToast(message, isError = false) {
+    const banner = $('toastBanner');
+    if (!banner) return;
+    banner.textContent = message;
+    banner.classList.toggle('error', Boolean(isError));
+    banner.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      banner.hidden = true;
+    }, 3600);
+  }
 
   function node(tag, className = '', text) {
     const n = document.createElement(tag);
@@ -20,13 +57,21 @@
     return b;
   }
   function showError(e) {
-    window.alert(e?.message || 'Something went wrong. Please retry.');
+    const msg = e?.message || 'Something went wrong. Please retry.';
+    if (!state.user && $('authError')) {
+      $('authError').textContent = msg;
+    }
+    showToast(msg, true);
   }
   async function api(path, options = {}) {
     const { body, method = 'GET' } = options;
     const response = await fetch('/api' + path, {
       method, credentials: 'same-origin',
-      headers: { ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...(method !== 'GET' ? { 'X-CSRF-Token': state.csrf } : {}) },
+      headers: {
+        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(method !== 'GET' ? { 'X-CSRF-Token': state.csrf } : {}),
+        ...(state.authToken ? { 'X-Auth-Token': state.authToken } : {})
+      },
       ...(body !== undefined ? { body: JSON.stringify(body) } : {})
     });
     const json = await response.json();
@@ -56,6 +101,7 @@
   }
   function signedOut() {
     state.user = null; state.products = []; state.cart = []; state.orders = []; state.wishlist.clear();
+    saveAuthToken('');
     $('workspace').hidden = true;
     $('headerTools').hidden = true;
     state.selectedProductId = null;
@@ -65,34 +111,88 @@
     $('authError').textContent = '';
     $('password').value = '';
   }
+  function setAuthMode(modeValue) {
+    $('authMode').value = modeValue === 'register' ? 'register' : 'login';
+    authMode();
+  }
   function authMode() {
     const register = $('authMode').value === 'register';
     $('registerNameRow').hidden = !register;
     $('username').required = register;
     $('password').autocomplete = register ? 'new-password' : 'current-password';
-    $('authSubmit').textContent = register ? 'Create buyer account' : 'Sign in';
+    $('authSubmit').textContent = register ? 'Create buyer account' : 'Sign in to ShopWithMe';
+    if ($('authHeading')) $('authHeading').textContent = register ? 'Create your account' : 'Welcome back';
+    if ($('authSubheading')) {
+      $('authSubheading').textContent = register
+        ? 'Register a new buyer profile to save your shopping cart, wishlist, and demo order history.'
+        : 'Sign in to access your saved cart, wishlist, and demo orders, or create a new buyer account in seconds.';
+    }
+    if ($('authTabLogin')) {
+      $('authTabLogin').classList.toggle('active', !register);
+      $('authTabLogin').setAttribute('aria-selected', String(!register));
+    }
+    if ($('authTabRegister')) {
+      $('authTabRegister').classList.toggle('active', register);
+      $('authTabRegister').setAttribute('aria-selected', String(register));
+    }
     $('authError').textContent = '';
+  }
+  async function loginWithCredentials(mode, body) {
+    $('authSubmit').disabled = true;
+    $('authError').textContent = '';
+    try {
+      if (!state.csrf) {
+        const csrfRes = await api('/auth/csrf');
+        state.csrf = csrfRes.csrfToken;
+      }
+      const result = await api('/auth/' + (mode === 'register' ? 'register' : 'login'), { method: 'POST', body });
+      state.user = result.user;
+      state.csrf = result.csrfToken || state.csrf;
+      if (result.authToken) saveAuthToken(result.authToken);
+      $('password').value = '';
+      signedIn();
+      showToast(mode === 'register' ? 'Account created! Welcome, ' + state.user.name + '.' : 'Signed in as ' + state.user.name + '.');
+      await refreshAll();
+    } catch (err) {
+      $('authError').textContent = err.message;
+    } finally {
+      $('authSubmit').disabled = false;
+    }
   }
   async function submitAuth(event) {
     event.preventDefault();
     const mode = $('authMode').value;
-    const body = { email: $('email').value.trim(), password: $('password').value };
-    if (mode === 'register') body.name = $('username').value.trim();
-    $('authSubmit').disabled = true;
-    try {
-      const result = await api('/auth/' + (mode === 'register' ? 'register' : 'login'), { method: 'POST', body });
-      state.user = result.user; state.csrf = result.csrfToken;
-      $('password').value = '';
-      signedIn();
-      await refreshAll();
-    } catch (err) { $('authError').textContent = err.message; }
-    finally { $('authSubmit').disabled = false; }
+    const email = $('email').value.trim();
+    const password = $('password').value;
+    const name = $('username').value.trim();
+    if (mode === 'register' && name.length < 2) {
+      $('authError').textContent = 'Please enter your full name (at least 2 characters).';
+      $('username').focus();
+      return;
+    }
+    if (!email || !email.includes('@')) {
+      $('authError').textContent = 'Please enter a valid email address.';
+      $('email').focus();
+      return;
+    }
+    if (!password || password.length < 6) {
+      $('authError').textContent = 'Password must be at least 6 characters long.';
+      $('password').focus();
+      return;
+    }
+    const body = { email, password };
+    if (mode === 'register') body.name = name;
+    await loginWithCredentials(mode, body);
   }
   async function signOut() {
-    await api('/auth/logout', { method: 'POST' });
-    signedOut();
-    const r = await api('/auth/csrf');
-    state.csrf = r.csrfToken;
+    try {
+      await api('/auth/logout', { method: 'POST' });
+    } finally {
+      signedOut();
+      const r = await api('/auth/csrf');
+      state.csrf = r.csrfToken;
+      showToast('Signed out of your account.');
+    }
   }
   async function refreshAll() {
     showSkeleton(true);
@@ -183,6 +283,27 @@
       }
     }
   }
+  function resolveImageUrl(image) {
+    if (!image) return '';
+    if (/^https?:\/\//i.test(image) || image.startsWith('/')) return image;
+    return '/' + image;
+  }
+  function makeThumb(p) {
+    const wrap = node('div', 'list-item-thumb');
+    if (p && p.image) {
+      const img = node('img');
+      img.src = resolveImageUrl(p.image);
+      img.alt = p.name || 'Product';
+      img.loading = 'lazy';
+      img.addEventListener('error', () => {
+        wrap.replaceChildren(node('span', '', CATEGORY_ICONS[p.category] || '🛍️'));
+      });
+      wrap.appendChild(img);
+    } else {
+      wrap.appendChild(node('span', '', CATEGORY_ICONS[p?.category] || '🛍️'));
+    }
+    return wrap;
+  }
   function makePlaceholder(category) {
     const box = node('div', 'product-placeholder');
     box.setAttribute('role', 'img');
@@ -201,8 +322,15 @@
   function makeProductCard(p) {
     const card = node('article', 'product-card'), media = node('div', 'product-image');
     if (p.image) {
-      const img = node('img'); img.src = '/' + p.image; img.alt = p.name;
-      img.loading = 'lazy'; img.decoding = 'async'; media.appendChild(img);
+      const img = node('img');
+      img.src = resolveImageUrl(p.image);
+      img.alt = p.name;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.addEventListener('error', () => {
+        media.replaceChildren(makePlaceholder(p.category));
+      });
+      media.appendChild(img);
     } else media.appendChild(makePlaceholder(p.category));
     const body = node('div', 'product-body');
     body.append(node('p', 'muted', p.brand + ' · ' + (CATEGORY_LABELS[p.category] || 'Other')));
@@ -266,8 +394,17 @@
     $('detailPlaceholder').hidden = Boolean(p.image);
     $('detailPlaceholder').textContent = CATEGORY_ICONS[p.category] || '🛍️';
     $('detailPlaceholder').setAttribute('aria-label', (CATEGORY_LABELS[p.category] || 'Product') + ' placeholder');
-    if (p.image) { image.src = '/' + p.image; image.alt = p.name; }
-    else { image.removeAttribute('src'); image.alt = ''; }
+    if (p.image) {
+      image.src = resolveImageUrl(p.image);
+      image.alt = p.name;
+      image.onerror = () => {
+        image.hidden = true;
+        $('detailPlaceholder').hidden = false;
+      };
+    } else {
+      image.removeAttribute('src');
+      image.alt = '';
+    }
     $('detailAdd').disabled = p.stock < 1;
     $('detailWishlist').textContent = state.wishlist.has(p.id) ? '♥ Saved to wishlist' : '♡ Save to wishlist';
     $('detailWishlist').setAttribute('aria-pressed', String(state.wishlist.has(p.id)));
@@ -288,15 +425,16 @@
     for (const id of state.wishlist) {
       const p = state.products.find(item => item.id === id);
       if (!p) continue;
-      const row = node('div', 'list-item'), info = node('div'), actions = node('div', 'item-actions');
-      info.append(node('strong', '', p.name), node('p', 'muted', formatINR(p.price)));
+      const row = node('div', 'list-item'), left = node('div', 'list-item-main'), info = node('div'), actions = node('div', 'item-actions');
+      info.append(node('strong', '', p.name), node('p', 'muted', p.brand + ' · ' + formatINR(p.price)));
+      left.append(makeThumb(p), info);
       const move = btn('Move to cart', async () => {
         await addToCart(id);
         state.wishlist.delete(id); saveWishlist(); renderWishlist(); renderProducts(); renderCounts();
       }, 'btn-primary');
       move.disabled = p.stock < 1;
       actions.append(move, btn('Remove', () => toggleWishlist(id)));
-      row.append(info, actions); box.appendChild(row);
+      row.append(left, actions); box.appendChild(row);
     }
   }
   async function refreshCart() {
@@ -313,20 +451,24 @@
     const item = state.cart.find(i => i.productId === id);
     if (item && item.quantity >= 99) throw Error('Maximum quantity is 99.');
     await setQuantity(id, (item?.quantity || 0) + 1);
+    const prod = state.products.find(p => p.id === id);
+    if (prod) showToast('Added "' + prod.name + '" to your cart.');
   }
   function renderCart() {
     const box = $('cartList'); box.replaceChildren();
     if (!state.cart.length) box.appendChild(node('p', 'empty-state', 'Your cart is empty. Add something from the shop.'));
     for (const item of state.cart) {
-      const row = node('div', 'list-item'), info = node('div'), actions = node('div', 'item-actions');
+      const prod = state.products.find(p => p.id === item.productId) || item;
+      const row = node('div', 'list-item'), left = node('div', 'list-item-main'), info = node('div'), actions = node('div', 'item-actions');
       info.append(node('strong', '', item.name), node('p', 'muted', formatINR(item.price) + ' each'));
+      left.append(makeThumb(prod), info);
       const minus = btn('−', () => setQuantity(item.productId, item.quantity - 1));
       minus.setAttribute('aria-label', 'Decrease ' + item.name);
       const plus = btn('+', () => setQuantity(item.productId, item.quantity + 1));
       plus.disabled = item.quantity >= item.stock || item.quantity >= 99;
       plus.setAttribute('aria-label', 'Increase ' + item.name);
       actions.append(minus, node('span', 'quantity', item.quantity), plus, btn('Remove', () => setQuantity(item.productId, 0)));
-      row.append(info, actions); box.appendChild(row);
+      row.append(left, actions); box.appendChild(row);
     }
     const totals = state.summary;
     const summary = $('cartSummary'); summary.replaceChildren();
@@ -400,14 +542,15 @@
     const box = $('adminProducts'); box.replaceChildren();
     if (!state.products.length) box.appendChild(node('p', 'empty-state', 'No products yet. Create your first item.'));
     for (const p of state.products) {
-      const row = node('div', 'list-item'), info = node('div'), actions = node('div', 'item-actions');
-      info.append(node('strong', '', p.name), node('p', 'muted', formatINR(p.price) + ' · Stock ' + p.stock));
+      const row = node('div', 'list-item'), left = node('div', 'list-item-main'), info = node('div'), actions = node('div', 'item-actions');
+      info.append(node('strong', '', p.name), node('p', 'muted', p.brand + ' · ' + formatINR(p.price) + ' · Stock ' + p.stock));
+      left.append(makeThumb(p), info);
       actions.append(btn('Edit', () => fillAdminForm(p)), btn('Deactivate', async () => {
-        if (!window.confirm('Deactivate ' + p.name + '?')) return;
         await api('/products/' + p.id, { method: 'DELETE' });
+        showToast('Deactivated ' + p.name + '.');
         await reloadProducts();
       }));
-      row.append(info, actions); box.appendChild(row);
+      row.append(left, actions); box.appendChild(row);
     }
   }
   async function reloadProducts() {
@@ -430,7 +573,9 @@
     };
     const id = $('adminProductId').value;
     await api('/products' + (id ? '/' + id : ''), { method: id ? 'PUT' : 'POST', body });
-    resetAdminForm(); await reloadProducts();
+    resetAdminForm();
+    showToast(id ? 'Product updated.' : 'Product created.');
+    await reloadProducts();
   }
   function sendMessage(e) {
     e.preventDefault();
@@ -446,6 +591,40 @@
   }
   $('authForm').addEventListener('submit', e => submitAuth(e).catch(showError));
   $('authMode').addEventListener('change', authMode);
+  document.querySelectorAll('[data-auth-mode]').forEach(tabBtn => {
+    tabBtn.addEventListener('click', () => setAuthMode(tabBtn.dataset.authMode));
+  });
+  if ($('togglePassword')) {
+    $('togglePassword').addEventListener('click', () => {
+      const pw = $('password');
+      const showing = pw.type === 'text';
+      pw.type = showing ? 'password' : 'text';
+      $('togglePassword').textContent = showing ? 'Show' : 'Hide';
+      $('togglePassword').setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+    });
+  }
+  if ($('demoBuyerBtn')) {
+    $('demoBuyerBtn').addEventListener('click', () => {
+      setAuthMode('login');
+      $('email').value = 'buyer@shopwithme.demo';
+      $('password').value = 'BuyerPassword2026!';
+      loginWithCredentials('login', {
+        email: 'buyer@shopwithme.demo',
+        password: 'BuyerPassword2026!'
+      }).catch(showError);
+    });
+  }
+  if ($('demoAdminBtn')) {
+    $('demoAdminBtn').addEventListener('click', () => {
+      setAuthMode('login');
+      $('email').value = 'admin@shopwithme.demo';
+      $('password').value = 'AdminPassword2026!';
+      loginWithCredentials('login', {
+        email: 'admin@shopwithme.demo',
+        password: 'AdminPassword2026!'
+      }).catch(showError);
+    });
+  }
   $('logoutButton').addEventListener('click', () => signOut().catch(showError));
   $('searchBox').addEventListener('input', () => {
     state.visibleLimit = PAGE_SIZE;

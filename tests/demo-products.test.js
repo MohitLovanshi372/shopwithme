@@ -15,7 +15,13 @@ test('124 illustrated demo product entries with complete fields and no duplicate
     assert.ok(p.description.length > 10);
     assert.ok(p.price > 0 && p.mrp >= p.price);
     assert.ok(p.stock >= 0);
-    assert.ok(p.image === '' || p.image.endsWith('.png') || p.image.endsWith('.jpg') || p.image.endsWith('.jpeg'));
+    assert.ok(
+      p.image.endsWith('.png') ||
+      p.image.endsWith('.jpg') ||
+      p.image.endsWith('.jpeg') ||
+      p.image.startsWith('https://images.unsplash.com/photo-'),
+      'Expected real product image for ' + p.name
+    );
     const key = (p.name + '/' + p.brand).toLowerCase();
     assert.ok(!signatures.has(key), 'Duplicate ' + key);
     signatures.add(key);
@@ -41,9 +47,9 @@ test('all expanded categories work with search, price and stock filters', () => 
   assert.ok(filterAndSort(items, { priceRange: 'under500' }).every(p => p.price <= 499));
 });
 
-test('first six listings retain original photographs; new listings use no misleading photos', () => {
+test('first six listings retain original photographs; all 124 listings include real product photos', () => {
   assert.equal(items.slice(0, 6).filter(p => p.image).length, 6);
-  assert.ok(items.slice(6).every(p => !p.image));
+  assert.ok(items.every(p => Boolean(p.image)));
 });
 
 test('bulk seed is repeatable and preserves edits to existing rows', { skip: !process.env.MONGODB_URI || process.env.NODE_ENV !== 'test' }, async () => {
@@ -95,7 +101,7 @@ test('40 newly appended products expand all 15 categories without disturbing ear
   };
   const actual = {};
   for (const p of newItems) {
-    assert.equal(p.image, '');
+    assert.ok(p.image.length > 0, 'Expected product image for ' + p.name);
     assert.ok(productInput(p), 'Invalid new product: ' + p.name);
     actual[p.category] = (actual[p.category] || 0) + 1;
   }
