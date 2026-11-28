@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#5b36da">
   <meta name="description" content="ShopWithMe — responsive shopping storefront with account-based carts, wishlists, product discovery and an admin preview.">
-  <title>ShopWithMe | Shopping Demo</title>
+  <title>ShopWithMe | Shopping Storefront</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="shop-utils.js"></script>
   <script defer src="catalog.js"></script>
@@ -14,12 +14,29 @@
 <body>
   <div class="app-shell" id="mobile">
     <header class="header">
-      <div class="brand"><span aria-hidden="true">🛍️</span> ShopWithMe <small>DEMO</small></div>
+      <div class="brand">
+        <span class="badge-icon badge-header-brand" aria-hidden="true">🛍️</span>
+        <span class="brand-text">ShopWithMe</span>
+        <small>STORE</small>
+      </div>
       <div class="header-tools" id="headerTools" hidden>
-        <label class="visually-hidden" for="headerSearch">Search products</label>
-        <input id="headerSearch" type="search" placeholder="Search products, brands, categories..." autocomplete="off">
-        <button type="button" class="header-action" data-header-tab="wishlist" aria-label="Open wishlist">♡ <span>Wishlist</span></button>
-        <button type="button" class="header-action" data-header-tab="cart" aria-label="Open cart">🛒 <span>Cart</span></button>
+        <div class="header-search-wrap">
+          <span class="search-badge-icon" aria-hidden="true">🔍</span>
+          <label class="visually-hidden" for="headerSearch">Search products</label>
+          <input id="headerSearch" type="search" placeholder="Search 120+ products, brands, categories..." autocomplete="off">
+        </div>
+        <button type="button" class="header-action" data-header-tab="wishlist" aria-label="Open wishlist">
+          <span class="badge-icon badge-header-rose" aria-hidden="true">♥</span>
+          <span>Wishlist</span>
+        </button>
+        <button type="button" class="header-action" data-header-tab="cart" aria-label="Open cart">
+          <span class="badge-icon badge-header-emerald" aria-hidden="true">🛒</span>
+          <span>Cart</span>
+        </button>
+        <button type="button" class="header-action" data-header-tab="profile" aria-label="Open profile">
+          <span class="badge-icon badge-header-amber" aria-hidden="true">👤</span>
+          <span id="headerUserChip">Account</span>
+        </button>
       </div>
       <button id="darkToggle" class="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">🌙</button>
     </header>
@@ -29,29 +46,29 @@
     <section id="login" class="login-panel" aria-label="Account sign in and registration">
       <div class="login-layout">
         <div class="login-showcase">
-          <span class="showcase-badge">✦ CURATED MARKETPLACE DEMO</span>
-          <h2>Your everyday shopping store, elevated.</h2>
-          <p class="showcase-lead">Discover curated watches, audio gear, fashion, and workspace essentials with persistent account carts, wishlists, and instant demo checkout.</p>
+          <span class="showcase-badge">✦ CURATED RETAIL MARKETPLACE</span>
+          <h2>Shop your favorite brands in one place.</h2>
+          <p class="showcase-lead">Sign in or create your account to unlock 124 curated products across 15 categories, verified shopper ratings, persistent carts, and live order tracking.</p>
           <ul class="showcase-features" aria-label="Platform highlights">
             <li>
-              <span class="feature-icon" aria-hidden="true">🛍️</span>
+              <span class="feature-icon badge-icon badge-showcase-violet" aria-hidden="true">🛍️</span>
               <div>
-                <strong>120+ Curated Products</strong>
-                <span>Filter by category, price, discount, and live stock availability.</span>
+                <strong>124 Curated Products &amp; 15 Categories</strong>
+                <span>Explore watches, smartphones, laptops, fashion, sneakers, beauty, books, and gaming gear.</span>
               </div>
             </li>
             <li>
-              <span class="feature-icon" aria-hidden="true">🔒</span>
+              <span class="feature-icon badge-icon badge-showcase-rose" aria-hidden="true">★</span>
               <div>
-                <strong>Persistent Account Cart &amp; Wishlist</strong>
-                <span>Create a personal buyer account or explore immediately with 1-click demo profiles.</span>
+                <strong>Verified Ratings, Reviews &amp; Wishlists</strong>
+                <span>Compare star ratings, read customer feedback, and save your favorite items across sessions.</span>
               </div>
             </li>
             <li>
-              <span class="feature-icon" aria-hidden="true">⚙️</span>
+              <span class="feature-icon badge-icon badge-showcase-emerald" aria-hidden="true">📦</span>
               <div>
-                <strong>Admin Inventory &amp; Analytics</strong>
-                <span>Switch to the Admin demo account anytime to create, edit, or manage store products.</span>
+                <strong>Full Delivery Checkout &amp; Order Tracker</strong>
+                <span>Apply coupon codes, enter delivery details, and track orders through a 4-stage visual timeline.</span>
               </div>
             </li>
           </ul>
@@ -59,14 +76,23 @@
 
         <div class="login-card">
           <div class="login-card-header">
-            <p class="eyebrow">ShopWithMe Account</p>
+            <div class="login-header-badge-row">
+              <span class="badge-icon badge-violet" aria-hidden="true">🔐</span>
+              <p class="eyebrow">ShopWithMe Account Portal</p>
+            </div>
             <h1 id="authHeading">Welcome back</h1>
-            <p class="muted" id="authSubheading">Sign in to access your saved cart, wishlist, and demo orders, or create a new buyer account in seconds.</p>
+            <p class="muted" id="authSubheading">Sign in to access your saved cart, wishlist, and order history, or create a new buyer account in seconds.</p>
           </div>
 
           <div class="auth-mode-tabs" role="tablist" aria-label="Authentication mode">
-            <button type="button" class="auth-tab active" id="authTabLogin" data-auth-mode="login" role="tab" aria-selected="true">Sign In</button>
-            <button type="button" class="auth-tab" id="authTabRegister" data-auth-mode="register" role="tab" aria-selected="false">Create Account</button>
+            <button type="button" class="auth-tab active" id="authTabLogin" data-auth-mode="login" role="tab" aria-selected="true">
+              <span class="badge-icon badge-tab-violet" aria-hidden="true">→</span>
+              <span>Sign In</span>
+            </button>
+            <button type="button" class="auth-tab" id="authTabRegister" data-auth-mode="register" role="tab" aria-selected="false">
+              <span class="badge-icon badge-tab-rose" aria-hidden="true">✦</span>
+              <span>Create Account</span>
+            </button>
           </div>
 
           <form id="authForm" novalidate>
@@ -76,39 +102,45 @@
             </div>
 
             <div id="registerNameRow" class="form-field" hidden>
-              <label for="username">Full name</label>
+              <label for="username"><span class="field-label-icon" aria-hidden="true">👤</span> Full name</label>
               <input id="username" type="text" maxlength="60" autocomplete="name" placeholder="e.g. Aarav Sharma">
             </div>
 
             <div class="form-field">
-              <label for="email">Email address</label>
+              <label for="email"><span class="field-label-icon" aria-hidden="true">✉️</span> Email address</label>
               <input id="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required>
             </div>
 
             <div class="form-field">
               <div class="label-row">
-                <label for="password">Password</label>
+                <label for="password"><span class="field-label-icon" aria-hidden="true">🔑</span> Password</label>
                 <button type="button" id="togglePassword" class="password-toggle" aria-label="Show password">Show</button>
               </div>
               <input id="password" type="password" minlength="6" maxlength="72" autocomplete="current-password" placeholder="At least 6 characters" required>
             </div>
 
-            <p class="helper" id="passwordHelper">Use at least 6 characters. Never reuse a real banking password in a demo store.</p>
+            <p class="helper" id="passwordHelper">Use at least 6 characters. Your cart and wishlist are automatically synced to your account.</p>
             <p id="authError" class="error-text" role="alert"></p>
             <button class="btn-primary auth-submit-btn" type="submit" id="authSubmit">Sign in to ShopWithMe</button>
 
             <div class="demo-login-presets">
-              <div class="demo-divider"><span>Or try instant 1-click demo access</span></div>
+              <div class="demo-divider"><span>Instant 1-click demo accounts</span></div>
               <div class="demo-buttons-grid">
                 <button type="button" id="demoBuyerBtn" class="demo-preset-btn">
-                  <span class="demo-role-tag">Buyer</span>
+                  <div class="demo-preset-top">
+                    <span class="badge-icon badge-violet" aria-hidden="true">🛍️</span>
+                    <span class="demo-role-tag">Buyer</span>
+                  </div>
                   <strong>Demo Buyer</strong>
-                  <small>Shop, wishlist &amp; checkout</small>
+                  <small>Browse, wishlist &amp; place orders</small>
                 </button>
                 <button type="button" id="demoAdminBtn" class="demo-preset-btn">
-                  <span class="demo-role-tag admin">Admin</span>
+                  <div class="demo-preset-top">
+                    <span class="badge-icon badge-rose" aria-hidden="true">⚙️</span>
+                    <span class="demo-role-tag admin">Admin</span>
+                  </div>
                   <strong>Demo Admin</strong>
-                  <small>Manage inventory &amp; stats</small>
+                  <small>Manage inventory &amp; store stats</small>
                 </button>
               </div>
             </div>
@@ -119,34 +151,93 @@
 
     <div id="workspace" class="workspace" hidden>
       <nav id="navBar" class="nav" aria-label="Shop navigation">
-        <button class="nav-button active" data-tab="home" type="button">🏠 <span>Shop</span></button>
-        <button class="nav-button" data-tab="wishlist" type="button">♡ <span>Wishlist</span> <span class="count" id="wishCount">0</span></button>
-        <button class="nav-button" data-tab="cart" type="button">🛒 <span>Cart</span> <span class="count" id="cartCount">0</span></button>
-        <button class="nav-button" data-tab="orders" type="button">📦 <span>Orders</span></button>
-        <button class="nav-button" data-tab="chat" type="button">💬 <span>Support</span></button>
-        <button class="nav-button" data-tab="profile" type="button">👤 <span>Profile</span></button>
-        <button class="nav-button" data-tab="admin" type="button" id="adminNav" hidden>⚙️ <span>Admin</span></button>
-        <button class="nav-button mobile-more-toggle" id="mobileMoreToggle" type="button" aria-expanded="false" aria-controls="mobileMoreMenu" aria-label="More navigation options">☰ <span>More</span></button>
+        <button class="nav-button active" data-tab="home" type="button">
+          <span class="badge-icon badge-violet" aria-hidden="true">🏠</span>
+          <span>Shop</span>
+        </button>
+        <button class="nav-button" data-tab="wishlist" type="button">
+          <span class="badge-icon badge-rose" aria-hidden="true">♥</span>
+          <span>Wishlist</span>
+          <span class="count" id="wishCount">0</span>
+        </button>
+        <button class="nav-button" data-tab="cart" type="button">
+          <span class="badge-icon badge-emerald" aria-hidden="true">🛒</span>
+          <span>Cart</span>
+          <span class="count" id="cartCount">0</span>
+        </button>
+        <button class="nav-button" data-tab="orders" type="button">
+          <span class="badge-icon badge-amber" aria-hidden="true">📦</span>
+          <span>Orders</span>
+        </button>
+        <button class="nav-button" data-tab="chat" type="button">
+          <span class="badge-icon badge-sky" aria-hidden="true">💬</span>
+          <span>Support</span>
+        </button>
+        <button class="nav-button" data-tab="profile" type="button">
+          <span class="badge-icon badge-indigo" aria-hidden="true">👤</span>
+          <span>Profile</span>
+        </button>
+        <button class="nav-button" data-tab="admin" type="button" id="adminNav" hidden>
+          <span class="badge-icon badge-rose" aria-hidden="true">⚙️</span>
+          <span>Admin</span>
+        </button>
+        <button class="nav-button mobile-more-toggle" id="mobileMoreToggle" type="button" aria-expanded="false" aria-controls="mobileMoreMenu" aria-label="More navigation options">
+          <span class="badge-icon badge-indigo" aria-hidden="true">☰</span>
+          <span>More</span>
+        </button>
         <div class="mobile-more-menu" id="mobileMoreMenu" hidden>
-          <button class="nav-button" data-tab="chat" type="button">💬 <span>Support</span></button>
-          <button class="nav-button" data-tab="profile" type="button">👤 <span>Profile</span></button>
-          <button class="nav-button" data-tab="admin" type="button" id="adminMoreNav" hidden>⚙️ <span>Admin dashboard</span></button>
+          <button class="nav-button" data-tab="chat" type="button">
+            <span class="badge-icon badge-sky" aria-hidden="true">💬</span>
+            <span>Support</span>
+          </button>
+          <button class="nav-button" data-tab="profile" type="button">
+            <span class="badge-icon badge-indigo" aria-hidden="true">👤</span>
+            <span>Profile</span>
+          </button>
+          <button class="nav-button" data-tab="admin" type="button" id="adminMoreNav" hidden>
+            <span class="badge-icon badge-rose" aria-hidden="true">⚙️</span>
+            <span>Admin dashboard</span>
+          </button>
         </div>
       </nav>
+
       <main class="pages">
         <section id="home" class="tab active" aria-label="Shop">
           <div class="hero">
             <img src="banner.jpg" alt="Shopping collection banner">
-            <div class="hero-content"><p class="hero-kicker">YOUR STYLE, YOUR STORE</p><h1>Find something you <em>love.</em></h1><span>Explore everyday essentials and discover new favorites.</span><a class="hero-link" href="#productGrid">Explore products <span aria-hidden="true">↗</span></a></div>
+            <div class="hero-content">
+              <p class="hero-kicker">✦ NEW SEASON CURATION · UP TO 40% OFF</p>
+              <h1>Find something you <em>love.</em></h1>
+              <span>Shop authentic electronics, timepieces, fashion, footwear, home essentials, and more—backed by verified ratings and persistent account carts.</span>
+              <div class="hero-cta-row">
+                <a class="hero-link" href="#productGrid">Explore catalog <span aria-hidden="true">↗</span></a>
+                <span class="hero-coupon-pill">Use code <strong>SHOP50</strong> for ₹50 instant discount</span>
+              </div>
+            </div>
           </div>
-          <div class="trust-strip" aria-label="Shopping demo highlights">
-            <span>✦ Easy product discovery</span><span>♡ Save your favorites</span><span>🛒 Cart saved to account</span>
+
+          <div class="trust-strip" aria-label="Shopping highlights">
+            <span><i class="badge-icon badge-violet" aria-hidden="true">✦</i> 124 Real Brand Products</span>
+            <span><i class="badge-icon badge-amber" aria-hidden="true">★</i> Verified Ratings &amp; Reviews</span>
+            <span><i class="badge-icon badge-rose" aria-hidden="true">♥</i> Account-Synced Wishlist</span>
+            <span><i class="badge-icon badge-emerald" aria-hidden="true">📦</i> Visual Order Tracking</span>
           </div>
-          <div class="section-heading"><div><p class="eyebrow">CURATED COLLECTION</p><h2>Trending products</h2></div><span class="heading-subtitle">Discover your next favorite</span></div>
+
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">CURATED COLLECTION</p>
+              <h2>Trending products</h2>
+            </div>
+            <span class="heading-subtitle">Handpicked across 15 everyday categories</span>
+          </div>
+
           <section class="catalog-toolbar" aria-label="Browse and filter products">
             <div class="catalog-topline">
-              <div><h3>Shop by category</h3><p class="muted">Find just what you're looking for.</p></div>
-              <button id="clearFilters" type="button" class="clear-filters">Reset filters</button>
+              <div>
+                <h3>Shop by category</h3>
+                <p class="muted">Select a category badge or filter by price, discount, and stock.</p>
+              </div>
+              <button id="clearFilters" type="button" class="clear-filters">↺ Reset filters</button>
             </div>
             <div class="category-filters" id="categoryFilters" role="group" aria-label="Product categories">
               <button type="button" class="category-chip active" data-category="all" aria-pressed="true">✦ All</button>
@@ -157,25 +248,38 @@
               <button type="button" class="category-chip" data-category="other" aria-pressed="false">✧ Other</button>
             </div>
             <div class="filter-bar">
-              <div class="filter-search"><label for="searchBox">Search products</label><input id="searchBox" type="search" placeholder="Search by name, brand or category" autocomplete="off"></div>
-              <div><label for="priceFilter">Price range</label><select id="priceFilter">
-                <option value="all">All prices</option>
-                <option value="under500">Under ₹500</option>
-                <option value="from500to2000">₹500 – ₹2,000</option>
-                <option value="from2001to10000">₹2,001 – ₹10,000</option>
-                <option value="over10000">Above ₹10,000</option>
-              </select></div>
-              <div><label for="sortSelect">Sort by</label><select id="sortSelect">
-                <option value="featured">Featured</option>
-                <option value="priceAsc">Price: Low to High</option>
-                <option value="priceDesc">Price: High to Low</option>
-                <option value="nameAsc">Product name A–Z</option>
-                <option value="discountDesc">Biggest discount</option>
-              </select></div>
-              <label class="stock-filter" for="stockOnly"><input id="stockOnly" type="checkbox"><span>In stock only</span></label>
+              <div class="filter-search">
+                <label for="searchBox">Search products</label>
+                <input id="searchBox" type="search" placeholder="Search by product name, brand or category..." autocomplete="off">
+              </div>
+              <div>
+                <label for="priceFilter">Price range</label>
+                <select id="priceFilter">
+                  <option value="all">All prices</option>
+                  <option value="under500">Under ₹500</option>
+                  <option value="from500to2000">₹500 – ₹2,000</option>
+                  <option value="from2001to10000">₹2,001 – ₹10,000</option>
+                  <option value="over10000">Above ₹10,000</option>
+                </select>
+              </div>
+              <div>
+                <label for="sortSelect">Sort by</label>
+                <select id="sortSelect">
+                  <option value="featured">Featured</option>
+                  <option value="priceAsc">Price: Low to High</option>
+                  <option value="priceDesc">Price: High to Low</option>
+                  <option value="nameAsc">Product name A–Z</option>
+                  <option value="discountDesc">Biggest discount</option>
+                </select>
+              </div>
+              <label class="stock-filter" for="stockOnly">
+                <input id="stockOnly" type="checkbox">
+                <span>In stock only</span>
+              </label>
             </div>
             <p class="results-count" id="resultsCount" role="status" aria-live="polite">Browse our catalog</p>
           </section>
+
           <div id="productLoading" class="product-grid skeleton-grid" role="status" aria-label="Loading products" aria-live="polite" hidden>
             <div class="skeleton-card"><div class="skeleton-picture"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
             <div class="skeleton-card"><div class="skeleton-picture"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
@@ -184,100 +288,276 @@
             <div class="skeleton-card"><div class="skeleton-picture"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
             <div class="skeleton-card"><div class="skeleton-picture"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
           </div>
+
           <p id="searchEmpty" class="empty-state" hidden>No matching products found. Try another category or reset your filters.</p>
           <div id="productGrid" class="product-grid" aria-label="Products"></div>
-          <div class="load-more-wrap"><button id="loadMoreProducts" type="button" class="load-more-button" hidden>Show more products ↓</button></div>
+          <div class="load-more-wrap">
+            <button id="loadMoreProducts" type="button" class="load-more-button" hidden>Show more products ↓</button>
+          </div>
           <p class="demo-catalog-note">Product names, prices and stock in this expanded sample catalog are illustrative; this is not a live marketplace.</p>
-          
         </section>
 
         <section id="productDetails" class="tab" aria-label="Product details">
-          <div class="detail-breadcrumb"><button type="button" id="detailBack">← Back to shop</button><span aria-hidden="true">/</span><span id="detailBreadcrumbName">Product details</span></div>
+          <div class="detail-breadcrumb">
+            <button type="button" id="detailBack">← Back to shop</button>
+            <span aria-hidden="true">/</span>
+            <span id="detailBreadcrumbName">Product details</span>
+          </div>
           <div class="detail-layout">
-            <div class="detail-visual"><img id="detailImage" src="download.jpeg" alt="" hidden><div id="detailPlaceholder" class="detail-placeholder">🛍️</div></div>
+            <div class="detail-visual">
+              <img id="detailImage" src="download.jpeg" alt="" hidden>
+              <div id="detailPlaceholder" class="detail-placeholder">🛍️</div>
+            </div>
             <div class="detail-information">
               <p class="eyebrow" id="detailCategory">COLLECTION</p>
               <h1 id="detailTitle">Product</h1>
               <p class="muted" id="detailBrand">Brand</p>
-              <div class="detail-prices"><strong id="detailPrice"></strong><span id="detailMrp" class="mrp"></span><span id="detailDiscount" class="discount-pill"></span></div>
+              <div class="detail-rating-row" id="detailRatingBar"></div>
+              <div class="detail-prices">
+                <strong id="detailPrice"></strong>
+                <span id="detailMrp" class="mrp"></span>
+                <span id="detailDiscount" class="discount-pill"></span>
+              </div>
               <p id="detailStock" class="detail-stock"></p>
-              <div class="detail-description"><h2>Product overview</h2><p id="detailDescription"></p></div>
+              <div class="detail-description">
+                <h2>Product overview</h2>
+                <p id="detailDescription"></p>
+              </div>
               <div class="detail-actions">
-                <button class="btn-primary" id="detailAdd" type="button">Add to cart</button>
+                <button class="btn-primary" id="detailAdd" type="button">🛒 Add to cart</button>
                 <button id="detailWishlist" type="button" aria-pressed="false">♡ Save to wishlist</button>
+              </div>
+              <div class="detail-assurance-grid">
+                <div class="assurance-item">
+                  <span class="badge-icon badge-emerald" aria-hidden="true">✓</span>
+                  <div><strong>Verified Quality</strong><small>Curated catalog listing</small></div>
+                </div>
+                <div class="assurance-item">
+                  <span class="badge-icon badge-violet" aria-hidden="true">🔒</span>
+                  <div><strong>Account Synced</strong><small>Saved cart &amp; wishlist</small></div>
+                </div>
+                <div class="assurance-item">
+                  <span class="badge-icon badge-amber" aria-hidden="true">🏷️</span>
+                  <div><strong>Coupon Eligible</strong><small>Use SHOP50 at checkout</small></div>
+                </div>
               </div>
               <div class="detail-assurance">✓ Secure account session <span>·</span> Demo checkout only — no real payment or delivery</div>
             </div>
           </div>
-          <div class="section-heading"><div><p class="eyebrow">DISCOVER MORE</p><h2>Related products</h2></div></div>
+
+          <section class="reviews-panel panel" id="detailReviewsSection" aria-label="Customer reviews">
+            <div class="reviews-header">
+              <div>
+                <p class="eyebrow">VERIFIED SHOPPER FEEDBACK</p>
+                <h2>Customer ratings &amp; reviews</h2>
+              </div>
+              <div class="reviews-summary-badge" id="detailReviewsSummary"></div>
+            </div>
+            <div class="reviews-layout">
+              <div id="detailReviewsList" class="reviews-list"></div>
+              <form id="reviewForm" class="review-form-card">
+                <h3>Write a customer review</h3>
+                <p class="muted">Share your experience with this product.</p>
+                <label for="reviewRating">Your rating</label>
+                <select id="reviewRating">
+                  <option value="5">★★★★★ (5 / 5) — Excellent</option>
+                  <option value="4">★★★★☆ (4 / 5) — Very Good</option>
+                  <option value="3">★★★☆☆ (3 / 5) — Good</option>
+                  <option value="2">★★☆☆☆ (2 / 5) — Fair</option>
+                  <option value="1">★☆☆☆☆ (1 / 5) — Needs Improvement</option>
+                </select>
+                <label for="reviewTitle">Review headline</label>
+                <input id="reviewTitle" type="text" maxlength="80" placeholder="e.g. Great build quality and fast performance" required>
+                <label for="reviewComment">Your review</label>
+                <textarea id="reviewComment" rows="3" maxlength="300" placeholder="What did you like most about this product?" required></textarea>
+                <button type="submit" class="btn-primary">Post review</button>
+              </form>
+            </div>
+          </section>
+
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">DISCOVER MORE</p>
+              <h2>Related products</h2>
+            </div>
+          </div>
           <div id="relatedProducts" class="product-grid" aria-label="Related products"></div>
         </section>
 
         <section id="wishlist" class="tab" aria-label="Wishlist">
-          <div class="section-heading"><h2>My wishlist</h2></div>
-          <p class="muted">Save favorites and move them to your cart. Wishlist is stored locally on this device per account.</p>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">SAVED FAVORITES</p>
+              <h2>My wishlist</h2>
+            </div>
+          </div>
+          <p class="muted">Save favorites and move them to your cart anytime. Your wishlist is stored per account on this device.</p>
           <div id="wishlistItems" class="stack"></div>
         </section>
 
         <section id="cart" class="tab" aria-label="Shopping cart">
-          <div class="section-heading"><h2>Your cart</h2></div>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">BAG &amp; CHECKOUT</p>
+              <h2>Your shopping cart</h2>
+            </div>
+          </div>
           <div class="cart-layout">
             <div id="cartList" class="stack"></div>
-            <div class="panel">
-              <h3>Price summary</h3>
+            <div class="panel checkout-sidebar">
+              <div class="panel-title-row">
+                <span class="badge-icon badge-emerald" aria-hidden="true">🧾</span>
+                <h3>Price summary</h3>
+              </div>
               <div id="cartSummary" aria-live="polite"></div>
-              <label for="voucher">Coupon</label>
-              <input id="voucher" maxlength="20" placeholder="Try SHOP50">
-              <p id="voucherHelp" class="helper">SHOP50 gives ₹50 off your demo cart.</p>
-              <h3>Demo checkout</h3>
-              <p class="helper">Real payment, shipping and inventory reservation are not implemented. This saves a demo-only order.</p>
-              <form id="checkoutForm">
-                <button type="submit" class="btn-primary">Place demo order</button>
+
+              <div class="coupon-box">
+                <div class="label-row">
+                  <label for="voucher">Promo coupon code</label>
+                  <button type="button" id="applyShop50Btn" class="coupon-quick-btn">Apply SHOP50</button>
+                </div>
+                <input id="voucher" maxlength="20" placeholder="Enter coupon (e.g. SHOP50)">
+                <p id="voucherHelp" class="helper">SHOP50 gives ₹50 off your demo cart.</p>
+              </div>
+
+              <div class="checkout-divider"></div>
+
+              <div class="panel-title-row">
+                <span class="badge-icon badge-violet" aria-hidden="true">🚚</span>
+                <h3>Delivery &amp; payment details</h3>
+              </div>
+              <p class="helper">Real payment, shipping and inventory reservation are not implemented. This saves a demo-only order with your delivery details.</p>
+
+              <form id="checkoutForm" class="checkout-form">
+                <div class="label-row">
+                  <label for="custName">Recipient full name</label>
+                  <button type="button" id="fillSampleAddress" class="coupon-quick-btn">Autofill demo address</button>
+                </div>
+                <input id="custName" type="text" maxlength="80" placeholder="e.g. Aarav Sharma" required>
+
+                <label for="custPhone">Mobile number</label>
+                <input id="custPhone" type="tel" maxlength="20" placeholder="+91 98765 43210" required>
+
+                <label for="custAddress">Street address &amp; landmark</label>
+                <input id="custAddress" type="text" maxlength="140" placeholder="Flat 402, Skylark Residency, MG Road" required>
+
+                <div class="checkout-two-col">
+                  <div>
+                    <label for="custCityPin">City &amp; PIN code</label>
+                    <input id="custCityPin" type="text" maxlength="60" placeholder="Bengaluru · 560038" required>
+                  </div>
+                  <div>
+                    <label for="paymentMethod">Payment method</label>
+                    <select id="paymentMethod">
+                      <option value="UPI / Instant Pay (Demo)">UPI / Instant Pay</option>
+                      <option value="Credit / Debit Card (Demo)">Credit / Debit Card</option>
+                      <option value="Net Banking (Demo)">Net Banking</option>
+                      <option value="Cash on Delivery (Demo)">Cash on Delivery</option>
+                    </select>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn-primary checkout-submit-btn">Place demo order →</button>
               </form>
             </div>
           </div>
         </section>
 
         <section id="orders" class="tab" aria-label="Demo orders">
-          <div class="section-heading"><h2>Demo orders</h2></div>
-          <div id="orderStatus" class="panel" aria-live="polite">No demo orders yet.</div>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">ORDER TRACKING &amp; RECEIPTS</p>
+              <h2>Your demo orders</h2>
+            </div>
+          </div>
+          <div id="orderStatus" class="orders-container" aria-live="polite">No demo orders yet.</div>
           <div id="feedbackBox" class="panel" hidden>
-            <h3>Rate this demo</h3>
+            <div class="panel-title-row">
+              <span class="badge-icon badge-amber" aria-hidden="true">★</span>
+              <h3>Rate your shopping experience</h3>
+            </div>
+            <p class="muted">How was your checkout and order tracking experience today?</p>
             <div class="stars" aria-label="Rate your demo experience">
-              <button type="button" data-rating="1">⭐</button><button type="button" data-rating="2">⭐</button><button type="button" data-rating="3">⭐</button><button type="button" data-rating="4">⭐</button><button type="button" data-rating="5">⭐</button>
+              <button type="button" data-rating="1">⭐ 1</button>
+              <button type="button" data-rating="2">⭐ 2</button>
+              <button type="button" data-rating="3">⭐ 3</button>
+              <button type="button" data-rating="4">⭐ 4</button>
+              <button type="button" data-rating="5">⭐ 5</button>
             </div>
             <p id="feedbackMsg" class="muted"></p>
           </div>
         </section>
 
         <section id="chat" class="tab" aria-label="Support demo">
-          <div class="section-heading"><h2>Support chat demo</h2></div>
-          <p class="muted">Automated sample response only; no support agent is connected.</p>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">HELP CENTER</p>
+              <h2>Customer support chat</h2>
+            </div>
+          </div>
+          <p class="muted">Ask a question below or tap a quick topic chip. Automated demo assistant responses are provided immediately.</p>
+          <div class="chat-quick-topics" id="chatQuickTopics">
+            <button type="button" class="category-chip" data-chat-topic="How do I apply the SHOP50 coupon?">🏷️ Coupon SHOP50</button>
+            <button type="button" class="category-chip" data-chat-topic="Where can I track my placed order?">📦 Track my order</button>
+            <button type="button" class="category-chip" data-chat-topic="How do I access the Admin inventory dashboard?">⚙️ Admin access</button>
+            <button type="button" class="category-chip" data-chat-topic="Is my shopping cart saved to my account?">🔒 Account cart sync</button>
+          </div>
           <div id="chatBox" class="chat-box" aria-live="polite"></div>
           <form id="chatForm" class="chat-form">
             <label for="msg" class="visually-hidden">Your message</label>
-            <input id="msg" maxlength="500" placeholder="Type a message">
-            <button type="submit" class="btn-primary">Send</button>
+            <input id="msg" maxlength="500" placeholder="Type your question about products, coupons, or orders...">
+            <button type="submit" class="btn-primary">Send message</button>
           </form>
         </section>
 
         <section id="profile" class="tab" aria-label="Profile">
-          <div class="section-heading"><h2>Your demo profile</h2></div>
-          <div class="panel">
-            <p id="profileName">Name: -</p>
-            <p id="profileRole">Role: -</p>
-            <p class="muted">Account authentication and persistent cart are active. Checkout is still demo-only.</p>
-            <button id="logoutButton" type="button">Sign out</button>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">ACCOUNT SETTINGS</p>
+              <h2>Your account profile</h2>
+            </div>
           </div>
-          <div class="panel"><h3>Developer team</h3><p>Mohit Lovanshi · Mayank Soni</p></div>
+          <div class="profile-grid">
+            <div class="panel profile-card">
+              <div class="profile-avatar-row">
+                <span class="badge-icon badge-violet profile-avatar-badge" aria-hidden="true">👤</span>
+                <div>
+                  <p id="profileName" class="profile-name-title">Name: -</p>
+                  <p id="profileRole" class="muted">Role: -</p>
+                </div>
+              </div>
+              <p class="muted">Account authentication, persistent cart, and order tracking are active. Checkout remains demo-only with no real charges.</p>
+              <div class="profile-actions-row">
+                <button type="button" class="btn-secondary" data-header-tab="orders">📦 View my orders</button>
+                <button type="button" class="btn-secondary" data-header-tab="wishlist">♥ View wishlist</button>
+                <button id="logoutButton" type="button" class="logout-btn">Sign out</button>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-title-row">
+                <span class="badge-icon badge-indigo" aria-hidden="true">✨</span>
+                <h3>Project &amp; developer credits</h3>
+              </div>
+              <p><strong>Developer Team:</strong> Mohit Lovanshi · Mayank Soni</p>
+              <p class="muted">Built with semantic HTML5, responsive CSS Grid/Flexbox, Vanilla JavaScript, Node.js, Express, and MongoDB/Mongoose with CSRF &amp; session security.</p>
+            </div>
+          </div>
         </section>
-      
+
         <section id="admin" class="tab" aria-label="Admin dashboard">
-          <div class="section-heading"><h2>Admin dashboard</h2></div>
-          <p class="muted">Only administrator accounts can manage products. Changes are saved in MongoDB.</p>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">STORE MANAGEMENT</p>
+              <h2>Admin dashboard</h2>
+            </div>
+          </div>
+          <p class="muted">Only administrator accounts can manage products and view store metrics. Changes update the live catalog immediately.</p>
           <div id="adminStats" class="stats-grid"></div>
           <div class="panel">
-            <h3 id="productFormTitle">Create product</h3>
+            <div class="panel-title-row">
+              <span class="badge-icon badge-rose" aria-hidden="true">➕</span>
+              <h3 id="productFormTitle">Create product</h3>
+            </div>
             <form id="adminProductForm" class="seller-fields">
               <input id="adminProductId" type="hidden">
               <div><label for="newProductName">Product name</label><input id="newProductName" maxlength="80" minlength="2" required></div>
@@ -309,10 +589,19 @@
               <button id="cancelProductEdit" type="button">Cancel edit</button>
             </form>
           </div>
-          <div class="panel"><h3>Active inventory</h3><div id="adminProducts" class="stack"></div></div>
+          <div class="panel">
+            <div class="panel-title-row">
+              <span class="badge-icon badge-emerald" aria-hidden="true">📋</span>
+              <h3>Active inventory</h3>
+            </div>
+            <div id="adminProducts" class="stack"></div>
+          </div>
         </section>
       </main>
-      <footer class="site-footer"><span>🛍️ <strong>ShopWithMe</strong> — designed for every screen</span><span>Demo storefront · No real payments or shipping</span></footer>
+      <footer class="site-footer">
+        <span><span class="badge-icon badge-violet" aria-hidden="true">🛍️</span> <strong>ShopWithMe</strong> — designed for every screen</span>
+        <span>Demo storefront · No real payments or shipping</span>
+      </footer>
     </div>
   </div>
 </body>

@@ -56,19 +56,44 @@ router.delete('/:id', async (req, res, next) => {
 router.post('/demo-checkout', async (req, res, next) => {
   try {
     const coupon = typeof req.body?.coupon === 'string' ? req.body.coupon.slice(0, 20) : '';
+    const rawDelivery = req.body?.delivery && typeof req.body.delivery === 'object' ? req.body.delivery : {};
+    const safeStr = (val, max = 120) => (typeof val === 'string' ? val.trim().slice(0, max) : '');
     const user = await User.findById(req.currentUser.id);
     const items = await cartData(user);
     if (!items.length) return res.status(400).json({ error: 'Cart is empty.' });
     if (items.some(p => p.stock < p.quantity)) return res.status(409).json({ error: 'Stock changed. Update your cart.' });
     const summary = totals(items, coupon);
+    const delivery = {
+      recipientName: safeStr(rawDelivery.recipientName, 80) || user.name || 'Valued Shopper',
+      phone: safeStr(rawDelivery.phone, 24) || '+91 98765 43210',
+      address: safeStr(rawDelivery.address, 160) || '42 MG Road, Indiranagar',
+      cityPin: safeStr(rawDelivery.cityPin, 80) || 'Bengaluru · 560038',
+      paymentMethod: safeStr(rawDelivery.paymentMethod, 60) || 'UPI / Instant Pay (Demo)'
+    };
     const order = await Order.create({
       user: user.id,
-      items: items.map(p => ({ product: p.productId, name: p.name, quantity: p.quantity, price: p.price })),
-      total: summary.total, couponDiscount: summary.couponDiscount
+      items: items.map(p => ({
+        product: p.productId,
+        name: p.name,
+        brand: p.brand || '',
+        image: p.image || '',
+        quantity: p.quantity,
+        price: p.price
+      })),
+      mrpTotal: summary.mrpTotal,
+      productDiscount: summary.productDiscount,
+      subtotal: summary.subtotal,
+      total: summary.total,
+      couponDiscount: summary.couponDiscount,
+      delivery
     });
     user.cart = [];
     await user.save();
-    return res.status(201).json({ order: { id: String(order._id), status: 'demo', total: order.total }, demo: true });
+    return res.status(201).json({
+      order: { id: String(order._id), status: 'demo', total: order.total, delivery: order.delivery },
+      demo: true
+    });
   } catch (err) { next(err); }
 });
 module.exports = router;
+
